@@ -3,58 +3,6 @@
     "name": "calendar-rules",
     "version": "0.5.0",
     "news": {
-      "0.1.0": {
-        "de": "Erste Version: iCal-Abgleich mit Zwischenspeicher und Fehlertoleranz",
-        "en": "Initial version: iCal sync with cache and failure tolerance",
-        "es": "Primera versión: sincronización iCal con caché y tolerancia a fallos",
-        "fr": "Première version : synchronisation iCal avec cache et tolérance aux pannes",
-        "it": "Prima versione: sincronizzazione iCal con cache e tolleranza ai guasti",
-        "nl": "Eerste versie: iCal-synchronisatie met cache en foutentolerantie",
-        "pl": "Pierwsza wersja: synchronizacja iCal z pamięcią podręczną i odpornością na błędy",
-        "pt": "Primeira versão: sincronização iCal com cache e tolerância a falhas",
-        "ru": "Первая версия: синхронизация iCal с кэшем и устойчивостью к сбоям",
-        "uk": "Перша версія: синхронізація iCal з кешем і стійкістю до збоїв",
-        "zh-cn": "首个版本：带缓存和容错的 iCal 同步"
-      },
-      "0.2.0": {
-        "de": "Regelmaschine: Bedingungen, Vor-/Nachlauf, Anker, Zusammenfassen, rules.*-States",
-        "en": "Rule engine: conditions, lead/trail time, anchors, merging, rules.* states",
-        "es": "Motor de reglas: condiciones, tiempo previo/posterior, anclas, fusión, estados rules.*",
-        "fr": "Moteur de règles : conditions, délai avant/après, ancres, fusion, états rules.*",
-        "it": "Motore di regole: condizioni, anticipo/coda, ancore, unione, stati rules.*",
-        "nl": "Regelmotor: voorwaarden, voor-/nalooptijd, ankers, samenvoegen, rules.*-states",
-        "pl": "Silnik reguł: warunki, czas przed/po, kotwice, łączenie, stany rules.*",
-        "pt": "Motor de regras: condições, antecedência/prolongamento, âncoras, junção, estados rules.*",
-        "ru": "Движок правил: условия, опережение/задержка, привязки, объединение, состояния rules.*",
-        "uk": "Рушій правил: умови, випередження/затримка, прив'язки, об'єднання, стани rules.*",
-        "zh-cn": "规则引擎：条件、前置/后置时间、锚点、合并、rules.* 状态"
-      },
-      "0.3.0": {
-        "de": "Textsyntax für Bedingungen, Vorschau und Diagnose per sendTo, Vorlagen",
-        "en": "Text syntax for conditions, preview and diagnosis via sendTo, templates",
-        "es": "Sintaxis de texto para condiciones, vista previa y diagnóstico mediante sendTo, plantillas",
-        "fr": "Syntaxe textuelle des conditions, aperçu et diagnostic via sendTo, modèles",
-        "it": "Sintassi testuale per le condizioni, anteprima e diagnosi tramite sendTo, modelli",
-        "nl": "Tekstsyntaxis voor voorwaarden, voorbeeld en diagnose via sendTo, sjablonen",
-        "pl": "Składnia tekstowa warunków, podgląd i diagnostyka przez sendTo, szablony",
-        "pt": "Sintaxe de texto para condições, pré-visualização e diagnóstico via sendTo, modelos",
-        "ru": "Текстовый синтаксис условий, предпросмотр и диагностика через sendTo, шаблоны",
-        "uk": "Текстовий синтаксис умов, попередній перегляд і діагностика через sendTo, шаблони",
-        "zh-cn": "条件的文本语法、通过 sendTo 的预览与诊断、模板"
-      },
-      "0.4.0": {
-        "de": "Ein Kalender je Instanz, verschlüsselte Zugangsdaten, Objekte unter calendar.*",
-        "en": "One calendar per instance, encrypted credentials, objects under calendar.*",
-        "es": "Un calendario por instancia, credenciales cifradas, objetos bajo calendar.*",
-        "fr": "Un calendrier par instance, identifiants chiffrés, objets sous calendar.*",
-        "it": "Un calendario per istanza, credenziali cifrate, oggetti sotto calendar.*",
-        "nl": "Eén agenda per instantie, versleutelde inloggegevens, objecten onder calendar.*",
-        "pl": "Jeden kalendarz na instancję, szyfrowane dane dostępu, obiekty w calendar.*",
-        "pt": "Um calendário por instância, credenciais encriptadas, objetos em calendar.*",
-        "ru": "Один календарь на экземпляр, зашифрованные данные доступа, объекты calendar.*",
-        "uk": "Один календар на екземпляр, зашифровані дані доступу, об'єкти calendar.*",
-        "zh-cn": "每个实例一个日历，加密凭据，对象位于 calendar.*"
-      },
       "0.5.0": {
         "de": "Regel-Baukasten als Admin-Tab (Bedingungen, Textansicht, Live-Vorschau)",
         "en": "Rule builder as admin tab (conditions, text view, live preview)",
