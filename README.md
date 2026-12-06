@@ -8,7 +8,7 @@ Typical use: heating or lighting that must start **before** a booking begins and
 
 Deutsche Beschreibung: [docs/README.de.md](docs/README.de.md) · Design notes (German): [docs/konzept.md](docs/konzept.md)
 
-**Status 0.5.1.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
+**Status 0.5.2.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
 
 ## Further information
 
@@ -107,6 +107,10 @@ Release: push a tag `v<version>`; CI attaches the npm tarball to the GitHub rele
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### 0.5.2 (2026-12-06)
+- Object and channel names are bilingual (en/de); log texts and error messages are in English
+- README: links to RFC 5545 and the Nextcloud manual
 
 ### 0.5.1 (2026-12-06)
 - Fix: the status is now written last, so details such as `calendar.eventCount` are already up to date when it changes

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "news": {
+      "0.5.2": {
+        "de": "Objektnamen zweisprachig, englische Logtexte und Fehlermeldungen, README mit weiterführenden Links",
+        "en": "Bilingual object names, English log texts and error messages, README with further links",
+        "es": "Nombres de objetos bilingües, textos de registro y mensajes de error en inglés, README con enlaces adicionales",
+        "fr": "Noms d'objets bilingues, textes de journal et messages d'erreur en anglais, README avec liens complémentaires",
+        "it": "Nomi degli oggetti bilingui, testi di log e messaggi di errore in inglese, README con link aggiuntivi",
+        "nl": "Tweetalige objectnamen, Engelse logteksten en foutmeldingen, README met aanvullende links",
+        "pl": "Dwujęzyczne nazwy obiektów, angielskie teksty logów i komunikaty o błędach, README z dodatkowymi linkami",
+        "pt": "Nomes de objetos bilíngues, textos de registo e mensagens de erro em inglês, README com ligações adicionais",
+        "ru": "Двуязычные названия объектов, английские тексты журнала и сообщений об ошибках, README с дополнительными ссылками",
+        "uk": "Двомовні назви об'єктів, англійські тексти журналу та повідомлень про помилки, README з додатковими посиланнями",
+        "zh-cn": "对象名称双语化，日志和错误信息改为英文，README 增加更多链接"
+      },
       "0.5.1": {
         "de": "Korrektur: Status wird zuletzt geschrieben (konsistente Details); CI veröffentlicht per Trusted Publishing und testet Node 22, 24 und 26",
         "en": "Fix: status is published last (consistent details); CI uses trusted publishing and tests Node 22, 24 and 26",
