@@ -3,6 +3,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default: 7 }
     ignore:
       # eslint 10: Peer-Abhängigkeit von eslint-plugin-import (@iobroker/eslint-config) verlangt <= 9
       - dependency-name: eslint
@@ -16,3 +17,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /src-admin
+    schedule: { interval: monthly }
+    cooldown: { default: 7 }

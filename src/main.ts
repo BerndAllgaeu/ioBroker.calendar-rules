@@ -70,12 +70,10 @@ class CalendarRules extends utils.Adapter {
             horizonDays: Math.min(1100, Math.max(7, Number(n.horizonDays) || 400)),
             timeoutSec: Math.min(120, Math.max(5, Number(n.timeoutSec) || 30)),
         };
-        if (
-            process.env.TZ !== 'Europe/Berlin' &&
-            Intl.DateTimeFormat().resolvedOptions().timeZone !== 'Europe/Berlin'
-        ) {
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (zone !== 'Europe/Berlin') {
             this.log.warn(
-                `Prozess-Zeitzone ist ${Intl.DateTimeFormat().resolvedOptions().timeZone}; ganztaegige Termine liegen auf lokalem Mitternacht dieser Zone`,
+                `Prozess-Zeitzone ist ${zone}; ganztaegige Termine liegen auf lokalem Mitternacht dieser Zone`,
             );
         }
         // Dateispeicher braucht ein Meta-Objekt (instanceObjects greift nur bei neu angelegten Instanzen)
@@ -347,9 +345,9 @@ class CalendarRules extends utils.Adapter {
         } catch (e) {
             this.log.error(`Auswertung fehlgeschlagen: ${(e as Error).message}`);
         }
-        const wait = Math.min(60000, Math.max(1000, (next ?? Infinity) - Date.now() + 50));
+        const delayMs = Math.min(60000, Math.max(1000, (next ?? Infinity) - Date.now() + 50));
         if (!this.stopping) {
-            this.evalTimer = this.setTimeout(() => void this.evaluate(), wait);
+            this.evalTimer = this.setTimeout(() => void this.evaluate(), delayMs);
         }
     }
 

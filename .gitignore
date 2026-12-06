@@ -3,6 +3,7 @@ build/
 *.tgz
 .DS_Store
 .dev-server/
+.commitinfo
 admin/tab_m.html
 admin/assets/
 src-admin/node_modules/
