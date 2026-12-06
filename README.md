@@ -128,6 +128,6 @@ Release: push a tag `v<version>`; CI attaches the npm tarball to the GitHub rele
 
 MIT License
 
-Copyright (c) 2026 BerndAllgaeu <43511912+BerndAllgaeu@users.noreply.github.com>
+Copyright (c) 2026 BerndAllgaeu <bernd@happach.org>
 
 See [LICENSE](LICENSE) for the full text.

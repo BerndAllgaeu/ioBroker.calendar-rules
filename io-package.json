@@ -96,7 +96,7 @@
       "zh-cn": "读取 iCal 日历，并通过过滤规则及前置/后置时间派生事件"
     },
     "authors": [
-      "BerndAllgaeu <43511912+BerndAllgaeu@users.noreply.github.com>"
+      "BerndAllgaeu <bernd@happach.org>"
     ],
     "keywords": [
       "calendar",
