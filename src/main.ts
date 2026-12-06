@@ -228,7 +228,6 @@ class CalendarRules extends utils.Adapter {
         const iso = (t: number | null) => (t ? new Date(t).toISOString() : '');
         const now = Date.now();
         const status = statusOf(rt.health, this.settings.failureThreshold, rt.cfg.enabled);
-        await this.setStateChangedAsync(`${p}.status`, status, true);
         await this.setStateAsync(`${p}.lastSync`, iso(lastSync), true);
         await this.setStateAsync(`${p}.lastSuccess`, iso(rt.health.lastSuccess), true);
         await this.setStateChangedAsync(`${p}.consecutiveFailures`, rt.health.consecutiveFailures, true);
@@ -240,6 +239,8 @@ class CalendarRules extends utils.Adapter {
             rt.cfg.enabled && isStale(rt.health, now, rt.cfg.intervalMin, this.settings.failureThreshold),
             true,
         );
+        // Status zuletzt: wer auf einen Statuswechsel wartet, sieht danach konsistente Details
+        await this.setStateChangedAsync(`${p}.status`, status, true);
     }
 
     private async publishSummary(): Promise<void> {
