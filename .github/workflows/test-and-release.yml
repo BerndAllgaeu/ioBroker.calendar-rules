@@ -54,3 +54,6 @@ jobs:
           node-version: 24.x
           build: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      # Tarball zusätzlich an das Release hängen (Installation per URL, z. B. auf Testsystemen)
+      - run: npm pack && gh release upload "$GITHUB_REF_NAME" ./*.tgz --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
