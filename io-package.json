@@ -1,0 +1,124 @@
+{
+  "common": {
+    "name": "calendar-rules",
+    "version": "0.5.0",
+    "news": {
+      "0.1.0": {
+        "en": "Initial version: iCal sync with cache and failure tolerance",
+        "de": "Erste Version: iCal-Abgleich mit Zwischenspeicher und Fehlertoleranz"
+      },
+      "0.2.0": {
+        "en": "Rule engine: conditions, lead/trail time, anchors, merging, rules.* states",
+        "de": "Regelmaschine: Bedingungen, Vor-/Nachlauf, Anker, Zusammenfassen, rules.*-States"
+      },
+      "0.3.0": {
+        "en": "Text syntax for conditions, preview and diagnosis via sendTo, templates, EN texts",
+        "de": "Textsyntax für Bedingungen, Vorschau und Diagnose per sendTo, Vorlagen, EN-Texte"
+      },
+      "0.4.0": {
+        "en": "One calendar per instance, encrypted credentials, objects under calendar.*",
+        "de": "Ein Kalender je Instanz, verschlüsselte Zugangsdaten, Objekte unter calendar.*"
+      },
+      "0.5.0": {
+        "en": "Rule builder as admin tab (conditions, text view, live preview)",
+        "de": "Regel-Baukasten als Admin-Tab (Bedingungen, Textansicht, Live-Vorschau)"
+      }
+    },
+    "title": "Calendar Rules",
+    "titleLang": {
+      "en": "Calendar Rules",
+      "de": "Kalender-Regeln"
+    },
+    "desc": {
+      "en": "Reads iCal calendars and derives events with filter rules and lead/trail time",
+      "de": "Liest iCal-Kalender und leitet Ereignisse per Filterregeln mit Vor- und Nachlauf ab"
+    },
+    "authors": [
+      "BerndAllgaeu"
+    ],
+    "keywords": [
+      "calendar",
+      "ical",
+      "ics",
+      "rules"
+    ],
+    "platform": "Javascript/Node.js",
+    "mode": "daemon",
+    "type": "date-and-time",
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "poll",
+    "adminUI": {
+      "config": "json",
+      "tab": "materialize"
+    },
+    "supportedMessages": {
+      "custom": true
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.0.0"
+      }
+    ],
+    "tier": 3,
+    "readme": "https://github.com/BerndAllgaeu/ioBroker.calendar-rules/blob/main/README.md",
+    "icon": "calendar-rules.png",
+    "extIcon": "https://raw.githubusercontent.com/BerndAllgaeu/ioBroker.calendar-rules/main/admin/calendar-rules.png",
+    "materialize": true,
+    "singleton": false,
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free"
+    },
+    "adminTab": {
+      "singleton": false,
+      "name": {
+        "en": "Calendar rules",
+        "de": "Kalender-Regeln"
+      },
+      "link": ""
+    }
+  },
+  "native": {
+    "failureThreshold": 3,
+    "retentionDays": 30,
+    "horizonDays": 400,
+    "timeoutSec": 30,
+    "rules": [],
+    "enabled": true,
+    "calendarName": "",
+    "url": "",
+    "user": "",
+    "password": "",
+    "token": "",
+    "intervalMin": 15
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "",
+      "type": "meta",
+      "common": {
+        "name": {
+          "en": "Calendar cache",
+          "de": "Kalender-Zwischenspeicher"
+        },
+        "type": "meta.user"
+      },
+      "native": {}
+    }
+  ],
+  "encryptedNative": [
+    "password",
+    "token"
+  ],
+  "protectedNative": [
+    "password",
+    "token"
+  ]
+}

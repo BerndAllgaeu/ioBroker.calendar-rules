@@ -1,0 +1,10 @@
+node_modules/
+build/
+*.tgz
+.DS_Store
+.dev-server/
+admin/tab_m.html
+admin/assets/
+src-admin/node_modules/
+src-admin/build/
+

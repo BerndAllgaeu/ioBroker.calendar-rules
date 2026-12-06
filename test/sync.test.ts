@@ -1,0 +1,76 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fetchIcs, normalizeUrl } from '../src/lib/fetcher.ts';
+import { newHealth, recordFailure, recordSuccess, statusOf, isStale, worst } from '../src/lib/health.ts';
+
+const res = (status: number, body = '', headers: Record<string, string> = {}) => ({
+    status,
+    ok: status >= 200 && status < 300,
+    headers: { get: (n: string) => headers[n.toLowerCase()] ?? null },
+    text: async () => body,
+});
+const src = {
+    url: 'webcal://x.example/cal.ics',
+    user: 'u',
+    password: 'p',
+    timeoutMs: 1000,
+};
+
+test('webcal wird https', () => assert.equal(normalizeUrl('webcal://a/b'), 'https://a/b'));
+
+test('sendet Basic-Auth und Validatoren, liefert ETag', async () => {
+    let seen: any;
+    const r = await fetchIcs(src, { etag: '"1"' }, async (u, init) => {
+        seen = { u, init };
+        return res(200, 'BEGIN:VCALENDAR', { etag: '"2"' });
+    });
+    assert.equal(seen.u, 'https://x.example/cal.ics');
+    assert.equal(seen.init.headers['If-None-Match'], '"1"');
+    assert.match(seen.init.headers.Authorization, /^Basic /);
+    assert.deepEqual(r, {
+        kind: 'ok',
+        text: 'BEGIN:VCALENDAR',
+        etag: '"2"',
+        lastModified: undefined,
+    });
+});
+
+test('304 = notModified, 500 wirft ohne Zugangsdaten', async () => {
+    assert.deepEqual(await fetchIcs(src, {}, async () => res(304)), {
+        kind: 'notModified',
+    });
+    await assert.rejects(
+        fetchIcs(src, {}, async () => res(500)),
+        (e: Error) => e.message === 'HTTP 500' && !e.message.includes('p'),
+    );
+});
+
+test('Netzfehler werden gemeldet', async () => {
+    await assert.rejects(
+        fetchIcs(src, {}, async () => {
+            throw new Error('ECONNREFUSED');
+        }),
+        /Verbindung fehlgeschlagen: ECONNREFUSED/,
+    );
+});
+
+test('einmaliger Fehler = degraded, erst ab Schwelle error, Erfolg setzt zurueck', () => {
+    let h = recordSuccess(newHealth(), 1000);
+    assert.equal(statusOf(h, 3), 'ok');
+    h = recordFailure(h, 'x');
+    assert.equal(statusOf(h, 3), 'degraded');
+    h = recordFailure(recordFailure(h, 'x'), 'x');
+    assert.equal(statusOf(h, 3), 'error');
+    h = recordSuccess(h, 2000);
+    assert.equal(statusOf(h, 3), 'ok');
+    assert.equal(statusOf(h, 3, false), 'disabled');
+});
+
+test('stale und worst', () => {
+    const h = recordSuccess(newHealth(), 0);
+    assert.equal(isStale(h, 29 * 60000, 15, 3), false);
+    assert.equal(isStale(h, 46 * 60000, 15, 3), true);
+    assert.equal(isStale(newHealth(), 0, 15, 3), true);
+    assert.equal(worst(['ok', 'disabled', 'degraded']), 'degraded');
+    assert.equal(worst(['disabled']), 'ok');
+});

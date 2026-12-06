@@ -1,0 +1,88 @@
+# ioBroker.calendar-rules
+
+iCal-Kalender lesen, Termine mit Regeln filtern, daraus abgeleitete Ereignisse mit Vor- und Nachlauf bereitstellen.
+
+Konzept: [konzept.md](konzept.md) · Änderungen: [../CHANGELOG.md](../CHANGELOG.md) · [English version](../README.md)
+
+**Stand 0.5.0.** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung und wurde bisher nur in einer lokalen Testinstanz eingesetzt.
+
+## Funktionen
+
+- Abruf per `https://`/`webcal://` mit Basic-Auth oder Bearer-Token, feste Intervalle, ETag/If-Modified-Since, Zwischenspeicher im Dateispeicher der Instanz.
+- Fehlertoleranz: einzelne Abruffehler → `degraded`, erst ab Schwelle → `error`; Zwischenspeicher und Regeln bleiben erhalten.
+- Termine mit `RRULE`, `EXDATE`, `RECURRENCE-ID`, Zeitzonen und ganztägigen Terminen.
+- Regeln mit Bedingungsbaum (`und`/`oder`/`nicht`), Vor-/Nachlauf, Zeitanker für ganztägige Termine und Zusammenfassen von Fenstern.
+
+## Objekte
+
+| Objekt | Bedeutung |
+|---|---|
+| `info.connection` | `false` nur bei Status `error` |
+| `status.summary` | schlechtester Kalenderstatus: `ok`, `degraded`, `error` |
+| `status.lastEvaluation`, `status.nextBoundary` | letzte Auswertung, nächste Fenstergrenze |
+| `calendar.status` | `ok`, `degraded`, `error`, `disabled` |
+| `calendar.consecutiveFailures`, `calendar.lastError` | Fehler in Folge, letzte Meldung (ohne Zugangsdaten) |
+| `calendar.lastSync`, `.lastSuccess`, `.nextSync` | Zeiten (ISO) |
+| `calendar.eventCount`, `calendar.stale` | Termine im Zwischenspeicher; Daten veraltet |
+| `rules.<id>.active`, `.phase` | innerhalb eines Fensters; `none`, `lead`, `event`, `trail` |
+| `rules.<id>.start`, `.end` | aktuelles bzw. nächstes Fenster inkl. Vor-/Nachlauf |
+| `rules.<id>.eventStart`, `.eventEnd` | zugehöriger Termin (nach Anker) |
+| `rules.<id>.next.start`, `.next.end`, `.previous.end` | nächstes Fenster danach, Ende des letzten |
+| `rules.<id>.count`, `.list` | Fenster im Auswertezeitraum; JSON der nächsten 14 Tage |
+| `rules.<id>.title` | nur wenn „Titel ausgeben“ an ist (Standard: aus, keine Gastdaten) |
+
+Bei `stale` bleibt der zuletzt berechnete Zustand; Verbraucher werten `status.summary` bzw. `calendar.stale` aus.
+
+## Regeln (Textsyntax)
+
+Regeln bearbeitet man im Admin-Tab **Kalender-Regeln** (Seitenleiste): Baukasten (Bedingungszeilen mit Auswahllisten, UND/ODER-Gruppen, NICHT), Textansicht derselben Regel, Vorlagen, Klartext-Satz und Live-Vorschau mit Begründung je Nichttreffer. Gespeichert wird in `native.rules`; die Bedingung steht dort als Text (alternativ JSON-Modell, beginnt mit `{`). Leer = alle Termine.
+
+```
+titel enthält "Eigen" und nicht ganztägig
+(kategorien in ("Gast", "Familie") oder ort ist leer) und beginn-monat zwischen 10 und 4
+dauer > 2 h und beginn-wochentag in (sa, so)
+```
+
+| Feld | Operatoren |
+|---|---|
+| `titel`, `beschreibung`, `ort`, `kategorien`, `organisator`, `status`, `uid`, `transparenz` | `ist`, `enthält`, `beginnt mit`, `endet mit`, `passt auf` (Regex), `in (…)`, `ist leer`, `ist nicht leer`; Zusatz `genau` = Groß-/Kleinschreibung beachten |
+| `ganztägig`, `wiederkehrend` | allein oder mit `nicht` |
+| `dauer` (min, auch `2 h`, `1 d`), `beginn-wochentag` (`mo`…`so`), `beginn-uhrzeit` (`HH:MM`), `beginn-monat` (1–12) | `>`, `<`, `zwischen … und …`, `in (…)`, `ist`; Bereiche mit Anfang > Ende laufen über den Umbruch (Monat 10 bis 4) |
+| `beginn-datum` | `>`, `<`, `zwischen JJJJ-MM-TT und JJJJ-MM-TT` |
+
+Vorlauf/Nachlauf in Minuten (negativ verkürzt). **Anker** (`HH:MM`) legen ganztägige Termine auf eine Uhrzeit, z. B. Anreise 14:00, Abreise 10:00. **Zusammenfassen** verbindet Fenster mit Lücke ≤ Wert; Standard 0 verbindet überlappende und nahtlose Fenster.
+
+### Vorschau und Prüfung (`sendTo`)
+
+Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States.
+
+| Befehl | Nachricht | Antwort |
+|---|---|---|
+| `parseRule` | `{ text }` | `{ condition }` oder `{ error, pos }` |
+| `printRule` | `{ condition }` | `{ text }` |
+| `previewRule` | `{ rule, days?, withMisses? }` | Treffer mit Fenster, Nichttreffer mit Begründung je Bedingung |
+| `describeRule` | `{ rule }` | Klartext-Satz |
+| `validateRules` | `{ rules }` | `{ errors }` |
+| `templates` | – | Vorlagen als fertige Regeln |
+
+Der Admin-Tab nutzt dieselben Befehle.
+
+## Entwicklung
+
+```bash
+npm ci
+npm run lint              # ESLint (@iobroker/eslint-config)
+npm run check             # Typen
+npm test                  # Unit-Tests (TZ=Europe/Berlin)
+npm run build             # build/ (Adapter) und admin/ (React-Oberfläche aus src-admin/)
+npm run test:package      # Paket-/io-package-Pruefung (@iobroker/testing)
+npm run test:integration  # echte Instanz (laedt js-controller nach /tmp, braucht Netz)
+```
+
+Lokale Testinstanz mit Podman: [testinstanz.md](testinstanz.md).
+
+Release: Tag `v<version>` pushen; die CI hängt den npm-Tarball an das GitHub-Release.
+
+## Lizenz
+
+MIT
