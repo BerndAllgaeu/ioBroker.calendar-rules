@@ -53,6 +53,9 @@ tests.integration(root, {
 
             it('liest den Kalender, legt Objekte an und rechnet die Regel', async function () {
                 this.timeout(40000);
+                // Direkt nach dem Start steht der Status schon auf ok (noch kein Fehler), obwohl kein Abruf stattfand;
+                // verlaesslich ist erst lastSuccess
+                expect(await waitFor(harness, 'calendar.lastSuccess', v => !!v)).to.be.a('string');
                 expect(await waitFor(harness, 'calendar.status', v => v === 'ok')).to.equal('ok');
                 expect(await stateVal(harness, 'calendar.eventCount')).to.be.greaterThan(2);
                 const start = await waitFor(harness, 'rules.belegung.eventStart', v => !!v);
