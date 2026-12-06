@@ -103,6 +103,10 @@ Release: push a tag `v<version>`; CI attaches the npm tarball to the GitHub rele
     ### **WORK IN PROGRESS**
 -->
 
+### 0.5.1 (2026-12-06)
+- Fix: the status is now written last, so details such as `calendar.eventCount` are already up to date when it changes
+- CI: publishing via npm Trusted Publishing, tests on Node 22, 24 and 26 on Linux, Windows and macOS
+
 ### 0.5.0 (2026-12-06)
 - Rule builder as admin tab "Calendar rules": condition tree with AND/OR/NOT, text view with error position, templates, plain-language summary, live preview as table with merged windows highlighted
 - Preview covers 365 days and shows windows whose trail time is still running
