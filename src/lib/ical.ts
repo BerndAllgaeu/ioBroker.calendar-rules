@@ -29,13 +29,13 @@ export function parseCalendar(raw: string, from: Date, to: Date): CalEvent[] {
         const head = typeof raw === 'string' ? raw.slice(0, 2000) : '';
         if (/multistatus|<d:|<D:|DAV:/.test(head)) {
             throw new Error(
-                'Antwort ist kein Kalender, sondern eine CalDAV-Antwort: bei Nextcloud muss die URL auf "?export" enden',
+                'Response is not a calendar but a CalDAV reply: for Nextcloud the URL must end with "?export"',
             );
         }
         if (/<html/i.test(head)) {
-            throw new Error('Antwort ist kein Kalender, sondern eine Webseite (Anmeldeseite oder falsche URL?)');
+            throw new Error('Response is not a calendar but a web page (login page or wrong URL?)');
         }
-        throw new Error('Antwort ist kein Kalender');
+        throw new Error('Response is not a calendar');
     }
     const data = nodeIcal.parseICS(raw);
     const out: CalEvent[] = [];

@@ -71,26 +71,47 @@ class CalendarRules extends utils.Adapter {
             timeoutSec: Math.min(120, Math.max(5, Number(n.timeoutSec) || 30)),
         };
         const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (zone !== 'Europe/Berlin') {
-            this.log.warn(
-                `Prozess-Zeitzone ist ${zone}; ganztaegige Termine liegen auf lokalem Mitternacht dieser Zone`,
-            );
-        }
+        // Der Adapter ist nicht auf eine Zone festgelegt; ganztägige Termine liegen auf lokalem Mitternacht der Prozess-Zeitzone
+        this.log.info(`Process time zone is ${zone}; all-day events are placed on local midnight of this zone`);
         // Dateispeicher braucht ein Meta-Objekt (instanceObjects greift nur bei neu angelegten Instanzen)
         await this.setForeignObjectNotExistsAsync(this.namespace, {
             type: 'meta',
-            common: { name: 'Kalender-Zwischenspeicher', type: 'meta.user' },
+            common: { name: { en: 'Calendar cache', de: 'Kalender-Zwischenspeicher' }, type: 'meta.user' },
             native: {},
         });
         await this.setObjectNotExistsAsync('info', {
             type: 'channel',
-            common: { name: 'Info' },
+            common: { name: { en: 'Info', de: 'Info' } },
             native: {},
         });
-        await this.mk('info.connection', 'Kalender erreichbar', 'boolean', 'indicator.connected', false);
-        await this.mk('status.summary', 'Gesamtstatus (ok | degraded | error)', 'string', 'text', 'ok');
-        await this.mk('status.lastEvaluation', 'Letzte Auswertung', 'string', 'date', '');
-        await this.mk('status.nextBoundary', 'Naechste Fenstergrenze ueber alle Regeln', 'string', 'date', '');
+        await this.mk(
+            'info.connection',
+            { en: 'Calendar reachable', de: 'Kalender erreichbar' },
+            'boolean',
+            'indicator.connected',
+            false,
+        );
+        await this.mk(
+            'status.summary',
+            { en: 'Overall status (ok | degraded | error)', de: 'Gesamtstatus (ok | degraded | error)' },
+            'string',
+            'text',
+            'ok',
+        );
+        await this.mk(
+            'status.lastEvaluation',
+            { en: 'Last evaluation', de: 'Letzte Auswertung' },
+            'string',
+            'date',
+            '',
+        );
+        await this.mk(
+            'status.nextBoundary',
+            { en: 'Next window boundary across all rules', de: 'Nächste Fenstergrenze über alle Regeln' },
+            'string',
+            'date',
+            '',
+        );
 
         this.rt = {
             cfg: this.settings.calendar,
@@ -109,13 +130,13 @@ class CalendarRules extends utils.Adapter {
         if (this.rt.cfg.enabled) {
             void this.sync(this.rt);
         } else {
-            this.log.info('Keine Kalender-URL konfiguriert oder Kalender deaktiviert');
+            this.log.info('No calendar URL configured or calendar disabled');
         }
     }
 
     private async mk(
         id: string,
-        name: string,
+        name: ioBroker.StringOrTranslated,
         type: ioBroker.CommonType,
         role: string,
         def: ioBroker.StateValue,
@@ -131,17 +152,47 @@ class CalendarRules extends utils.Adapter {
         const p = 'calendar';
         await this.setObjectAsync(p, {
             type: 'channel',
-            common: { name: rt.cfg.name || 'Kalender' },
+            common: { name: rt.cfg.name || { en: 'Calendar', de: 'Kalender' } },
             native: {},
         });
-        await this.mk(`${p}.status`, 'Status (ok | degraded | error | disabled)', 'string', 'text', 'disabled');
-        await this.mk(`${p}.lastSync`, 'Letzter Abrufversuch', 'string', 'date', '');
-        await this.mk(`${p}.lastSuccess`, 'Letzter erfolgreicher Abruf', 'string', 'date', '');
-        await this.mk(`${p}.consecutiveFailures`, 'Fehler in Folge', 'number', 'value', 0);
-        await this.mk(`${p}.lastError`, 'Letzter Fehler', 'string', 'text', '');
-        await this.mk(`${p}.nextSync`, 'Naechster Abruf', 'string', 'date', '');
-        await this.mk(`${p}.eventCount`, 'Termine im Zwischenspeicher', 'number', 'value', 0);
-        await this.mk(`${p}.stale`, 'Zwischenspeicher veraltet', 'boolean', 'indicator', false);
+        await this.mk(
+            `${p}.status`,
+            { en: 'Status (ok | degraded | error | disabled)', de: 'Status (ok | degraded | error | disabled)' },
+            'string',
+            'text',
+            'disabled',
+        );
+        await this.mk(`${p}.lastSync`, { en: 'Last fetch attempt', de: 'Letzter Abrufversuch' }, 'string', 'date', '');
+        await this.mk(
+            `${p}.lastSuccess`,
+            { en: 'Last successful fetch', de: 'Letzter erfolgreicher Abruf' },
+            'string',
+            'date',
+            '',
+        );
+        await this.mk(
+            `${p}.consecutiveFailures`,
+            { en: 'Consecutive failures', de: 'Fehler in Folge' },
+            'number',
+            'value',
+            0,
+        );
+        await this.mk(`${p}.lastError`, { en: 'Last error', de: 'Letzter Fehler' }, 'string', 'text', '');
+        await this.mk(`${p}.nextSync`, { en: 'Next fetch', de: 'Nächster Abruf' }, 'string', 'date', '');
+        await this.mk(
+            `${p}.eventCount`,
+            { en: 'Events in cache', de: 'Termine im Zwischenspeicher' },
+            'number',
+            'value',
+            0,
+        );
+        await this.mk(
+            `${p}.stale`,
+            { en: 'Cache outdated', de: 'Zwischenspeicher veraltet' },
+            'boolean',
+            'indicator',
+            false,
+        );
     }
 
     private cachePath(): string {
@@ -212,7 +263,7 @@ class CalendarRules extends utils.Adapter {
             rt.health = recordFailure(rt.health, (e as Error).message);
             const threshold = this.settings.failureThreshold;
             const level = rt.health.consecutiveFailures >= threshold ? 'warn' : 'debug';
-            this.log[level](`Abruf fehlgeschlagen (${rt.health.consecutiveFailures}x): ${rt.health.lastError}`);
+            this.log[level](`Fetch failed (${rt.health.consecutiveFailures}x): ${rt.health.lastError}`);
         }
         rt.nextSync = Date.now() + cfg.intervalMin * 60000;
         await this.publishCalendar(rt, now);
@@ -280,25 +331,91 @@ class CalendarRules extends utils.Adapter {
                 common: { name: r.name },
                 native: {},
             });
-            await this.mk(`${p}.active`, 'Innerhalb eines Fensters', 'boolean', 'indicator', false);
-            await this.mk(`${p}.phase`, 'Phase (none | lead | event | trail)', 'string', 'text', 'none');
+            await this.mk(
+                `${p}.active`,
+                { en: 'Inside a window', de: 'Innerhalb eines Fensters' },
+                'boolean',
+                'indicator',
+                false,
+            );
+            await this.mk(
+                `${p}.phase`,
+                { en: 'Phase (none | lead | event | trail)', de: 'Phase (none | lead | event | trail)' },
+                'string',
+                'text',
+                'none',
+            );
             await this.mk(
                 `${p}.start`,
-                'Aktuelles bzw. naechstes Fenster: Beginn (inkl. Vorlauf)',
+                {
+                    en: 'Current or next window: start (incl. lead time)',
+                    de: 'Aktuelles bzw. nächstes Fenster: Beginn (inkl. Vorlauf)',
+                },
                 'string',
                 'date',
                 '',
             );
-            await this.mk(`${p}.end`, 'Aktuelles bzw. naechstes Fenster: Ende (inkl. Nachlauf)', 'string', 'date', '');
-            await this.mk(`${p}.eventStart`, 'Termin: Beginn (ohne Vorlauf)', 'string', 'date', '');
-            await this.mk(`${p}.eventEnd`, 'Termin: Ende (ohne Nachlauf)', 'string', 'date', '');
-            await this.mk(`${p}.next.start`, 'Naechstes Fenster danach: Beginn', 'string', 'date', '');
-            await this.mk(`${p}.next.end`, 'Naechstes Fenster danach: Ende', 'string', 'date', '');
-            await this.mk(`${p}.previous.end`, 'Ende des letzten Fensters', 'string', 'date', '');
-            await this.mk(`${p}.count`, 'Fenster im Auswertezeitraum', 'number', 'value', 0);
-            await this.mk(`${p}.list`, 'Fenster der naechsten Tage (JSON)', 'string', 'json', '[]');
+            await this.mk(
+                `${p}.end`,
+                {
+                    en: 'Current or next window: end (incl. trail time)',
+                    de: 'Aktuelles bzw. nächstes Fenster: Ende (inkl. Nachlauf)',
+                },
+                'string',
+                'date',
+                '',
+            );
+            await this.mk(
+                `${p}.eventStart`,
+                { en: 'Event: start (without lead time)', de: 'Termin: Beginn (ohne Vorlauf)' },
+                'string',
+                'date',
+                '',
+            );
+            await this.mk(
+                `${p}.eventEnd`,
+                { en: 'Event: end (without trail time)', de: 'Termin: Ende (ohne Nachlauf)' },
+                'string',
+                'date',
+                '',
+            );
+            await this.mk(
+                `${p}.next.start`,
+                { en: 'Window after the current one: start', de: 'Nächstes Fenster danach: Beginn' },
+                'string',
+                'date',
+                '',
+            );
+            await this.mk(
+                `${p}.next.end`,
+                { en: 'Window after the current one: end', de: 'Nächstes Fenster danach: Ende' },
+                'string',
+                'date',
+                '',
+            );
+            await this.mk(
+                `${p}.previous.end`,
+                { en: 'End of the last window', de: 'Ende des letzten Fensters' },
+                'string',
+                'date',
+                '',
+            );
+            await this.mk(
+                `${p}.count`,
+                { en: 'Windows in the evaluation range', de: 'Fenster im Auswertezeitraum' },
+                'number',
+                'value',
+                0,
+            );
+            await this.mk(
+                `${p}.list`,
+                { en: 'Windows of the next days (JSON)', de: 'Fenster der nächsten Tage (JSON)' },
+                'string',
+                'json',
+                '[]',
+            );
             if (r.outputTitle) {
-                await this.mk(`${p}.title`, 'Titel des Termins', 'string', 'text', '');
+                await this.mk(`${p}.title`, { en: 'Event title', de: 'Titel des Termins' }, 'string', 'text', '');
             } else {
                 await this.delObjectAsync(`${p}.title`).catch(() => undefined);
             }
@@ -344,7 +461,7 @@ class CalendarRules extends utils.Adapter {
             await this.setStateAsync('status.lastEvaluation', new Date(now).toISOString(), true);
             await this.setStateChangedAsync('status.nextBoundary', next ? new Date(next).toISOString() : '', true);
         } catch (e) {
-            this.log.error(`Auswertung fehlgeschlagen: ${(e as Error).message}`);
+            this.log.error(`Evaluation failed: ${(e as Error).message}`);
         }
         const delayMs = Math.min(60000, Math.max(1000, (next ?? Infinity) - Date.now() + 50));
         if (!this.stopping) {

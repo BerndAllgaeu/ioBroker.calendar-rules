@@ -50,7 +50,7 @@ test('Netzfehler werden gemeldet', async () => {
         fetchIcs(src, {}, async () => {
             throw new Error('ECONNREFUSED');
         }),
-        /Verbindung fehlgeschlagen: ECONNREFUSED/,
+        /Connection failed: ECONNREFUSED/,
     );
 });
 

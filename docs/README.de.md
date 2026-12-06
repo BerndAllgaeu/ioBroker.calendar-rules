@@ -4,7 +4,7 @@ iCal-Kalender lesen, Termine mit Regeln filtern, daraus abgeleitete Ereignisse m
 
 Konzept: [konzept.md](konzept.md) · [English version](../README.md)
 
-**Stand 0.5.0.** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung und wurde bisher nur in einer lokalen Testinstanz eingesetzt.
+**Stand 0.5.1.** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung und wurde bisher nur in einer lokalen Testinstanz eingesetzt.
 
 ## Funktionen
 

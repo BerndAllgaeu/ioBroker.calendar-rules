@@ -8,7 +8,12 @@ Typical use: heating or lighting that must start **before** a booking begins and
 
 Deutsche Beschreibung: [docs/README.de.md](docs/README.de.md) · Design notes (German): [docs/konzept.md](docs/konzept.md)
 
-**Status 0.5.0.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
+**Status 0.5.1.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
+
+## Further information
+
+- iCalendar specification: [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545)
+- Nextcloud Calendar (export address, app passwords): [Nextcloud user manual](https://docs.nextcloud.com/server/latest/user_manual/en/groupware/calendar.html)
 
 ## Features
 
@@ -28,7 +33,7 @@ Deutsche Beschreibung: [docs/README.de.md](docs/README.de.md) · Design notes (G
 | Token | Bearer token instead of user/password |
 | Interval | fetch interval in minutes (default 15; do not poll more often than needed) |
 
-The adapter needs the process time zone to be the local time zone (all-day events are placed on local midnight). In containers set `TZ`, e.g. `Europe/Berlin`; the adapter logs a warning otherwise.
+The adapter needs the process time zone to be the local time zone (all-day events are placed on local midnight). In containers set `TZ`, e.g. `Europe/Berlin`; the adapter logs the detected time zone at start.
 
 ## Objects
 

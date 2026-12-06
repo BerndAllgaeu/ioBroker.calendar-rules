@@ -57,9 +57,7 @@ export async function fetchIcs(src: FetchSource, known: Validators, fetchFn: Fet
     } catch (e) {
         const err = e as Error;
         throw new Error(
-            err.name === 'TimeoutError'
-                ? `Zeitueberschreitung nach ${src.timeoutMs} ms`
-                : `Verbindung fehlgeschlagen: ${err.message}`,
+            err.name === 'TimeoutError' ? `Timeout after ${src.timeoutMs} ms` : `Connection failed: ${err.message}`,
         );
     }
     if (res.status === 304) {

@@ -44,7 +44,7 @@ test('Zeitraum begrenzt', () => {
 });
 
 test('Nicht-Kalender wirft', () => {
-    assert.throws(() => parseCalendar('<html>Login</html>', from, to), /Webseite/);
+    assert.throws(() => parseCalendar('<html>Login</html>', from, to), /web page/);
     assert.throws(() => parseCalendar('<?xml version="1.0"?><d:multistatus xmlns:d="DAV:"/>', from, to), /\?export/);
-    assert.throws(() => parseCalendar('irgendwas', from, to), /^Error: Antwort ist kein Kalender$/);
+    assert.throws(() => parseCalendar('irgendwas', from, to), /^Error: Response is not a calendar$/);
 });
