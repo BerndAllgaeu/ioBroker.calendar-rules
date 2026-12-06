@@ -3,6 +3,16 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
+    ignore:
+      # eslint 10: Peer-Abhängigkeit von eslint-plugin-import (@iobroker/eslint-config) verlangt <= 9
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      # typescript 7: typescript-eslint unterstützt es noch nicht
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Zielversion Node 22: Typen nicht darüber hinaus anheben
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
