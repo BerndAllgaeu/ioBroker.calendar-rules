@@ -15,15 +15,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Offizielle ioBroker-Actions (https://github.com/ioBroker/testing-action-*)
   check-and-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run check
+      - uses: ioBroker/testing-action-check@v2
+        with:
+          node-version: 22.x
+          type-checking: true
+          lint: true
 
   adapter-tests:
     needs: [check-and-lint]
@@ -34,30 +34,23 @@ jobs:
         node-version: [22.x, 24.x, 26.x]
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: '${{ matrix.node-version }}', cache: npm }
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: npm run test:package
-      - run: npm run test:integration
+      - uses: ioBroker/testing-action-adapter@v1
+        with:
+          node-version: ${{ matrix.node-version }}
+          os: ${{ matrix.os }}
+          build: true
+          # Fachlogik-Tests (node --test); Integrationstest (npm run test:integration) läuft in der Action
+          extra-tests: npm test
 
   deploy:
     needs: [adapter-tests]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    # id-token: Trusted Publishing (OIDC) bei npm, kein Token nötig
+    # id-token: Trusted Publishing (OIDC) bei npm; ohne npm-token nutzt die Action es automatisch
     permissions: { contents: write, id-token: write }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: npm, registry-url: 'https://registry.npmjs.org' }
-      - run: npm ci
-      - run: npm run build
-      - run: npm pack
-      - name: GitHub-Release mit Tarball (nur, wenn es noch keins gibt)
-        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" ./*.tgz --generate-notes
-        env: { GH_TOKEN: '${{ github.token }}' }
-      - name: Auf npm veröffentlichen (Trusted Publishing, mit Provenance)
-        run: npm publish --access public
+      - uses: ioBroker/testing-action-deploy@v1
+        with:
+          node-version: 24.x
+          build: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
