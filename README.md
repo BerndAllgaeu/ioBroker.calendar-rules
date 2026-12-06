@@ -6,7 +6,7 @@ Read an iCal calendar, filter its events with rules, and publish derived events 
 
 Typical use: heating or lighting that must start **before** a booking begins and stop **after** it ends (holiday home, meeting room, rental).
 
-Deutsche Beschreibung: [docs/README.de.md](docs/README.de.md) · Design notes (German): [docs/konzept.md](docs/konzept.md) · [Changelog](CHANGELOG.md)
+Deutsche Beschreibung: [docs/README.de.md](docs/README.de.md) · Design notes (German): [docs/konzept.md](docs/konzept.md)
 
 **Status 0.5.0.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
 
@@ -98,8 +98,36 @@ Release: push a tag `v<version>`; CI attaches the npm tarball to the GitHub rele
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md).
+<!--
+    Placeholder for the next version (add it at the beginning of the line):
+    ### **WORK IN PROGRESS**
+-->
+
+### 0.5.0 (2026-12-06)
+- Rule builder as admin tab "Calendar rules": condition tree with AND/OR/NOT, text view with error position, templates, plain-language summary, live preview as table with merged windows highlighted
+- Preview covers 365 days and shows windows whose trail time is still running
+- Clear error messages when the URL points to a CalDAV collection (`?export` missing) or a web page
+- Admin texts and metadata translated into all ioBroker languages
+- Fix: `supportedMessages.custom` was `false`, so `sendTo` commands got no answer
+
+### 0.4.0
+- One calendar per instance; objects under `calendar.*`; password and token stored encrypted
+- Warning when the process time zone differs from `Europe/Berlin`
+- Package and integration tests with `@iobroker/testing`, ESLint, Dependabot
+
+### 0.3.0
+- Text syntax for conditions, preview and diagnosis via `sendTo`, templates
+
+### 0.2.0
+- Rule engine: condition tree, lead/trail time, anchors, merging, `rules.*` states
+
+### 0.1.0
+- iCal sync with cache, failure tolerance, status objects, event expansion
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License
+
+Copyright (c) 2026 BerndAllgaeu <43511912+BerndAllgaeu@users.noreply.github.com>
+
+See [LICENSE](LICENSE) for the full text.

@@ -2,7 +2,7 @@
 
 iCal-Kalender lesen, Termine mit Regeln filtern, daraus abgeleitete Ereignisse mit Vor- und Nachlauf bereitstellen.
 
-Konzept: [konzept.md](konzept.md) · Änderungen: [../CHANGELOG.md](../CHANGELOG.md) · [English version](../README.md)
+Konzept: [konzept.md](konzept.md) · [English version](../README.md)
 
 **Stand 0.5.0.** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung und wurde bisher nur in einer lokalen Testinstanz eingesetzt.
 
@@ -80,6 +80,8 @@ npm run test:integration  # echte Instanz (laedt js-controller nach /tmp, brauch
 ```
 
 Lokale Testinstanz mit Podman: [testinstanz.md](testinstanz.md).
+
+Änderungen: siehe Changelog in der [englischen README](../README.md).
 
 Release: Tag `v<version>` pushen; die CI hängt den npm-Tarball an das GitHub-Release.
 
