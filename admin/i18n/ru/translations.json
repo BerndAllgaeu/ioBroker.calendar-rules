@@ -1,0 +1,20 @@
+{
+    "Calendar": "Календарь",
+    "Active": "Активно",
+    "Name (display)": "Имя (отображение)",
+    "Fetch interval (min)": "Интервал опроса (мин)",
+    "ICS address (https:// or webcal://)": "Адрес ICS (https:// или webcal://)",
+    "User": "Пользователь",
+    "Password": "Пароль",
+    "Bearer token": "Токен Bearer",
+    "One calendar per instance. For more calendars create another instance.": "Один календарь на экземпляр. Для других календарей создайте новый экземпляр.",
+    "Rules": "Правила",
+    "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).": "Правила редактируются на вкладке «Calendar rules» в боковой панели администратора (конструктор, текстовый вид, предпросмотр).",
+    "General": "Общие",
+    "Consecutive failures until status 'error'": "Ошибок подряд до статуса «error»",
+    "Before that the status is 'degraded' (single fetch errors stay uncritical)": "До этого статус «degraded» (единичные ошибки опроса некритичны)",
+    "Keep past events (days)": "Хранить прошедшие события (дней)",
+    "They are deleted afterwards": "После этого они удаляются",
+    "Look-ahead (days)": "Просмотр вперёд (дней)",
+    "Fetch timeout (s)": "Тайм-аут запроса (с)"
+}

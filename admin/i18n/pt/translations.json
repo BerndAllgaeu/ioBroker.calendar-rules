@@ -1,0 +1,20 @@
+{
+    "Calendar": "Calendário",
+    "Active": "Ativo",
+    "Name (display)": "Nome (exibição)",
+    "Fetch interval (min)": "Intervalo de consulta (min)",
+    "ICS address (https:// or webcal://)": "Endereço ICS (https:// ou webcal://)",
+    "User": "Utilizador",
+    "Password": "Palavra-passe",
+    "Bearer token": "Token Bearer",
+    "One calendar per instance. For more calendars create another instance.": "Um calendário por instância. Para mais calendários crie outra instância.",
+    "Rules": "Regras",
+    "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).": "As regras são editadas no separador «Calendar rules» da barra lateral do admin (construtor, vista de texto, pré-visualização).",
+    "General": "Geral",
+    "Consecutive failures until status 'error'": "Falhas consecutivas até ao estado «error»",
+    "Before that the status is 'degraded' (single fetch errors stay uncritical)": "Antes disso o estado é «degraded» (falhas isoladas não são críticas)",
+    "Keep past events (days)": "Manter eventos passados (dias)",
+    "They are deleted afterwards": "Depois são eliminados",
+    "Look-ahead (days)": "Antecedência (dias)",
+    "Fetch timeout (s)": "Tempo limite da consulta (s)"
+}

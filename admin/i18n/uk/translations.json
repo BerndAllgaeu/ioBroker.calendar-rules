@@ -1,0 +1,20 @@
+{
+    "Calendar": "Календар",
+    "Active": "Активно",
+    "Name (display)": "Назва (відображення)",
+    "Fetch interval (min)": "Інтервал опитування (хв)",
+    "ICS address (https:// or webcal://)": "Адреса ICS (https:// або webcal://)",
+    "User": "Користувач",
+    "Password": "Пароль",
+    "Bearer token": "Токен Bearer",
+    "One calendar per instance. For more calendars create another instance.": "Один календар на екземпляр. Для інших календарів створіть новий екземпляр.",
+    "Rules": "Правила",
+    "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).": "Правила редагуються на вкладці «Calendar rules» бічної панелі адміністратора (конструктор, текстовий вигляд, попередній перегляд).",
+    "General": "Загальні",
+    "Consecutive failures until status 'error'": "Помилок поспіль до статусу «error»",
+    "Before that the status is 'degraded' (single fetch errors stay uncritical)": "До цього статус «degraded» (поодинокі помилки опитування некритичні)",
+    "Keep past events (days)": "Зберігати минулі події (днів)",
+    "They are deleted afterwards": "Після цього вони видаляються",
+    "Look-ahead (days)": "Перегляд уперед (днів)",
+    "Fetch timeout (s)": "Тайм-аут запиту (с)"
+}

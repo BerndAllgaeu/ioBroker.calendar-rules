@@ -1,165 +1,153 @@
 {
-  "i18n": false,
+  "i18n": true,
   "type": "tabs",
   "items": {
     "calendarsTab": {
       "type": "panel",
-      "label": {
-        "de": "Kalender",
-        "en": "Calendar"
-      },
+      "label": "Calendar",
       "items": {
         "enabled": {
           "type": "checkbox",
-          "label": {
-            "de": "Aktiv",
-            "en": "Active"
-          },
+          "label": "Active",
           "sm": 12,
-          "md": 3
+          "md": 3,
+          "xs": 12,
+          "lg": 3,
+          "xl": 3
         },
         "calendarName": {
           "type": "text",
-          "label": {
-            "de": "Name (Anzeige)",
-            "en": "Name (display)"
-          },
+          "label": "Name (display)",
           "sm": 12,
-          "md": 4
+          "md": 4,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         },
         "intervalMin": {
           "type": "number",
-          "label": {
-            "de": "Abrufintervall (min)",
-            "en": "Fetch interval (min)"
-          },
+          "label": "Fetch interval (min)",
           "min": 1,
           "sm": 12,
-          "md": 3
+          "md": 3,
+          "xs": 12,
+          "lg": 3,
+          "xl": 3
         },
         "url": {
           "type": "text",
-          "label": {
-            "de": "ICS-Adresse (https:// oder webcal://)",
-            "en": "ICS address (https:// or webcal://)"
-          },
+          "label": "ICS address (https:// or webcal://)",
           "sm": 12,
-          "newLine": true
+          "newLine": true,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "user": {
           "type": "text",
-          "label": {
-            "de": "Benutzer",
-            "en": "User"
-          },
+          "label": "User",
           "sm": 12,
           "md": 4,
-          "newLine": true
+          "newLine": true,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         },
         "password": {
           "type": "password",
-          "label": {
-            "de": "Passwort",
-            "en": "Password"
-          },
+          "label": "Password",
           "sm": 12,
-          "md": 4
+          "md": 4,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         },
         "token": {
           "type": "password",
-          "label": {
-            "de": "Bearer-Token",
-            "en": "Bearer token"
-          },
+          "label": "Bearer token",
           "sm": 12,
-          "md": 4
+          "md": 4,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         },
         "_hint": {
           "type": "staticText",
-          "text": {
-            "de": "Ein Kalender je Instanz. Weitere Kalender: weitere Instanz anlegen.",
-            "en": "One calendar per instance. For more calendars create another instance."
-          },
+          "text": "One calendar per instance. For more calendars create another instance.",
           "sm": 12,
-          "newLine": true
+          "newLine": true,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         }
       }
     },
     "rulesTab": {
       "type": "panel",
-      "label": {
-        "de": "Regeln",
-        "en": "Rules"
-      },
+      "label": "Rules",
       "items": {
         "hint": {
           "type": "staticText",
-          "text": {
-            "de": "Regeln werden im Reiter „Kalender-Regeln“ der Admin-Seitenleiste bearbeitet (Baukasten, Textansicht, Live-Vorschau).",
-            "en": "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview)."
-          },
-          "sm": 12
+          "text": "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).",
+          "sm": 12,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         }
       }
     },
     "generalTab": {
       "type": "panel",
-      "label": {
-        "de": "Allgemein",
-        "en": "General"
-      },
+      "label": "General",
       "items": {
         "failureThreshold": {
           "type": "number",
-          "label": {
-            "de": "Fehler in Folge bis Status 'error'",
-            "en": "Consecutive failures until status 'error'"
-          },
-          "help": {
-            "de": "Davor gilt 'degraded' (einmalige Abruffehler bleiben unkritisch)",
-            "en": "Before that the status is 'degraded' (single fetch errors stay uncritical)"
-          },
+          "label": "Consecutive failures until status 'error'",
+          "help": "Before that the status is 'degraded' (single fetch errors stay uncritical)",
           "min": 1,
           "max": 20,
           "sm": 12,
-          "md": 4
+          "md": 4,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         },
         "retentionDays": {
           "type": "number",
-          "label": {
-            "de": "Vergangene Ereignisse behalten (Tage)",
-            "en": "Keep past events (days)"
-          },
-          "help": {
-            "de": "Danach werden sie gelöscht",
-            "en": "They are deleted afterwards"
-          },
+          "label": "Keep past events (days)",
+          "help": "They are deleted afterwards",
           "min": 0,
           "max": 3650,
           "sm": 12,
-          "md": 4
+          "md": 4,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         },
         "horizonDays": {
           "type": "number",
-          "label": {
-            "de": "Vorausschau (Tage)",
-            "en": "Look-ahead (days)"
-          },
+          "label": "Look-ahead (days)",
           "min": 7,
           "max": 1100,
           "sm": 12,
-          "md": 4
+          "md": 4,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         },
         "timeoutSec": {
           "type": "number",
-          "label": {
-            "de": "Zeitüberschreitung beim Abruf (s)",
-            "en": "Fetch timeout (s)"
-          },
+          "label": "Fetch timeout (s)",
           "min": 5,
           "max": 120,
           "sm": 12,
-          "md": 4
+          "md": 4,
+          "xs": 12,
+          "lg": 4,
+          "xl": 4
         }
       }
     }

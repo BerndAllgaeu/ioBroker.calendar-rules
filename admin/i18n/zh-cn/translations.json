@@ -1,0 +1,20 @@
+{
+    "Calendar": "日历",
+    "Active": "启用",
+    "Name (display)": "名称（显示）",
+    "Fetch interval (min)": "获取间隔（分钟）",
+    "ICS address (https:// or webcal://)": "ICS 地址（https:// 或 webcal://）",
+    "User": "用户",
+    "Password": "密码",
+    "Bearer token": "Bearer 令牌",
+    "One calendar per instance. For more calendars create another instance.": "每个实例一个日历。更多日历请创建另一个实例。",
+    "Rules": "规则",
+    "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).": "规则在管理侧边栏的“Calendar rules”标签页中编辑（构建器、文本视图、实时预览）。",
+    "General": "常规",
+    "Consecutive failures until status 'error'": "连续失败次数达到后状态变为“error”",
+    "Before that the status is 'degraded' (single fetch errors stay uncritical)": "在此之前状态为“degraded”（偶发获取失败不严重）",
+    "Keep past events (days)": "保留过去的事件（天）",
+    "They are deleted afterwards": "之后将被删除",
+    "Look-ahead (days)": "预览天数（天）",
+    "Fetch timeout (s)": "获取超时（秒）"
+}
