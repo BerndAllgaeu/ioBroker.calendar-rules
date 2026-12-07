@@ -5,6 +5,7 @@ import { isStale, newHealth, recordFailure, recordSuccess, statusOf, worst, type
 import type { CacheData, CalEvent } from './lib/types.ts';
 import { normalizeRule } from './lib/config.ts';
 import { handleCommand } from './lib/messages.ts';
+import { isOutdatedName, names } from './lib/names.ts';
 import { evaluateRule, validateRules, type Rule, type RuleResult, type SourceEvent } from './lib/rules.ts';
 
 /** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. */
@@ -58,6 +59,15 @@ class CalendarRules extends utils.Adapter {
 
     private async mkParent(id: string, type: 'channel' | 'folder', name: ioBroker.StringOrTranslated): Promise<void> {
         await this.setObjectNotExistsAsync(id, { type, common: { name }, native: {} });
+        await this.updateName(id, name);
+    }
+
+    /** Ergänzt fehlende Sprachen bei Objekten, die eine ältere Version angelegt hat. */
+    private async updateName(id: string, name: ioBroker.StringOrTranslated): Promise<void> {
+        const obj = await this.getObjectAsync(id);
+        if (isOutdatedName(obj?.common.name, name)) {
+            await this.extendObjectAsync(id, { common: { name } });
+        }
     }
 
     private async onReady(): Promise<void> {
@@ -84,43 +94,19 @@ class CalendarRules extends utils.Adapter {
         // Dateispeicher braucht ein Meta-Objekt (instanceObjects greift nur bei neu angelegten Instanzen)
         await this.setForeignObjectNotExistsAsync(this.namespace, {
             type: 'meta',
-            common: { name: { en: 'Calendar cache', de: 'Kalender-Zwischenspeicher' }, type: 'meta.user' },
+            common: { name: names('Calendar cache'), type: 'meta.user' },
             native: {},
         });
-        await this.setObjectNotExistsAsync('info', {
-            type: 'channel',
-            common: { name: { en: 'Info', de: 'Info' } },
-            native: {},
-        });
-        await this.mk(
-            'info.connection',
-            { en: 'Calendar reachable', de: 'Kalender erreichbar' },
-            'boolean',
-            'indicator.connected',
-            false,
-        );
-        await this.mkParent('status', 'channel', { en: 'Status', de: 'Status' });
-        await this.mk(
-            'status.summary',
-            { en: 'Overall status (ok | degraded | error)', de: 'Gesamtstatus (ok | degraded | error)' },
-            'string',
-            'text',
-            'ok',
-        );
-        await this.mk(
-            'status.lastEvaluation',
-            { en: 'Last evaluation', de: 'Letzte Auswertung' },
-            'string',
-            'date',
-            '',
-        );
-        await this.mk(
-            'status.nextBoundary',
-            { en: 'Next window boundary across all rules', de: 'Nächste Fenstergrenze über alle Regeln' },
-            'string',
-            'date',
-            '',
-        );
+        const root = await this.getForeignObjectAsync(this.namespace);
+        if (isOutdatedName(root?.common.name, names('Calendar cache'))) {
+            await this.extendForeignObjectAsync(this.namespace, { common: { name: names('Calendar cache') } });
+        }
+        await this.mkParent('info', 'channel', names('Info'));
+        await this.mk('info.connection', names('Calendar reachable'), 'boolean', 'indicator.connected', false);
+        await this.mkParent('status', 'channel', names('Status'));
+        await this.mk('status.summary', names('Overall status (ok | degraded | error)'), 'string', 'text', 'ok');
+        await this.mk('status.lastEvaluation', names('Last evaluation'), 'string', 'date', '');
+        await this.mk('status.nextBoundary', names('Next window boundary across all rules'), 'string', 'date', '');
 
         this.rt = {
             cfg: this.settings.calendar,
@@ -154,53 +140,24 @@ class CalendarRules extends utils.Adapter {
             common: { name, type, role, read: true, write: false, def },
             native: {},
         });
+        await this.updateName(id, name);
     }
 
     private async createCalendarObjects(rt: Runtime): Promise<void> {
         const p = 'calendar';
         await this.extendObjectAsync(p, {
             type: 'channel',
-            common: { name: rt.cfg.name || { en: 'Calendar', de: 'Kalender' } },
+            common: { name: rt.cfg.name || names('Calendar') },
             native: {},
         });
-        await this.mk(
-            `${p}.status`,
-            { en: 'Status (ok | degraded | error | disabled)', de: 'Status (ok | degraded | error | disabled)' },
-            'string',
-            'text',
-            'disabled',
-        );
-        await this.mk(`${p}.lastSync`, { en: 'Last fetch attempt', de: 'Letzter Abrufversuch' }, 'string', 'date', '');
-        await this.mk(
-            `${p}.lastSuccess`,
-            { en: 'Last successful fetch', de: 'Letzter erfolgreicher Abruf' },
-            'string',
-            'date',
-            '',
-        );
-        await this.mk(
-            `${p}.consecutiveFailures`,
-            { en: 'Consecutive failures', de: 'Fehler in Folge' },
-            'number',
-            'value',
-            0,
-        );
-        await this.mk(`${p}.lastError`, { en: 'Last error', de: 'Letzter Fehler' }, 'string', 'text', '');
-        await this.mk(`${p}.nextSync`, { en: 'Next fetch', de: 'Nächster Abruf' }, 'string', 'date', '');
-        await this.mk(
-            `${p}.eventCount`,
-            { en: 'Events in cache', de: 'Termine im Zwischenspeicher' },
-            'number',
-            'value',
-            0,
-        );
-        await this.mk(
-            `${p}.stale`,
-            { en: 'Cache outdated', de: 'Zwischenspeicher veraltet' },
-            'boolean',
-            'indicator',
-            false,
-        );
+        await this.mk(`${p}.status`, names('Status (ok | degraded | error | disabled)'), 'string', 'text', 'disabled');
+        await this.mk(`${p}.lastSync`, names('Last fetch attempt'), 'string', 'date', '');
+        await this.mk(`${p}.lastSuccess`, names('Last successful fetch'), 'string', 'date', '');
+        await this.mk(`${p}.consecutiveFailures`, names('Consecutive failures'), 'number', 'value', 0);
+        await this.mk(`${p}.lastError`, names('Last error'), 'string', 'text', '');
+        await this.mk(`${p}.nextSync`, names('Next fetch'), 'string', 'date', '');
+        await this.mk(`${p}.eventCount`, names('Events in cache'), 'number', 'value', 0);
+        await this.mk(`${p}.stale`, names('Cache outdated'), 'boolean', 'indicator', false);
     }
 
     private cachePath(): string {
@@ -330,7 +287,7 @@ class CalendarRules extends utils.Adapter {
         }
         const bad = new Set(errors.map(e => /^Rule "([^"]*)"/.exec(e)?.[1]));
         const keep = new Set<string>();
-        await this.mkParent('rules', 'folder', { en: 'Rules', de: 'Regeln' });
+        await this.mkParent('rules', 'folder', names('Rules'));
         for (const r of normalized) {
             if (bad.has(r.id) || keep.has(r.id)) {
                 continue;
@@ -339,93 +296,21 @@ class CalendarRules extends utils.Adapter {
             this.rules.push(r);
             const p = `rules.${r.id}`;
             await this.extendObjectAsync(p, { type: 'channel', common: { name: r.name }, native: {} });
-            await this.mkParent(`${p}.next`, 'channel', { en: 'Following window', de: 'Folgendes Fenster' });
-            await this.mkParent(`${p}.previous`, 'channel', { en: 'Previous window', de: 'Vorheriges Fenster' });
-            await this.mk(
-                `${p}.active`,
-                { en: 'Inside a window', de: 'Innerhalb eines Fensters' },
-                'boolean',
-                'indicator',
-                false,
-            );
-            await this.mk(
-                `${p}.phase`,
-                { en: 'Phase (none | lead | event | trail)', de: 'Phase (none | lead | event | trail)' },
-                'string',
-                'text',
-                'none',
-            );
-            await this.mk(
-                `${p}.start`,
-                {
-                    en: 'Current or next window: start (incl. lead time)',
-                    de: 'Aktuelles bzw. nächstes Fenster: Beginn (inkl. Vorlauf)',
-                },
-                'string',
-                'date',
-                '',
-            );
-            await this.mk(
-                `${p}.end`,
-                {
-                    en: 'Current or next window: end (incl. trail time)',
-                    de: 'Aktuelles bzw. nächstes Fenster: Ende (inkl. Nachlauf)',
-                },
-                'string',
-                'date',
-                '',
-            );
-            await this.mk(
-                `${p}.eventStart`,
-                { en: 'Event: start (without lead time)', de: 'Termin: Beginn (ohne Vorlauf)' },
-                'string',
-                'date',
-                '',
-            );
-            await this.mk(
-                `${p}.eventEnd`,
-                { en: 'Event: end (without trail time)', de: 'Termin: Ende (ohne Nachlauf)' },
-                'string',
-                'date',
-                '',
-            );
-            await this.mk(
-                `${p}.next.start`,
-                { en: 'Window after the current one: start', de: 'Nächstes Fenster danach: Beginn' },
-                'string',
-                'date',
-                '',
-            );
-            await this.mk(
-                `${p}.next.end`,
-                { en: 'Window after the current one: end', de: 'Nächstes Fenster danach: Ende' },
-                'string',
-                'date',
-                '',
-            );
-            await this.mk(
-                `${p}.previous.end`,
-                { en: 'End of the last window', de: 'Ende des letzten Fensters' },
-                'string',
-                'date',
-                '',
-            );
-            await this.mk(
-                `${p}.count`,
-                { en: 'Windows in the evaluation range', de: 'Fenster im Auswertezeitraum' },
-                'number',
-                'value',
-                0,
-            );
-            await this.mk(
-                `${p}.list`,
-                { en: 'Windows of the next days (JSON)', de: 'Fenster der nächsten Tage (JSON)' },
-                'string',
-                'json',
-                '[]',
-            );
+            await this.mkParent(`${p}.next`, 'channel', names('Following window'));
+            await this.mkParent(`${p}.previous`, 'channel', names('Previous window'));
+            await this.mk(`${p}.active`, names('Inside a window'), 'boolean', 'indicator', false);
+            await this.mk(`${p}.phase`, names('Phase (none | lead | event | trail)'), 'string', 'text', 'none');
+            await this.mk(`${p}.start`, names('Current or next window: start (incl. lead time)'), 'string', 'date', '');
+            await this.mk(`${p}.end`, names('Current or next window: end (incl. trail time)'), 'string', 'date', '');
+            await this.mk(`${p}.eventStart`, names('Event: start (without lead time)'), 'string', 'date', '');
+            await this.mk(`${p}.eventEnd`, names('Event: end (without trail time)'), 'string', 'date', '');
+            await this.mk(`${p}.next.start`, names('Window after the current one: start'), 'string', 'date', '');
+            await this.mk(`${p}.next.end`, names('Window after the current one: end'), 'string', 'date', '');
+            await this.mk(`${p}.previous.end`, names('End of the last window'), 'string', 'date', '');
+            await this.mk(`${p}.count`, names('Windows in the evaluation range'), 'number', 'value', 0);
+            await this.mk(`${p}.list`, names('Windows of the next days (JSON)'), 'string', 'json', '[]');
             if (r.outputTitle) {
-                await this.mk(`${p}.title`, { en: 'Event title', de: 'Titel des Termins' }, 'string', 'text', '');
+                await this.mk(`${p}.title`, names('Event title'), 'string', 'text', '');
             } else {
                 await this.removeUnused(`${p}.title`);
             }

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.5",
+    "version": "0.5.6",
     "news": {
+      "0.5.6": {
+        "en": "Object names in all ioBroker languages; configuration tabs fit narrow screens",
+        "de": "Objektnamen in allen ioBroker-Sprachen; Konfigurationsreiter passen auf schmale Bildschirme",
+        "ru": "Названия объектов на всех языках ioBroker; вкладки настроек подходят для узких экранов",
+        "pt": "Nomes de objetos em todos os idiomas do ioBroker; separadores adaptados a ecrãs estreitos",
+        "nl": "Objectnamen in alle ioBroker-talen; configuratietabbladen passen op smalle schermen",
+        "fr": "Noms d'objets dans toutes les langues ioBroker ; onglets adaptés aux écrans étroits",
+        "it": "Nomi degli oggetti in tutte le lingue ioBroker; schede adatte agli schermi stretti",
+        "es": "Nombres de objetos en todos los idiomas de ioBroker; pestañas aptas para pantallas estrechas",
+        "pl": "Nazwy obiektów we wszystkich językach ioBroker; karty dopasowane do wąskich ekranów",
+        "uk": "Назви об’єктів усіма мовами ioBroker; вкладки налаштувань пасують вузьким екранам",
+        "zh-cn": "对象名称支持所有 ioBroker 语言；配置标签页适配窄屏"
+      },
       "0.5.5": {
         "de": "Regel-IDs müssen unabhängig von Groß-/Kleinschreibung eindeutig sein",
         "en": "Rule IDs must be unique regardless of upper/lower case",

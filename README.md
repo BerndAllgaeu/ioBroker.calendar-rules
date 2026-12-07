@@ -94,6 +94,10 @@ Replies with text are in English; send `lang: "de"` for German.
     ### **WORK IN PROGRESS**
 -->
 
+### 0.5.6 (2026-12-07)
+- Object names are translated into all ioBroker languages; existing default names are completed on start
+- Configuration tabs fit narrow screens
+
 ### 0.5.5 (2026-12-07)
 - Rule IDs must be unique regardless of upper/lower case
 
