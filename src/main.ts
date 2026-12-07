@@ -47,9 +47,17 @@ class CalendarRules extends utils.Adapter {
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({ ...options, name: 'calendar-rules' });
-        this.on('ready', () => this.onReady());
-        this.on('message', msg => void this.onMessage(msg));
+        this.on('ready', () => void this.onReady().catch(e => this.logError('Start failed', e)));
+        this.on('message', msg => void this.onMessage(msg).catch(e => this.logError('Message handling failed', e)));
         this.on('unload', cb => this.onUnload(cb));
+    }
+
+    private logError(what: string, e: unknown): void {
+        this.log.error(`${what}: ${(e as Error).message}`);
+    }
+
+    private async mkParent(id: string, type: 'channel' | 'folder', name: ioBroker.StringOrTranslated): Promise<void> {
+        await this.setObjectNotExistsAsync(id, { type, common: { name }, native: {} });
     }
 
     private async onReady(): Promise<void> {
@@ -62,7 +70,7 @@ class CalendarRules extends utils.Adapter {
                 user: String(n.user || ''),
                 password: String(n.password || ''),
                 token: String(n.token || ''),
-                intervalMin: Math.max(1, Number(n.intervalMin) || 15),
+                intervalMin: Math.min(10080, Math.max(1, Number(n.intervalMin) || 15)),
             },
             rules: Array.isArray(n.rules) ? n.rules : [],
             failureThreshold: Math.max(1, Number(n.failureThreshold) || 3),
@@ -91,6 +99,7 @@ class CalendarRules extends utils.Adapter {
             'indicator.connected',
             false,
         );
+        await this.mkParent('status', 'channel', { en: 'Status', de: 'Status' });
         await this.mk(
             'status.summary',
             { en: 'Overall status (ok | degraded | error)', de: 'Gesamtstatus (ok | degraded | error)' },
@@ -121,14 +130,13 @@ class CalendarRules extends utils.Adapter {
             timer: undefined,
             nextSync: 0,
         };
-        await this.delObjectAsync('calendars', { recursive: true }).catch(() => undefined); // Altlast aus 0.1 bis 0.3
         await this.createCalendarObjects(this.rt);
         await this.loadCache(this.rt);
         await this.setupRules();
         await this.publishAll();
         await this.evaluate();
         if (this.rt.cfg.enabled) {
-            void this.sync(this.rt);
+            void this.sync(this.rt).catch(e => this.logError('Sync failed', e));
         } else {
             this.log.info('No calendar URL configured or calendar disabled');
         }
@@ -150,7 +158,7 @@ class CalendarRules extends utils.Adapter {
 
     private async createCalendarObjects(rt: Runtime): Promise<void> {
         const p = 'calendar';
-        await this.setObjectAsync(p, {
+        await this.extendObjectAsync(p, {
             type: 'channel',
             common: { name: rt.cfg.name || { en: 'Calendar', de: 'Kalender' } },
             native: {},
@@ -270,7 +278,10 @@ class CalendarRules extends utils.Adapter {
         await this.publishSummary();
         await this.evaluate();
         if (!this.stopping) {
-            rt.timer = this.setTimeout(() => void this.sync(rt), cfg.intervalMin * 60000);
+            rt.timer = this.setTimeout(
+                () => void this.sync(rt).catch(e => this.logError('Sync failed', e)),
+                cfg.intervalMin * 60000,
+            );
         }
     }
 
@@ -317,8 +328,9 @@ class CalendarRules extends utils.Adapter {
         for (const e of errors) {
             this.log.warn(e);
         }
-        const bad = new Set(errors.map(e => /^Regel "([^"]*)"/.exec(e)?.[1]));
+        const bad = new Set(errors.map(e => /^Rule "([^"]*)"/.exec(e)?.[1]));
         const keep = new Set<string>();
+        await this.mkParent('rules', 'folder', { en: 'Rules', de: 'Regeln' });
         for (const r of normalized) {
             if (bad.has(r.id) || keep.has(r.id)) {
                 continue;
@@ -326,11 +338,9 @@ class CalendarRules extends utils.Adapter {
             keep.add(r.id);
             this.rules.push(r);
             const p = `rules.${r.id}`;
-            await this.setObjectAsync(p, {
-                type: 'channel',
-                common: { name: r.name },
-                native: {},
-            });
+            await this.extendObjectAsync(p, { type: 'channel', common: { name: r.name }, native: {} });
+            await this.mkParent(`${p}.next`, 'channel', { en: 'Following window', de: 'Folgendes Fenster' });
+            await this.mkParent(`${p}.previous`, 'channel', { en: 'Previous window', de: 'Vorheriges Fenster' });
             await this.mk(
                 `${p}.active`,
                 { en: 'Inside a window', de: 'Innerhalb eines Fensters' },
@@ -417,7 +427,7 @@ class CalendarRules extends utils.Adapter {
             if (r.outputTitle) {
                 await this.mk(`${p}.title`, { en: 'Event title', de: 'Titel des Termins' }, 'string', 'text', '');
             } else {
-                await this.delObjectAsync(`${p}.title`).catch(() => undefined);
+                await this.removeUnused(`${p}.title`);
             }
         }
         const rows = await this.getObjectViewAsync('system', 'channel', {
@@ -427,9 +437,29 @@ class CalendarRules extends utils.Adapter {
         for (const row of rows.rows) {
             const parts = row.id.slice(this.namespace.length + 1).split('.');
             if (parts.length === 2 && !keep.has(parts[1])) {
-                await this.delObjectAsync(parts.join('.'), { recursive: true });
+                await this.removeUnused(parts.join('.'));
             }
         }
+    }
+
+    /** Nicht mehr benötigte Objekte löschen, aber nie solche mit Einstellungen anderer Adapter (History usw.). */
+    private async removeUnused(id: string): Promise<void> {
+        const full = `${this.namespace}.${id}`;
+        const objects = await this.getForeignObjectsAsync(`${full}.*`);
+        const self = await this.getForeignObjectAsync(full);
+        if (!self) {
+            return;
+        }
+        const custom = [self, ...Object.values(objects)].some(
+            o => Object.keys((o?.common as { custom?: object } | undefined)?.custom ?? {}).length > 0,
+        );
+        if (custom) {
+            this.log.warn(
+                `Keeping unused object ${full}: it has custom settings (history, logging). Delete it manually.`,
+            );
+            return;
+        }
+        await this.delObjectAsync(id, { recursive: true });
     }
 
     private allEvents(): SourceEvent[] {
@@ -465,7 +495,10 @@ class CalendarRules extends utils.Adapter {
         }
         const delayMs = Math.min(60000, Math.max(1000, (next ?? Infinity) - Date.now() + 50));
         if (!this.stopping) {
-            this.evalTimer = this.setTimeout(() => void this.evaluate(), delayMs);
+            this.evalTimer = this.setTimeout(
+                () => void this.evaluate().catch(e => this.logError('Evaluation failed', e)),
+                delayMs,
+            );
         }
     }
 

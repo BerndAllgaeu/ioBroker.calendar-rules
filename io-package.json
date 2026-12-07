@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.3",
+    "version": "0.5.4",
     "news": {
+      "0.5.4": {
+        "de": "Regelsyntax auch auf Englisch, Admin-Tab in allen Sprachen, fehlende Zwischenobjekte ergänzt, Zugangsdaten aus Fehlermeldungen entfernt",
+        "en": "Rule syntax also in English, admin tab in all languages, missing parent objects added, credentials removed from error messages",
+        "es": "Sintaxis de reglas también en inglés, pestaña de admin en todos los idiomas, objetos padre añadidos, credenciales eliminadas de los errores",
+        "fr": "Syntaxe des règles aussi en anglais, onglet admin dans toutes les langues, objets parents ajoutés, identifiants retirés des messages d'erreur",
+        "it": "Sintassi delle regole anche in inglese, scheda admin in tutte le lingue, oggetti padre aggiunti, credenziali rimosse dai messaggi di errore",
+        "nl": "Regelsyntaxis ook in het Engels, admin-tab in alle talen, ontbrekende bovenliggende objecten toegevoegd, inloggegevens uit foutmeldingen verwijderd",
+        "pl": "Składnia reguł także po angielsku, karta admina we wszystkich językach, dodane obiekty nadrzędne, dane logowania usunięte z błędów",
+        "pt": "Sintaxe de regras também em inglês, separador de admin em todos os idiomas, objetos pai adicionados, credenciais removidas dos erros",
+        "ru": "Синтаксис правил также на английском, вкладка admin на всех языках, добавлены родительские объекты, учётные данные убраны из ошибок",
+        "uk": "Синтаксис правил також англійською, вкладка admin усіма мовами, додано батьківські об'єкти, облікові дані прибрано з помилок",
+        "zh-cn": "规则语法支持英语，管理标签页支持所有语言，补充缺失的父对象，错误信息中移除凭据"
+      },
       "0.5.3": {
         "de": "CI nutzt die offiziellen ioBroker-Test-Actions; npm-Tarball weiter am Release",
         "en": "CI uses the official ioBroker testing actions; npm tarball still attached to the release",
@@ -91,6 +104,10 @@
       "ics",
       "rules"
     ],
+    "docs": {
+      "en": "README.md",
+      "de": "doc/de/README.md"
+    },
     "platform": "Javascript/Node.js",
     "mode": "daemon",
     "type": "date-and-time",

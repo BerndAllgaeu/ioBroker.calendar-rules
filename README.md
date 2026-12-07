@@ -6,9 +6,9 @@ Read an iCal calendar, filter its events with rules, and publish derived events 
 
 Typical use: heating or lighting that must start **before** a booking begins and stop **after** it ends (holiday home, meeting room, rental).
 
-Deutsche Beschreibung: [docs/README.de.md](docs/README.de.md) · Design notes (German): [docs/konzept.md](docs/konzept.md)
+Deutsche Beschreibung: [doc/de/README.md](doc/de/README.md)
 
-**Status 0.5.3.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
+**Status 0.5.4.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
 
 ## Further information
 
@@ -57,49 +57,35 @@ While `stale`, the last computed state is kept; consumers should check `status.s
 
 ## Rules (text syntax)
 
-Rules are edited in the admin tab; they are stored in `native.rules`. The condition is plain text (or a JSON model starting with `{`); empty means all events. The syntax is German:
+Rules are edited in the admin tab; they are stored in `native.rules`. The condition is plain text (or a JSON model starting with `{`); empty means all events. Keywords can be written in English or German; the text view of the admin tab shows German keywords for a German system language and English keywords otherwise.
 
 ```
-titel enthält "Eigen" und nicht ganztägig
-(kategorien in ("Gast", "Familie") oder ort ist leer) und beginn-monat zwischen 10 und 4
-dauer > 2 h und beginn-wochentag in (sa, so)
+title contains "Eigen" and not all-day
+(categories in ("Guest", "Family") or location is empty) and start-month between 10 and 4
+duration > 2 h and start-weekday in (sat, sun)
 ```
 
 | Field | Operators |
 |---|---|
-| `titel` (summary), `beschreibung`, `ort`, `kategorien`, `organisator`, `status`, `uid`, `transparenz` | `ist`, `enthält`, `beginnt mit`, `endet mit`, `passt auf` (regex), `in (…)`, `ist leer`, `ist nicht leer`; `genau` = case sensitive |
-| `ganztägig` (all-day), `wiederkehrend` (recurring) | alone or with `nicht` |
-| `dauer` (min, also `2 h`, `1 d`), `beginn-wochentag` (`mo`…`so`), `beginn-uhrzeit` (`HH:MM`), `beginn-monat` (1–12) | `>`, `<`, `zwischen … und …`, `in (…)`, `ist`; ranges with start > end wrap around (month 10 to 4) |
-| `beginn-datum` | `>`, `<`, `zwischen YYYY-MM-DD und YYYY-MM-DD` |
+| `title`, `description`, `location`, `categories`, `organizer`, `status`, `uid`, `transparency` | `is`, `contains`, `starts with`, `ends with`, `matches` (regex), `in (…)`, `is empty`, `is not empty`; add `exact` for case sensitive |
+| `all-day`, `recurring` | alone or with `not` |
+| `duration` (minutes, also `2 h`, `1 d`), `start-weekday` (`mon`…`sun`), `start-time` (`HH:MM`), `start-month` (1–12) | `>`, `<`, `between … and …`, `in (…)`, `is`; ranges with start > end wrap around (month 10 to 4) |
+| `start-date` | `>`, `<`, `between YYYY-MM-DD and YYYY-MM-DD` |
 
 Lead/trail time is in minutes (negative shortens). **Anchors** (`HH:MM`) place all-day events on a time of day, e.g. arrival 14:00, departure 10:00. **Merge gap** joins windows with a gap ≤ value; 0 joins overlapping and adjacent windows.
 
 ### Preview and validation (`sendTo`)
 
+Replies with text are in English; send `lang: "de"` for German.
+
 | Command | Message | Reply |
 |---|---|---|
 | `parseRule` | `{ text }` | `{ condition }` or `{ error, pos }` |
-| `printRule` | `{ condition }` | `{ text }` |
+| `printRule` | `{ condition, lang? }` | `{ text }` |
 | `previewRule` | `{ rule, days?, withMisses? }` | hits with window, non-matches with reasons (default 365 days) |
 | `describeRule` | `{ rule }` | plain-language sentence |
 | `validateRules` | `{ rules }` | `{ errors }` |
 | `templates` | – | ready-made rules |
-
-## Development
-
-```bash
-npm ci
-npm run lint              # ESLint (@iobroker/eslint-config)
-npm run check             # types
-npm test                  # unit tests (TZ=Europe/Berlin)
-npm run build             # build/ (adapter) and admin/ (React UI from src-admin/)
-npm run test:package      # package / io-package checks (@iobroker/testing)
-npm run test:integration  # real instance (downloads js-controller to /tmp, needs network)
-```
-
-Local test instance with Podman: [docs/testinstanz.md](docs/testinstanz.md) (German).
-
-Release: push a tag `v<version>`; CI attaches the npm tarball to the GitHub release.
 
 ## Changelog
 
@@ -107,6 +93,14 @@ Release: push a tag `v<version>`; CI attaches the npm tarball to the GitHub rele
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### 0.5.4 (2026-12-07)
+- Missing parent objects (`status`, `rules`, `next`, `previous`) are created
+- Objects with custom settings (history, logging) are no longer deleted automatically
+- Calendar addresses are removed from error messages; addresses with embedded credentials are rejected
+- Rule syntax with English keywords (German keywords still work)
+- Admin tab translated into all ioBroker languages; log and error messages in English
+- Documentation moved to `doc/`, development notes to `DEVELOPMENT.md`
 
 ### 0.5.3 (2026-12-07)
 - CI: uses the official ioBroker testing actions (check, adapter, deploy); the npm tarball is still attached to the GitHub release

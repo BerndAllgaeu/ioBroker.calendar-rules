@@ -22,9 +22,12 @@ test('parseRule / printRule', () => {
         text: 'titel enthält "x" und nicht ganztägig',
     });
     assert.equal(p.condition.op, 'and');
-    assert.equal(call('printRule', { condition: p.condition }).text, 'titel enthält "x" und nicht ganztägig');
+    assert.equal(
+        call('printRule', { condition: p.condition, lang: 'de' }).text,
+        'titel enthält "x" und nicht ganztägig',
+    );
     const bad = call('parseRule', { text: 'titel enthält' });
-    assert.match(bad.error, /Anführungszeichen/);
+    assert.match(bad.error, /Quoted text/);
     assert.equal(typeof bad.pos, 'number');
     assert.equal(call('parseRule', { text: '' }).condition, null);
 });
@@ -53,16 +56,17 @@ test('previewRule liefert Treffer, meldet Fehler statt zu werfen', () => {
 test('validateRules, describeRule, templates, previewAll, unbekannt', () => {
     assert.ok(call('validateRules', { rules: [{ id: 'a', name: '', condition: '(' }] }).errors.length >= 2);
     assert.match(
-        call('describeRule', { rule: { id: 'a', name: 'A', leadMin: 60 } }).text,
+        call('describeRule', { rule: { id: 'a', name: 'A', leadMin: 60 }, lang: 'de' }).text,
         /Kalender Buchungen.*1 h vor/,
     );
     assert.equal(call('templates').length, 4);
-    assert.equal(call('previewAll').result, 'Keine gültigen Regeln.');
+    assert.equal(call('previewAll', { lang: 'de' }).result, 'Keine gültigen Regeln.');
+    assert.equal(call('previewAll').result, 'No valid rules.');
     const withRule = handleCommand(
         'previewAll',
         {},
         { ...ctx, rules: [{ id: 'a', name: 'A', condition: undefined }] },
     ) as any;
-    assert.match(withRule.result, /^A: \d+ Fenster/);
-    assert.match(call('gibtsnicht').error, /Unbekannter Befehl/);
+    assert.match(withRule.result, /^A: \d+ windows/);
+    assert.match(call('gibtsnicht').error, /Unknown command/);
 });

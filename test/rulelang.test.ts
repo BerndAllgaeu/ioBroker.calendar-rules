@@ -26,8 +26,8 @@ test('Text -> Modell -> Text ist stabil', () => {
     ];
     for (const s of samples) {
         const c = parseCondition(s);
-        assert.equal(printCondition(c), s);
-        assert.deepEqual(parseCondition(printCondition(c)), c);
+        assert.equal(printCondition(c, 'de'), s);
+        assert.deepEqual(parseCondition(printCondition(c, 'de')), c);
     }
 });
 
@@ -52,12 +52,12 @@ test('Fehler mit Position und Klartext', () => {
         }
         throw new Error('kein Fehler');
     };
-    assert.match(err('titel enthält').message, /Text in Anführungszeichen/);
+    assert.match(err('titel enthält').message, /Quoted text/);
     assert.equal(err('titel enthält "x" und foo').pos, 22);
-    assert.match(err('titel passt auf "("').message, /reguläre/);
-    assert.match(err('beginn-monat in (13)').message, /Monat/);
-    assert.match(err('(titel ist "a"').message, /"\)" erwartet/);
-    assert.match(err('titel ist "offen').message, /nicht geschlossen/);
+    assert.match(err('titel passt auf "("').message, /regular expression/);
+    assert.match(err('beginn-monat in (13)').message, /Month/);
+    assert.match(err('(titel ist "a"').message, /"\)" expected/);
+    assert.match(err('titel ist "offen').message, /Unterminated/);
 });
 
 test('Winterregel Oktober bis April laeuft ueber den Jahreswechsel', () => {
@@ -74,7 +74,7 @@ test('Winterregel Oktober bis April laeuft ueber den Jahreswechsel', () => {
 test('Diagnose nennt die nicht erfuellten Bedingungen', () => {
     const c = parseCondition('titel enthält "Eigen" und ganztägig und nicht status ist "CANCELLED"')!;
     const storniert = events.find(e => e.uid === 'b2@test')!;
-    assert.deepEqual(failedLeaves(diagnose(c, storniert)), [
+    assert.deepEqual(failedLeaves(diagnose(c, storniert, 'de'), 'de'), [
         'titel enthält "Eigen"',
         'status ist "CANCELLED" trifft zu (ausgeschlossen)',
     ]);
@@ -89,7 +89,7 @@ test('Vorschau: Treffer, Nichttreffer mit Begruendung, ohne Gastdaten-Zwang', ()
         anchorStart: '14:00',
         anchorEnd: '10:00',
     };
-    const p = preview(rule, events, now, 90);
+    const p = preview(rule, events, now, 90, true, 'de');
     assert.equal(p.count, 1);
     assert.equal(p.hits[0].leadMin, 360);
     assert.equal(p.hits[0].eventStart, '2026-12-04T13:00:00.000Z');
@@ -99,7 +99,8 @@ test('Vorschau: Treffer, Nichttreffer mit Begruendung, ohne Gastdaten-Zwang', ()
 
 test('Klartext-Satz und Vorlagen', () => {
     const stay = templates().find(t => t.id === 'stay')!.rule as Rule;
-    const text = describeRule({ ...stay, id: 'b', name: 'B' }, 'Buchungen');
+    assert.match(describeRule({ ...stay, id: 'b', name: 'B' }), /6 h before the start of the event/);
+    const text = describeRule({ ...stay, id: 'b', name: 'B' }, 'Buchungen', 'de');
     assert.match(text, /Kalender Buchungen/);
     assert.match(text, /6 h vor dem Terminbeginn \(ganztägige Termine ab 14:00 Uhr\)/);
     assert.match(text, /Terminende \(ganztägige Termine 10:00 Uhr\)/);
@@ -136,5 +137,30 @@ test('Konfigurationszeile: Text, JSON, Kalenderliste, Zahlen, Fehler', () => {
         value: true,
     });
     normalizeRule({ id: 'x', name: 'X', condition: 'titel ist' as any }, errs);
-    assert.match(errs[0], /Regel "x": Bedingung fehlerhaft \(Position \d+\)/);
+    assert.match(errs[0], /Rule "x": invalid condition \(Position \d+\)/);
+});
+
+test('Englische und deutsche Schreibweise ergeben dasselbe Modell und lassen sich ausgeben', () => {
+    const pairs: [string, string][] = [
+        ['title contains "x" and not all-day', 'titel enthält "x" und nicht ganztägig'],
+        [
+            '(categories in ("a", "b") or location is empty) and start-month between 10 and 4',
+            '(kategorien in ("a", "b") oder ort ist leer) und beginn-monat zwischen 10 und 4',
+        ],
+        [
+            'duration > 120 and start-weekday in (sat, sun) and start-time < 12:00',
+            'dauer > 120 und beginn-wochentag in (sa, so) und beginn-uhrzeit < 12:00',
+        ],
+        [
+            'title starts with "a" exact and title ends with "b" and title matches "c" and location is not empty',
+            'titel beginnt mit "a" genau und titel endet mit "b" und titel passt auf "c" und ort ist nicht leer',
+        ],
+        ['start-date between 2026-01-01 and 2026-02-01', 'beginn-datum zwischen 2026-01-01 und 2026-02-01'],
+    ];
+    for (const [en, de] of pairs) {
+        const c = parseCondition(en)!;
+        assert.deepEqual(parseCondition(de), c);
+        assert.equal(printCondition(c), en);
+        assert.equal(printCondition(c, 'de'), de);
+    }
 });

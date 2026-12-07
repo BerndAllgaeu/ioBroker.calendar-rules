@@ -23,6 +23,11 @@ type FetchFn = (
     text(): Promise<string>;
 }>;
 
+/** Adressen aus Fehlertexten entfernen: sie können Zugangsdaten oder Freigabe-Schlüssel enthalten. */
+export function redactUrls(text: string): string {
+    return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, '<url>');
+}
+
 /** webcal(s):// ist nur ein Schema-Alias fuer http(s). */
 export function normalizeUrl(url: string): string {
     return url
@@ -47,9 +52,16 @@ export async function fetchIcs(src: FetchSource, known: Validators, fetchFn: Fet
     if (known.lastModified) {
         headers['If-Modified-Since'] = known.lastModified;
     }
+    const url = normalizeUrl(src.url);
+    if (!URL.canParse(url)) {
+        throw new Error('Invalid calendar URL');
+    }
+    if (new URL(url).username || new URL(url).password) {
+        throw new Error('Calendar URL must not contain credentials: use the user and password fields');
+    }
     let res;
     try {
-        res = await fetchFn(normalizeUrl(src.url), {
+        res = await fetchFn(url, {
             headers,
             signal: AbortSignal.timeout(src.timeoutMs),
             redirect: 'follow',
@@ -57,7 +69,9 @@ export async function fetchIcs(src: FetchSource, known: Validators, fetchFn: Fet
     } catch (e) {
         const err = e as Error;
         throw new Error(
-            err.name === 'TimeoutError' ? `Timeout after ${src.timeoutMs} ms` : `Connection failed: ${err.message}`,
+            err.name === 'TimeoutError'
+                ? `Timeout after ${src.timeoutMs} ms`
+                : `Connection failed: ${redactUrls(err.message)}`,
         );
     }
     if (res.status === 304) {

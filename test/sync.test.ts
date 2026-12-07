@@ -74,3 +74,16 @@ test('stale und worst', () => {
     assert.equal(worst(['ok', 'disabled', 'degraded']), 'degraded');
     assert.equal(worst(['disabled']), 'ok');
 });
+
+test('Adressen mit Zugangsdaten werden abgelehnt und tauchen in keiner Meldung auf', async () => {
+    const fail = async () => {
+        throw new Error('request to https://host.example/s/geheim123 failed');
+    };
+    await assert.rejects(fetchIcs({ url: 'https://u:geheim@host.example/c.ics', timeoutMs: 1000 }, {}, fail), e => {
+        assert.match((e as Error).message, /must not contain credentials/);
+        return !(e as Error).message.includes('geheim');
+    });
+    await assert.rejects(fetchIcs({ url: 'https://host.example/s/geheim123', timeoutMs: 1000 }, {}, fail), e => {
+        return (e as Error).message === 'Connection failed: request to <url> failed';
+    });
+});

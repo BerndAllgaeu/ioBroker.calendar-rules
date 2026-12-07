@@ -1,5 +1,7 @@
-import { printCondition } from './rulelang.ts';
+import { printCondition, type Lang } from './rulelang.ts';
 import { matches, windowsFor, type Condition, type Rule, type SourceEvent } from './rules.ts';
+
+export type { Lang };
 
 /** Ergebnis einer (Teil-)Bedingung fuer einen Termin: Grundlage der Begruendung "warum fehlt mein Termin?". */
 export interface Diagnosis {
@@ -10,38 +12,38 @@ export interface Diagnosis {
     children?: Diagnosis[];
 }
 
-export function diagnose(c: Condition, e: SourceEvent): Diagnosis {
+export function diagnose(c: Condition, e: SourceEvent, lang: Lang = 'en'): Diagnosis {
     const result = matches(c, e);
-    const expr = printCondition(c);
+    const expr = printCondition(c, lang);
     if ('items' in c) {
         return {
-            text: c.op === 'and' ? 'UND' : 'ODER',
+            text: c.op === 'and' ? 'AND' : 'OR',
             expr,
             result,
-            children: c.items.map(i => diagnose(i, e)),
+            children: c.items.map(i => diagnose(i, e, lang)),
         };
     }
     if ('item' in c) {
-        return { text: 'NICHT', expr, result, children: [diagnose(c.item, e)] };
+        return { text: 'NOT', expr, result, children: [diagnose(c.item, e, lang)] };
     }
     return { text: expr, expr, result };
 }
 
 /** Flache Liste der nicht erfuellten Blattbedingungen (bei UND-Gruppen); ODER nennt alle Zweige. */
-export function failedLeaves(d: Diagnosis): string[] {
+export function failedLeaves(d: Diagnosis, lang: Lang = 'en'): string[] {
     if (d.result) {
         return [];
     }
     if (!d.children) {
         return [d.text];
     }
-    if (d.text === 'NICHT') {
-        return [`${d.children[0].expr} trifft zu (ausgeschlossen)`];
+    if (d.text === 'NOT') {
+        return [`${d.children[0].expr} ${lang === 'de' ? 'trifft zu (ausgeschlossen)' : 'matches (excluded)'}`];
     }
-    if (d.text === 'ODER') {
-        return d.children.flatMap(failedLeaves);
+    if (d.text === 'OR') {
+        return d.children.flatMap(c => failedLeaves(c, lang));
     }
-    return d.children.filter(c => !c.result).flatMap(failedLeaves);
+    return d.children.filter(c => !c.result).flatMap(c => failedLeaves(c, lang));
 }
 
 const DAY = 86400000;
@@ -69,7 +71,14 @@ export interface PreviewResult {
 }
 
 /** Trefferliste der naechsten `days` Tage (Standard 365); schreibt nichts, nutzt dieselbe Maschine wie der Betrieb. */
-export function preview(rule: Rule, events: SourceEvent[], now: number, days = 365, withMisses = true): PreviewResult {
+export function preview(
+    rule: Rule,
+    events: SourceEvent[],
+    now: number,
+    days = 365,
+    withMisses = true,
+    lang: Lang = 'en',
+): PreviewResult {
     const horizon = now + days * DAY;
     const inRange = (e: SourceEvent) => e.end > now && e.start < horizon;
     const scoped = events.filter(inRange);
@@ -105,31 +114,47 @@ export function preview(rule: Rule, events: SourceEvent[], now: number, days = 3
                   .map(e => ({
                       title: e.summary,
                       start: iso(e.start),
-                      reasons: failedLeaves(diagnose(rule.condition!, e)),
+                      reasons: failedLeaves(diagnose(rule.condition!, e, lang), lang),
                   }))
             : [];
     return { count: wins.length, hits, misses };
 }
 
 /** Selbsterklaerender Satz zur Regel (nur Beschreibung, keine Auswertung). */
-export function describeRule(rule: Rule, calendarName = ''): string {
-    const cals = calendarName || 'der Instanz';
-    const cond = rule.condition ? `, die zutreffen: ${printCondition(rule.condition)}` : '';
-    const dur = (m: number) =>
+export function describeRule(rule: Rule, calendarName = '', lang: Lang = 'en'): string {
+    const L = (de: string, en: string): string => (lang === 'de' ? de : en);
+    const cals = calendarName || L('der Instanz', 'of this instance');
+    const cond = rule.condition ? `${L(', die zutreffen:', ' matching:')} ${printCondition(rule.condition, lang)}` : '';
+    const dur = (m: number): string =>
         Math.abs(m) % 1440 === 0
-            ? `${Math.abs(m) / 1440} Tag(e)`
+            ? `${Math.abs(m) / 1440} ${L('Tag(e)', 'day(s)')}`
             : Math.abs(m) % 60 === 0
               ? `${Math.abs(m) / 60} h`
               : `${Math.abs(m)} min`;
     const lead = rule.leadMin ?? 0;
     const trail = rule.trailMin ?? 0;
-    const startPart = `${lead === 0 ? 'am Terminbeginn' : `${dur(lead)} ${lead > 0 ? 'vor' : 'nach'} dem Terminbeginn`}${rule.anchorStart ? ` (ganztägige Termine ab ${rule.anchorStart} Uhr)` : ''}`;
-    const endPart = `${trail === 0 ? 'am Terminende' : `${dur(trail)} ${trail > 0 ? 'nach' : 'vor'} dem Terminende`}${rule.anchorEnd ? ` (ganztägige Termine ${rule.anchorEnd} Uhr)` : ''}`;
+    const startPart =
+        (lead === 0
+            ? L('am Terminbeginn', 'at the start of the event')
+            : `${dur(lead)} ${lead > 0 ? L('vor', 'before') : L('nach', 'after')} ${L('dem Terminbeginn', 'the start of the event')}`) +
+        (rule.anchorStart
+            ? L(` (ganztägige Termine ab ${rule.anchorStart} Uhr)`, ` (all-day events from ${rule.anchorStart})`)
+            : '');
+    const endPart =
+        (trail === 0
+            ? L('am Terminende', 'at the end of the event')
+            : `${dur(trail)} ${trail > 0 ? L('nach', 'after') : L('vor', 'before')} ${L('dem Terminende', 'the end of the event')}`) +
+        (rule.anchorEnd
+            ? L(` (ganztägige Termine ${rule.anchorEnd} Uhr)`, ` (all-day events until ${rule.anchorEnd})`)
+            : '');
     const merge =
         (rule.mergeGapMin ?? 0) > 0
-            ? ` Fenster mit Lücke bis ${dur(rule.mergeGapMin!)} werden verbunden.`
-            : ' Überlappende und nahtlose Fenster werden verbunden.';
-    return `Gilt für Termine im Kalender ${cals}${cond}. Das Fenster beginnt ${startPart} und endet ${endPart}.${merge}`;
+            ? L(
+                  `Fenster mit Lücke bis ${dur(rule.mergeGapMin!)} werden verbunden.`,
+                  `Windows with a gap of up to ${dur(rule.mergeGapMin!)} are merged.`,
+              )
+            : L('Überlappende und nahtlose Fenster werden verbunden.', 'Overlapping and adjacent windows are merged.');
+    return `${L('Gilt für Termine im Kalender', 'Applies to events in the calendar')} ${cals}${cond}. ${L('Das Fenster beginnt', 'The window starts')} ${startPart} ${L('und endet', 'and ends')} ${endPart}. ${merge}`;
 }
 
 /** Vorlagen: fertig ausgefuellte Regeln (siehe Konzept 5.3), nichts Magisches. */

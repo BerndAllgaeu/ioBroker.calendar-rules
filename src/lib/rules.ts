@@ -79,19 +79,19 @@ export function validateRules(rules: Rule[]): string[] {
     const errors: string[] = [];
     const seen = new Set<string>();
     for (const r of rules) {
-        const tag = `Regel "${r.id || r.name || '?'}"`;
+        const tag = `Rule "${r.id || r.name || '?'}"`;
         if (!r.id || !ID_RE.test(r.id)) {
-            errors.push(`${tag}: ID fehlt oder enthaelt ungueltige Zeichen`);
+            errors.push(`${tag}: ID missing or contains invalid characters`);
         } else if (seen.has(r.id)) {
-            errors.push(`${tag}: ID doppelt`);
+            errors.push(`${tag}: duplicate ID`);
         }
         seen.add(r.id);
         if (!r.name?.trim()) {
-            errors.push(`${tag}: Name fehlt`);
+            errors.push(`${tag}: name missing`);
         }
         for (const a of [r.anchorStart, r.anchorEnd]) {
             if (a && !TIME_RE.test(a)) {
-                errors.push(`${tag}: Anker "${a}" ist keine Uhrzeit (HH:MM)`);
+                errors.push(`${tag}: anchor "${a}" is not a time (HH:MM)`);
             }
         }
         if (r.condition) {
@@ -104,7 +104,7 @@ export function validateRules(rules: Rule[]): string[] {
 function validateCondition(c: Condition, tag: string, errors: string[]): void {
     if ('items' in c) {
         if (!c.items.length) {
-            errors.push(`${tag}: leere ${c.op === 'and' ? 'UND' : 'ODER'}-Gruppe`);
+            errors.push(`${tag}: empty ${c.op.toUpperCase()} group`);
         }
         c.items.forEach(i => validateCondition(i, tag, errors));
     } else if ('item' in c) {
@@ -113,7 +113,7 @@ function validateCondition(c: Condition, tag: string, errors: string[]): void {
         try {
             new RegExp(String(c.value ?? ''));
         } catch (e) {
-            errors.push(`${tag}: ungueltiger regulaerer Ausdruck "${String(c.value)}": ${(e as Error).message}`);
+            errors.push(`${tag}: invalid regular expression "${String(c.value)}": ${(e as Error).message}`);
         }
     }
 }

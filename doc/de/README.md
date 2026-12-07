@@ -2,9 +2,9 @@
 
 iCal-Kalender lesen, Termine mit Regeln filtern, daraus abgeleitete Ereignisse mit Vor- und Nachlauf bereitstellen.
 
-Konzept: [konzept.md](konzept.md) · [English version](../README.md)
+[English version](../../README.md)
 
-**Stand 0.5.1.** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung und wurde bisher nur in einer lokalen Testinstanz eingesetzt.
+**Stand 0.5.4.** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung und wurde bisher nur in einer lokalen Testinstanz eingesetzt.
 
 ## Funktionen
 
@@ -35,7 +35,7 @@ Bei `stale` bleibt der zuletzt berechnete Zustand; Verbraucher werten `status.su
 
 ## Regeln (Textsyntax)
 
-Regeln bearbeitet man im Admin-Tab **Kalender-Regeln** (Seitenleiste): Baukasten (Bedingungszeilen mit Auswahllisten, UND/ODER-Gruppen, NICHT), Textansicht derselben Regel, Vorlagen, Klartext-Satz und Live-Vorschau mit Begründung je Nichttreffer. Gespeichert wird in `native.rules`; die Bedingung steht dort als Text (alternativ JSON-Modell, beginnt mit `{`). Leer = alle Termine.
+Regeln bearbeitet man im Admin-Tab **Kalender-Regeln** (Seitenleiste): Baukasten (Bedingungszeilen mit Auswahllisten, UND/ODER-Gruppen, NICHT), Textansicht derselben Regel, Vorlagen, Klartext-Satz und Live-Vorschau mit Begründung je Nichttreffer. Gespeichert wird in `native.rules`; die Bedingung steht dort als Text (alternativ JSON-Modell, beginnt mit `{`). Leer = alle Termine. Die Schlüsselwörter gehen deutsch oder englisch (`title contains "x" and not all-day`, siehe [englische README](../../README.md)); die Textansicht zeigt bei deutscher Systemsprache die deutschen.
 
 ```
 titel enthält "Eigen" und nicht ganztägig
@@ -54,12 +54,12 @@ Vorlauf/Nachlauf in Minuten (negativ verkürzt). **Anker** (`HH:MM`) legen ganzt
 
 ### Vorschau und Prüfung (`sendTo`)
 
-Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States.
+Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States. Texte in den Antworten sind englisch; mit `lang: "de"` deutsch.
 
 | Befehl | Nachricht | Antwort |
 |---|---|---|
 | `parseRule` | `{ text }` | `{ condition }` oder `{ error, pos }` |
-| `printRule` | `{ condition }` | `{ text }` |
+| `printRule` | `{ condition, lang? }` | `{ text }` |
 | `previewRule` | `{ rule, days?, withMisses? }` | Treffer mit Fenster, Nichttreffer mit Begründung je Bedingung |
 | `describeRule` | `{ rule }` | Klartext-Satz |
 | `validateRules` | `{ rules }` | `{ errors }` |
@@ -67,23 +67,7 @@ Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States.
 
 Der Admin-Tab nutzt dieselben Befehle.
 
-## Entwicklung
-
-```bash
-npm ci
-npm run lint              # ESLint (@iobroker/eslint-config)
-npm run check             # Typen
-npm test                  # Unit-Tests (TZ=Europe/Berlin)
-npm run build             # build/ (Adapter) und admin/ (React-Oberfläche aus src-admin/)
-npm run test:package      # Paket-/io-package-Pruefung (@iobroker/testing)
-npm run test:integration  # echte Instanz (laedt js-controller nach /tmp, braucht Netz)
-```
-
-Lokale Testinstanz mit Podman: [testinstanz.md](testinstanz.md).
-
-Änderungen: siehe Changelog in der [englischen README](../README.md).
-
-Release: Tag `v<version>` pushen; die CI hängt den npm-Tarball an das GitHub-Release.
+Entwicklung: siehe [DEVELOPMENT.md](../../DEVELOPMENT.md). Änderungen: siehe Changelog in der [englischen README](../../README.md).
 
 ## Lizenz
 

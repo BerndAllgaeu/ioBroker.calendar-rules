@@ -1,11 +1,14 @@
 import type { Condition, TextOp } from './rules.ts';
 
 /**
- * Textsyntax fuer Bedingungen (siehe docs/konzept.md 5.3), z. B.
+ * Textsyntax fuer Bedingungen, englisch oder deutsch, z. B.
+ *   title contains "Eigen" and not all-day
  *   titel enthält "Eigen" und nicht ganztägig
- *   (kategorien in ("Gast", "Familie") oder ort ist leer) und beginn-monat zwischen 10 und 4
- * Dasselbe JSON-Modell wie der Baukasten: parseCondition(printCondition(c)) ergibt c.
+ * Dasselbe JSON-Modell wie der Baukasten: parseCondition(printCondition(c, lang)) ergibt c.
+ * Der Parser kennt intern nur die englischen Schluesselwoerter; deutsche werden beim Zerlegen uebersetzt.
  */
+
+export type Lang = 'en' | 'de';
 
 export class RuleSyntaxError extends Error {
     pos: number;
@@ -16,38 +19,76 @@ export class RuleSyntaxError extends Error {
 }
 
 const TEXT_FIELDS: Record<string, string> = {
-    titel: 'summary',
-    beschreibung: 'description',
-    ort: 'location',
-    kategorien: 'categories',
-    organisator: 'organizer',
+    title: 'summary',
+    description: 'description',
+    location: 'location',
+    categories: 'categories',
+    organizer: 'organizer',
     status: 'status',
     uid: 'uid',
-    transparenz: 'transparency',
+    transparency: 'transparency',
 };
 const NUM_FIELDS: Record<string, string> = {
-    dauer: 'duration',
-    'beginn-wochentag': 'startWeekday',
-    'beginn-uhrzeit': 'startTime',
-    'beginn-monat': 'startMonth',
+    duration: 'duration',
+    'start-weekday': 'startWeekday',
+    'start-time': 'startTime',
+    'start-month': 'startMonth',
 };
 const BOOL_FIELDS: Record<string, string> = {
-    ganztägig: 'allDay',
-    wiederkehrend: 'recurring',
+    'all-day': 'allDay',
+    recurring: 'recurring',
 };
-const DATE_FIELD = 'beginn-datum';
-const WEEKDAYS = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'];
+const DATE_FIELD = 'start-date';
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+/** Deutsche Schluesselwoerter, Index = englische Entsprechung (Ausgabesprache "de"). */
+const GERMAN: Record<string, string> = {
+    title: 'titel',
+    description: 'beschreibung',
+    location: 'ort',
+    categories: 'kategorien',
+    organizer: 'organisator',
+    transparency: 'transparenz',
+    duration: 'dauer',
+    'start-weekday': 'beginn-wochentag',
+    'start-time': 'beginn-uhrzeit',
+    'start-month': 'beginn-monat',
+    'start-date': 'beginn-datum',
+    'all-day': 'ganztägig',
+    recurring: 'wiederkehrend',
+    and: 'und',
+    or: 'oder',
+    not: 'nicht',
+    is: 'ist',
+    empty: 'leer',
+    contains: 'enthält',
+    starts: 'beginnt',
+    ends: 'endet',
+    matches: 'passt auf',
+    with: 'mit',
+    between: 'zwischen',
+    exact: 'genau',
+    mon: 'mo',
+    tue: 'di',
+    wed: 'mi',
+    thu: 'do',
+    fri: 'fr',
+    sat: 'sa',
+    sun: 'so',
+};
 
 const ALIASES: Record<string, string> = {
-    enthaelt: 'enthält',
-    ganztaegig: 'ganztägig',
-    passt: 'passt',
-    gross: 'groß',
+    ...Object.fromEntries(Object.entries(GERMAN).map(([en, de]) => [de.split(' ')[0], en])),
+    enthaelt: 'contains',
+    ganztaegig: 'all-day',
+    allday: 'all-day',
 };
 
 type Tok = {
     t: 'word' | 'str' | 'num' | 'time' | 'date' | 'sym';
     v: string;
+    /** wie getippt, fuer Fehlermeldungen */
+    raw: string;
     pos: number;
 };
 
@@ -70,20 +111,20 @@ function tokenize(src: string): Tok[] {
                 s += src[j];
             }
             if (j >= src.length) {
-                throw new RuleSyntaxError('Anführungszeichen nicht geschlossen', i);
+                throw new RuleSyntaxError('Unterminated quote', i);
             }
-            out.push({ t: 'str', v: s, pos: i });
+            out.push({ t: 'str', v: s, raw: s, pos: i });
             i = j + 1;
             continue;
         }
         if ('(),<>'.includes(c)) {
-            out.push({ t: 'sym', v: c, pos: i });
+            out.push({ t: 'sym', v: c, raw: c, pos: i });
             i++;
             continue;
         }
         const m = /^[\p{L}\p{N}_:-]+/u.exec(src.slice(i));
         if (!m) {
-            throw new RuleSyntaxError(`Unerwartetes Zeichen "${c}"`, i);
+            throw new RuleSyntaxError(`Unexpected character "${c}"`, i);
         }
         const w = m[0];
         let t: Tok['t'] = 'word';
@@ -95,7 +136,7 @@ function tokenize(src: string): Tok[] {
             t = 'date';
         }
         const lower = w.toLowerCase();
-        out.push({ t, v: t === 'word' ? (ALIASES[lower] ?? lower) : w, pos: i });
+        out.push({ t, v: t === 'word' ? (ALIASES[lower] ?? lower) : w, raw: w, pos: i });
         i += w.length;
     }
     return out;
@@ -129,13 +170,13 @@ class Parser {
     }
     private eatWord(v: string): void {
         if (!this.isWord(v)) {
-            this.fail(`"${v}" erwartet`);
+            this.fail(`"${v}" expected`);
         }
         this.p++;
     }
     private eatSym(v: string): void {
         if (!this.isSym(v)) {
-            this.fail(`"${v}" erwartet`);
+            this.fail(`"${v}" expected`);
         }
         this.p++;
     }
@@ -143,14 +184,14 @@ class Parser {
     parse(): Condition {
         const c = this.or();
         if (this.peek()) {
-            this.fail(`Unerwartet "${this.peek()!.v}"`);
+            this.fail(`Unexpected "${this.peek()!.raw}"`);
         }
         return c;
     }
 
     private or(): Condition {
         const items = [this.and()];
-        while (this.isWord('oder')) {
+        while (this.isWord('or')) {
             this.p++;
             items.push(this.and());
         }
@@ -159,7 +200,7 @@ class Parser {
 
     private and(): Condition {
         const items = [this.not()];
-        while (this.isWord('und')) {
+        while (this.isWord('and')) {
             this.p++;
             items.push(this.not());
         }
@@ -167,7 +208,7 @@ class Parser {
     }
 
     private not(): Condition {
-        if (this.isWord('nicht')) {
+        if (this.isWord('not')) {
             this.p++;
             return { op: 'not', item: this.not() };
         }
@@ -183,10 +224,10 @@ class Parser {
         }
         const t = this.peek();
         if (!t) {
-            this.fail('Bedingung erwartet');
+            this.fail('Condition expected');
         }
         if (t.t !== 'word') {
-            this.fail(`Feldname erwartet, gefunden "${t.v}"`);
+            this.fail(`Field name expected, found "${t.raw}"`);
         }
         if (t.v in BOOL_FIELDS) {
             this.p++;
@@ -205,13 +246,13 @@ class Parser {
         if (t.v === DATE_FIELD) {
             return this.date();
         }
-        this.fail(`Unbekanntes Feld "${t.v}"`);
+        this.fail(`Unknown field "${t.raw}"`);
     }
 
     private str(): string {
         const t = this.peek();
         if (!t || t.t !== 'str') {
-            this.fail('Text in Anführungszeichen erwartet');
+            this.fail('Quoted text expected');
         }
         this.p++;
         return t.v;
@@ -233,54 +274,56 @@ class Parser {
         this.p++;
         let operator: TextOp;
         let value: string | string[] | undefined;
-        if (this.isWord('ist')) {
+        if (this.isWord('is')) {
             this.p++;
-            if (this.isWord('nicht')) {
+            if (this.isWord('not')) {
                 this.p++;
-                this.eatWord('leer');
+                this.eatWord('empty');
                 return { field, operator: 'notEmpty' } as Condition;
             }
-            if (this.isWord('leer')) {
+            if (this.isWord('empty')) {
                 this.p++;
                 return { field, operator: 'empty' } as Condition;
             }
             operator = 'equals';
             value = this.str();
-        } else if (this.isWord('enthält')) {
+        } else if (this.isWord('contains')) {
             this.p++;
             operator = 'contains';
             value = this.str();
-        } else if (this.isWord('beginnt')) {
+        } else if (this.isWord('starts')) {
             this.p++;
-            this.eatWord('mit');
+            this.eatWord('with');
             operator = 'startsWith';
             value = this.str();
-        } else if (this.isWord('endet')) {
+        } else if (this.isWord('ends')) {
             this.p++;
-            this.eatWord('mit');
+            this.eatWord('with');
             operator = 'endsWith';
             value = this.str();
-        } else if (this.isWord('passt')) {
+        } else if (this.isWord('matches')) {
             this.p++;
-            this.eatWord('auf');
+            if (this.isWord('auf')) {
+                this.p++; // deutsch: "passt auf"
+            }
             operator = 'regex';
             value = this.str();
             try {
                 new RegExp(value, 'u');
             } catch (e) {
-                this.fail(`Ungültiger regulärer Ausdruck: ${(e as Error).message}`);
+                this.fail(`Invalid regular expression: ${(e as Error).message}`);
             }
         } else if (this.isWord('in')) {
             this.p++;
             operator = 'in';
             value = this.strList();
         } else {
-            this.fail('Operator erwartet (ist, enthält, beginnt mit, endet mit, passt auf, in)');
+            this.fail('Operator expected (is, contains, starts with, ends with, matches, in)');
         }
         const cond = { field, operator, value } as {
             ignoreCase?: boolean;
         } & Condition;
-        if (this.isWord('genau')) {
+        if (this.isWord('exact')) {
             this.p++;
             cond.ignoreCase = false;
         }
@@ -290,16 +333,16 @@ class Parser {
     private numberValue(field: string): number {
         const t = this.peek();
         if (!t) {
-            this.fail('Wert erwartet');
+            this.fail('Value expected');
         }
         if (field === 'startTime') {
             if (t.t !== 'time') {
-                this.fail('Uhrzeit HH:MM erwartet');
+                this.fail('Time HH:MM expected');
             }
             this.p++;
             const [h, m] = t.v.split(':').map(Number);
             if (h > 23 || m > 59) {
-                throw new RuleSyntaxError(`Ungültige Uhrzeit "${t.v}"`, t.pos);
+                throw new RuleSyntaxError(`Invalid time "${t.v}"`, t.pos);
             }
             return h * 60 + m;
         }
@@ -308,10 +351,10 @@ class Parser {
                 this.p++;
                 return WEEKDAYS.indexOf(t.v) + 1;
             }
-            this.fail('Wochentag erwartet (mo, di, mi, do, fr, sa, so)');
+            this.fail('Weekday expected (mon, tue, wed, thu, fri, sat, sun)');
         }
         if (t.t !== 'num') {
-            this.fail('Zahl erwartet');
+            this.fail('Number expected');
         }
         this.p++;
         let n = Number(t.v);
@@ -323,7 +366,7 @@ class Parser {
             }
         }
         if (field === 'startMonth' && (n < 1 || n > 12)) {
-            throw new RuleSyntaxError('Monat muss 1 bis 12 sein', t.pos);
+            throw new RuleSyntaxError('Month must be 1 to 12', t.pos);
         }
         return n;
     }
@@ -336,10 +379,10 @@ class Parser {
             this.p++;
             return { field, operator, value: this.numberValue(field) } as Condition;
         }
-        if (this.isWord('zwischen')) {
+        if (this.isWord('between')) {
             this.p++;
             const a = this.numberValue(field);
-            this.eatWord('und');
+            this.eatWord('and');
             return {
                 field,
                 operator: 'between',
@@ -357,7 +400,7 @@ class Parser {
             this.eatSym(')');
             return { field, operator: 'in', value: l } as Condition;
         }
-        if (this.isWord('ist')) {
+        if (this.isWord('is')) {
             this.p++;
             return {
                 field,
@@ -365,13 +408,13 @@ class Parser {
                 value: [this.numberValue(field)],
             } as Condition;
         }
-        return this.fail('Operator erwartet (>, <, zwischen … und …, in, ist)');
+        return this.fail('Operator expected (>, <, between … and …, in, is)');
     }
 
     private dateValue(): string {
         const t = this.peek();
         if (!t || t.t !== 'date') {
-            this.fail('Datum JJJJ-MM-TT erwartet');
+            this.fail('Date YYYY-MM-DD expected');
         }
         this.p++;
         return t.v;
@@ -384,17 +427,17 @@ class Parser {
             this.p++;
             return { field: 'startDate', operator, value: this.dateValue() };
         }
-        if (this.isWord('zwischen')) {
+        if (this.isWord('between')) {
             this.p++;
             const a = this.dateValue();
-            this.eatWord('und');
+            this.eatWord('and');
             return {
                 field: 'startDate',
                 operator: 'between',
                 value: [a, this.dateValue()],
             };
         }
-        return this.fail('Operator erwartet (>, <, zwischen … und …)');
+        return this.fail('Operator expected (>, <, between … and …)');
     }
 }
 
@@ -415,73 +458,76 @@ const BOOL_REV = rev(BOOL_FIELDS);
 const q = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 const hhmm = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 
-function numText(field: string, n: number): string {
-    if (field === 'startTime') {
-        return hhmm(n);
-    }
-    if (field === 'startWeekday') {
-        return WEEKDAYS[n - 1] ?? String(n);
-    }
-    return String(n);
-}
-
-export function printCondition(c: Condition | undefined, parent: 'or' | 'and' | 'not' | null = null): string {
+export function printCondition(
+    c: Condition | undefined,
+    lang: Lang = 'en',
+    parent: 'or' | 'and' | 'not' | null = null,
+): string {
     if (!c) {
         return '';
     }
+    const w = (en: string): string => (lang === 'de' ? (GERMAN[en] ?? en) : en);
     if ('items' in c) {
-        const s = c.items.map(i => printCondition(i, c.op)).join(c.op === 'and' ? ' und ' : ' oder ');
+        const s = c.items.map(i => printCondition(i, lang, c.op)).join(` ${w(c.op)} `);
         return (parent === 'and' && c.op === 'or') || parent === 'not' ? `(${s})` : s;
     }
     if ('item' in c) {
-        return `nicht ${printCondition(c.item, 'not')}`;
+        return `${w('not')} ${printCondition(c.item, lang, 'not')}`;
     }
     const f = c.field as string;
     if (f in BOOL_REV) {
-        return (c as { value: boolean }).value ? BOOL_REV[f] : `nicht ${BOOL_REV[f]}`;
+        const name = w(BOOL_REV[f]);
+        return (c as { value: boolean }).value ? name : `${w('not')} ${name}`;
     }
+    const between = (name: string, a: string, b: string): string => `${name} ${w('between')} ${a} ${w('and')} ${b}`;
     if (f === 'startDate') {
         const v = c.value as string | string[];
         if (c.operator === 'between') {
-            return `${DATE_FIELD} zwischen ${(v as string[])[0]} und ${(v as string[])[1] ?? (v as string[])[0]}`;
+            return between(w(DATE_FIELD), (v as string[])[0], (v as string[])[1] ?? (v as string[])[0]);
         }
-        return `${DATE_FIELD} ${c.operator === 'gt' ? '>' : '<'} ${Array.isArray(v) ? v[0] : v}`;
+        return `${w(DATE_FIELD)} ${c.operator === 'gt' ? '>' : '<'} ${Array.isArray(v) ? v[0] : v}`;
     }
     if (f in NUM_REV) {
-        const name = NUM_REV[f];
+        const name = w(NUM_REV[f]);
         const v = Array.isArray(c.value) ? (c.value as number[]) : [c.value as number];
+        const num = (n: number): string => {
+            if (f === 'startTime') {
+                return hhmm(n);
+            }
+            return f === 'startWeekday' && WEEKDAYS[n - 1] ? w(WEEKDAYS[n - 1]) : String(n);
+        };
         if (c.operator === 'gt') {
-            return `${name} > ${numText(f, v[0])}`;
+            return `${name} > ${num(v[0])}`;
         }
         if (c.operator === 'lt') {
-            return `${name} < ${numText(f, v[0])}`;
+            return `${name} < ${num(v[0])}`;
         }
         if (c.operator === 'between') {
-            return `${name} zwischen ${numText(f, v[0])} und ${numText(f, v[1] ?? v[0])}`;
+            return between(name, num(v[0]), num(v[1] ?? v[0]));
         }
-        return `${name} in (${v.map(x => numText(f, x)).join(', ')})`;
+        return `${name} in (${v.map(num).join(', ')})`;
     }
-    const name = TEXT_REV[f];
+    const name = w(TEXT_REV[f]);
     const op = c.operator as TextOp;
     const val = (c as { value?: string | string[] }).value;
-    const genau = (c as { ignoreCase?: boolean }).ignoreCase === false ? ' genau' : '';
+    const exact = (c as { ignoreCase?: boolean }).ignoreCase === false ? ` ${w('exact')}` : '';
     const one = Array.isArray(val) ? val[0] : (val ?? '');
     switch (op) {
         case 'empty':
-            return `${name} ist leer`;
+            return `${name} ${w('is')} ${w('empty')}`;
         case 'notEmpty':
-            return `${name} ist nicht leer`;
+            return `${name} ${w('is')} ${w('not')} ${w('empty')}`;
         case 'equals':
-            return `${name} ist ${q(one)}${genau}`;
+            return `${name} ${w('is')} ${q(one)}${exact}`;
         case 'contains':
-            return `${name} enthält ${q(one)}${genau}`;
+            return `${name} ${w('contains')} ${q(one)}${exact}`;
         case 'startsWith':
-            return `${name} beginnt mit ${q(one)}${genau}`;
+            return `${name} ${w('starts')} ${w('with')} ${q(one)}${exact}`;
         case 'endsWith':
-            return `${name} endet mit ${q(one)}${genau}`;
+            return `${name} ${w('ends')} ${w('with')} ${q(one)}${exact}`;
         case 'regex':
-            return `${name} passt auf ${q(one)}${genau}`;
+            return `${name} ${w('matches')} ${q(one)}${exact}`;
         case 'in':
-            return `${name} in (${(Array.isArray(val) ? val : [one]).map(q).join(', ')})${genau}`;
+            return `${name} in (${(Array.isArray(val) ? val : [one]).map(q).join(', ')})${exact}`;
     }
 }

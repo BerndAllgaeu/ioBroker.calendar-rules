@@ -13,6 +13,7 @@ export interface CommandContext {
 /** sendTo-Befehle von Admin und Skripten: reine Funktion, schreibt keine States. */
 export function handleCommand(command: string, message: unknown, ctx: CommandContext): unknown {
     const m = (message ?? {}) as Record<string, any>;
+    const lang = m.lang === 'de' ? 'de' : 'en';
     switch (command) {
         case 'parseRule':
             try {
@@ -24,7 +25,7 @@ export function handleCommand(command: string, message: unknown, ctx: CommandCon
                 };
             }
         case 'printRule':
-            return { text: printCondition(m.condition) };
+            return { text: printCondition(m.condition, lang) };
         case 'templates':
             return templates();
         case 'validateRules': {
@@ -37,24 +38,24 @@ export function handleCommand(command: string, message: unknown, ctx: CommandCon
             const errs: string[] = [];
             const rule = normalizeRule(m.rule, errs);
             if (command === 'describeRule') {
-                return { text: describeRule(rule, ctx.calendarName), errors: errs };
+                return { text: describeRule(rule, ctx.calendarName, lang), errors: errs };
             }
             const errors = [...errs, ...validateRules([rule])];
             return {
                 errors,
                 ...(errors.length
                     ? {}
-                    : preview(rule, ctx.events, ctx.now, Number(m.days) || 365, m.withMisses !== false)),
+                    : preview(rule, ctx.events, ctx.now, Number(m.days) || 365, m.withMisses !== false, lang)),
             };
         }
         case 'previewAll': {
             const lines = ctx.rules.map(
                 r =>
-                    `${r.name}: ${preview(r, ctx.events, ctx.now, 365, false).count} Fenster in 365 Tagen. ${describeRule(r, ctx.calendarName)}`,
+                    `${r.name}: ${preview(r, ctx.events, ctx.now, 365, false).count} ${lang === 'de' ? 'Fenster in 365 Tagen' : 'windows in 365 days'}. ${describeRule(r, ctx.calendarName, lang)}`,
             );
-            return { result: lines.join('\n') || 'Keine gültigen Regeln.' };
+            return { result: lines.join('\n') || (lang === 'de' ? 'Keine gültigen Regeln.' : 'No valid rules.') };
         }
         default:
-            return { error: `Unbekannter Befehl ${command}` };
+            return { error: `Unknown command ${command}` };
     }
 }

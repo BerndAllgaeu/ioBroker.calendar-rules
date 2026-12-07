@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Box, Button, Checkbox, CssBaseline, FormControlLabel, MenuItem, Paper, Select, Stack, StyledEngineProvider, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, ThemeProvider, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, CssBaseline, FormControlLabel, MenuItem, Paper, Select, Stack, StyledEngineProvider, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, ThemeProvider, Typography } from '@mui/material';
 import { GenericApp, Loader, ScrollbarStyles, type GenericAppProps, type GenericAppSettings, type GenericAppState } from '@iobroker/gui-components';
 import ConditionEditor from './ConditionEditor';
 import { makeT } from './i18n';
@@ -33,7 +33,7 @@ const fmt = (iso: string): string => new Date(iso).toLocaleString();
 class TabApp extends GenericApp<GenericAppProps, State> {
     private inst = '0';
     private timer: ReturnType<typeof setTimeout> | undefined;
-    private lang = 'de';
+    private lang = 'en';
 
     constructor(props: GenericAppProps) {
         const extended: GenericAppSettings = { ...props, bottomButtons: false, encryptedFields: [], translations: { en: {}, de: {} } };
@@ -59,7 +59,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     }
 
     private async load(): Promise<void> {
-        this.lang = this.socket.systemLang === 'de' ? 'de' : 'en';
+        this.lang = this.socket.systemLang || 'en';
         const obj = await this.socket.getObject(this.id);
         const rows: RuleRow[] = Array.isArray(obj?.native?.rules) ? obj.native.rules : [];
         const rules: Editable[] = [];
@@ -120,7 +120,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         try {
             const rule = this.ruleForAdapter(e);
-            const [pv, ds] = await Promise.all([this.send('previewRule', { rule, days: 365 }), this.send('describeRule', { rule })]);
+            const [pv, ds] = await Promise.all([this.send('previewRule', { rule, days: 365, lang: this.lang }), this.send('describeRule', { rule, lang: this.lang })]);
             this.setState({ preview: { ...pv, sentence: ds?.text }, alive: true });
         } catch {
             this.setState({ alive: false });
@@ -133,7 +133,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             return;
         }
         if (mode === 'text') {
-            const r = e.cond ? await this.send('printRule', { condition: e.cond }) : { text: '' };
+            const r = e.cond ? await this.send('printRule', { condition: e.cond, lang: this.lang }) : { text: '' };
             this.update(x => ({ ...x, mode, text: r.text, textError: '' }));
         } else {
             const r = await this.send('parseRule', { text: e.text });
@@ -182,7 +182,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         const cur = this.cur();
         const hasCond = !!cur && (cur.cond !== undefined || cur.text.trim() !== '');
-        const name = this.lang === 'de' ? tpl.de : tpl.en;
+        const name = this.t(tpl.name);
         if (hasCond && !window.confirm(this.t('Vorlage anwenden? Die vorhandene Bedingung wird ersetzt.') + `\n\n${name}`)) {
             return;
         }
@@ -203,23 +203,23 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                 <ThemeProvider theme={this.state.theme}>
                     <ScrollbarStyles theme={this.state.theme} />
                     <CssBaseline />
-                    <Box sx={{ p: 2, height: '100%', overflow: 'auto' }} className="App">
-                        <Stack direction="row" spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
+                    <Box sx={{ p: { xs: 1, sm: 2 }, height: '100%', overflow: 'auto' }} className="App">
+                        <Stack direction="row" spacing={2} useFlexGap sx={{ mb: 2, alignItems: 'center', flexWrap: 'wrap' }}>
                             <Typography variant="h5">{t('Kalender-Regeln')}</Typography>
                             <Typography variant="body2">{t('Instanz')} {this.inst}</Typography>
                             <Button variant="contained" disabled={!this.state.dirty} onClick={() => void this.save()}>{t('Speichern')}</Button>
                             {this.state.dirty && <Typography color="warning.main">{t('Ungespeicherte Änderungen')}</Typography>}
                         </Stack>
-                        {!this.state.alive && <Alert severity="warning" sx={{ mb: 1 }}>Instanz calendar-rules.{this.inst} läuft nicht: Vorschau und Textumwandlung nicht verfügbar.</Alert>}
+                        {!this.state.alive && <Alert severity="warning" sx={{ mb: 1 }}>calendar-rules.{this.inst}: {t('Instanz läuft nicht: Vorschau und Textumwandlung nicht verfügbar.')}</Alert>}
                         {this.state.message && <Alert severity={this.state.message.startsWith(t('Fehler')) ? 'error' : 'success'} sx={{ mb: 1 }} onClose={() => this.setState({ message: '' })}>{this.state.message}</Alert>}
                         <Stack direction="row" sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}>
                             <Tabs value={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))} onChange={(_, v: number) => this.setState({ sel: v }, () => this.schedulePreview())} variant="scrollable">
                                 {this.state.rules.map((r, i) => <Tab key={i} label={r.row.name || r.row.id || `${t('Neue Regel')} ${i + 1}`} />)}
                             </Tabs>
-                            <Button onClick={() => this.setState({ rules: [...this.state.rules, { row: { ...emptyRule(), id: `regel${this.state.rules.length + 1}`, name: 'Neue Regel' }, cond: undefined, text: '', textError: '', mode: 'builder' }], sel: this.state.rules.length, dirty: true }, () => this.schedulePreview())}>+ {t('Neue Regel')}</Button>
+                            <Button onClick={() => this.setState({ rules: [...this.state.rules, { row: { ...emptyRule(), id: `rule${this.state.rules.length + 1}`, name: t('Neue Regel') }, cond: undefined, text: '', textError: '', mode: 'builder' }], sel: this.state.rules.length, dirty: true }, () => this.schedulePreview())}>+ {t('Neue Regel')}</Button>
                         </Stack>
                         {e && (
-                            <Paper sx={{ p: 2, mt: 2 }}>
+                            <Paper sx={{ p: { xs: 1, sm: 2 }, mt: 2 }}>
                                 <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
                                     <FormControlLabel control={<Checkbox checked={e.row.enabled !== false} onChange={ev => setRow({ enabled: ev.target.checked })} />} label={t('Aktiv')} />
                                     <TextField size="small" label={t('ID')} value={e.row.id} onChange={ev => setRow({ id: ev.target.value })} />
@@ -242,25 +242,25 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 {e.mode === 'builder' ? (
                                     e.cond ? (
                                         <>
-                                            <ConditionEditor cond={e.cond} t={t} lang={this.lang} onChange={c => this.update(x => ({ ...x, cond: c }))} onRemove={() => this.update(x => ({ ...x, cond: undefined }))} />
+                                            <ConditionEditor cond={e.cond} t={t} onChange={c => this.update(x => ({ ...x, cond: c }))} onRemove={() => this.update(x => ({ ...x, cond: undefined }))} />
                                             {!('items' in e.cond) && <Button size="small" onClick={() => this.update(x => ({ ...x, cond: { op: 'and', items: [x.cond!, newLeaf()] } }))}>+ {t('UND')}</Button>}
                                         </>
                                     ) : (
-                                        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                                        <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                                             <Typography color="text.secondary">{t('Alle Termine (keine Bedingung)')}</Typography>
                                             <Button size="small" onClick={() => this.update(x => ({ ...x, cond: newLeaf() }))}>+ {t('Bedingung hinzufügen')}</Button>
                                         </Stack>
                                     )
                                 ) : (
-                                    <TextField fullWidth multiline minRows={3} value={e.text} onChange={ev => void this.onText(ev.target.value)} error={!!e.textError} helperText={e.textError || 'z. B. titel enthält "Eigen" und nicht ganztägig'} />
+                                    <TextField fullWidth multiline minRows={3} value={e.text} onChange={ev => void this.onText(ev.target.value)} error={!!e.textError} helperText={e.textError || `${t('z. B.')} ${this.lang === 'de' ? 'titel enthält "Eigen" und nicht ganztägig' : 'title contains "Eigen" and not all-day'}`} />
                                 )}
-                                <Stack direction="row" spacing={2} sx={{ mt: 2, alignItems: 'center' }}>
-                                    <Select size="small" displayEmpty value="" onChange={ev => this.applyTemplate(ev.target.value)} renderValue={() => t('Vorlage übernehmen …')} sx={{ minWidth: 280 }}>
+                                <Stack direction="row" spacing={2} useFlexGap sx={{ mt: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+                                    <Select size="small" displayEmpty value="" onChange={ev => this.applyTemplate(ev.target.value)} renderValue={() => t('Vorlage übernehmen …')} sx={{ minWidth: { xs: '100%', sm: 280 } }}>
                                         {TEMPLATES.map(x => (
                                             <MenuItem key={x.id} value={x.id}>
                                                 <Box>
-                                                    <Typography variant="body2">{this.lang === 'de' ? x.de : x.en}</Typography>
-                                                    <Typography variant="caption" color="text.secondary">{this.lang === 'de' ? x.descDe : x.descEn}</Typography>
+                                                    <Typography variant="body2">{t(x.name)}</Typography>
+                                                    <Typography variant="caption" color="text.secondary">{t(x.desc)}</Typography>
                                                 </Box>
                                             </MenuItem>
                                         ))}
@@ -289,7 +289,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                 <Typography variant="h6">{t('Vorschau (nächste 365 Tage)')}: {p.count ?? 0} {t('Treffer')}</Typography>
                 {(p.hits?.length ?? 0) === 0 && !p.errors?.length && <Typography color="text.secondary">{t('Keine Treffer')}</Typography>}
                 {(p.hits?.length ?? 0) > 0 && (
-                    <Table size="small" sx={{ mt: 1 }}>
+                    <TableContainer sx={{ mt: 1 }}>
+                    <Table size="small">
                         <TableHead>
                             <TableRow>
                                 <TableCell>{t('Fenster von')}</TableCell>
@@ -328,6 +329,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             })}
                         </TableBody>
                     </Table>
+                    </TableContainer>
                 )}
                 {(p.misses?.length ?? 0) > 0 && (
                     <>

@@ -15,7 +15,7 @@ export function normalizeRule(raw: Rule, errors: string[]): Rule {
                 r.condition = t.startsWith('{') ? JSON.parse(t) : parseCondition(t);
             } catch (e) {
                 const pos = e instanceof RuleSyntaxError ? ` (Position ${e.pos + 1})` : '';
-                errors.push(`Regel "${r.id}": Bedingung fehlerhaft${pos}: ${(e as Error).message}`);
+                errors.push(`Rule "${r.id}": invalid condition${pos}: ${(e as Error).message}`);
             }
         }
     }

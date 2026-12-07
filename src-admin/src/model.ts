@@ -21,50 +21,50 @@ export type Kind = 'text' | 'bool' | 'number' | 'date';
 
 export interface FieldDef {
     id: string;
-    de: string;
-    en: string;
+    /** deutscher Text = Übersetzungsschlüssel */
+    label: string;
     kind: Kind;
     hint?: string;
 }
 
 export const FIELDS: FieldDef[] = [
-    { id: 'summary', de: 'Titel', en: 'Title', kind: 'text' },
-    { id: 'description', de: 'Beschreibung', en: 'Description', kind: 'text' },
-    { id: 'location', de: 'Ort', en: 'Location', kind: 'text' },
-    { id: 'categories', de: 'Kategorien', en: 'Categories', kind: 'text' },
-    { id: 'organizer', de: 'Organisator', en: 'Organizer', kind: 'text' },
-    { id: 'status', de: 'Status', en: 'Status', kind: 'text' },
-    { id: 'uid', de: 'UID', en: 'UID', kind: 'text' },
-    { id: 'transparency', de: 'Transparenz', en: 'Transparency', kind: 'text' },
-    { id: 'allDay', de: 'ganztägig', en: 'all-day', kind: 'bool' },
-    { id: 'recurring', de: 'wiederkehrend', en: 'recurring', kind: 'bool' },
-    { id: 'duration', de: 'Dauer (min)', en: 'Duration (min)', kind: 'number', hint: 'Minuten' },
-    { id: 'startWeekday', de: 'Beginn-Wochentag', en: 'Start weekday', kind: 'number', hint: '1 = Mo … 7 = So' },
-    { id: 'startTime', de: 'Beginn-Uhrzeit', en: 'Start time', kind: 'number', hint: 'Minuten seit 00:00' },
-    { id: 'startMonth', de: 'Beginn-Monat', en: 'Start month', kind: 'number', hint: '1 … 12; „10 bis 4“ läuft über den Jahreswechsel' },
-    { id: 'startDate', de: 'Beginn-Datum', en: 'Start date', kind: 'date', hint: 'JJJJ-MM-TT' },
+    { id: 'summary', label: 'Titel', kind: 'text' },
+    { id: 'description', label: 'Beschreibung', kind: 'text' },
+    { id: 'location', label: 'Ort', kind: 'text' },
+    { id: 'categories', label: 'Kategorien', kind: 'text' },
+    { id: 'organizer', label: 'Organisator', kind: 'text' },
+    { id: 'status', label: 'Status', kind: 'text' },
+    { id: 'uid', label: 'UID', kind: 'text' },
+    { id: 'transparency', label: 'Transparenz', kind: 'text' },
+    { id: 'allDay', label: 'ganztägig', kind: 'bool' },
+    { id: 'recurring', label: 'wiederkehrend', kind: 'bool' },
+    { id: 'duration', label: 'Dauer (min)', kind: 'number', hint: 'Minuten' },
+    { id: 'startWeekday', label: 'Beginn-Wochentag', kind: 'number', hint: '1 = Mo … 7 = So' },
+    { id: 'startTime', label: 'Beginn-Uhrzeit', kind: 'number', hint: 'Minuten seit 00:00' },
+    { id: 'startMonth', label: 'Beginn-Monat', kind: 'number', hint: '1 … 12; „10 bis 4“ läuft über den Jahreswechsel' },
+    { id: 'startDate', label: 'Beginn-Datum', kind: 'date', hint: 'JJJJ-MM-TT' },
 ];
 
-export const TEXT_OPS: [string, string, string][] = [
-    ['contains', 'enthält', 'contains'],
-    ['equals', 'ist', 'is'],
-    ['startsWith', 'beginnt mit', 'starts with'],
-    ['endsWith', 'endet mit', 'ends with'],
-    ['regex', 'passt auf (Regex)', 'matches (regex)'],
-    ['in', 'ist eines von (Komma)', 'is one of (comma)'],
-    ['empty', 'ist leer', 'is empty'],
-    ['notEmpty', 'ist nicht leer', 'is not empty'],
+export const TEXT_OPS: [string, string][] = [
+    ['contains', 'enthält'],
+    ['equals', 'ist'],
+    ['startsWith', 'beginnt mit'],
+    ['endsWith', 'endet mit'],
+    ['regex', 'passt auf (Regex)'],
+    ['in', 'ist eines von (Komma)'],
+    ['empty', 'ist leer'],
+    ['notEmpty', 'ist nicht leer'],
 ];
-export const NUM_OPS: [string, string, string][] = [
-    ['gt', 'größer als', 'greater than'],
-    ['lt', 'kleiner als', 'less than'],
-    ['between', 'zwischen', 'between'],
-    ['in', 'ist eines von (Komma)', 'is one of (comma)'],
+export const NUM_OPS: [string, string][] = [
+    ['gt', 'größer als'],
+    ['lt', 'kleiner als'],
+    ['between', 'zwischen'],
+    ['in', 'ist eines von (Komma)'],
 ];
-export const DATE_OPS: [string, string, string][] = [
-    ['gt', 'nach', 'after'],
-    ['lt', 'vor', 'before'],
-    ['between', 'zwischen', 'between'],
+export const DATE_OPS: [string, string][] = [
+    ['gt', 'nach'],
+    ['lt', 'vor'],
+    ['between', 'zwischen'],
 ];
 
 export const fieldDef = (id: string): FieldDef => FIELDS.find(f => f.id === id) ?? FIELDS[0];
@@ -91,13 +91,13 @@ export function emptyRule(): RuleRow {
 }
 
 /** Vorlagen (spiegeln src/lib/preview.ts templates(); Text statt Baum). */
-export const TEMPLATES: { id: string; de: string; en: string; descDe: string; descEn: string; rule: Partial<RuleRow> }[] = [
-    { id: 'all', de: 'Alle Termine', en: 'All events', descDe: 'Entfernt die Bedingung', descEn: 'Removes the condition', rule: { condition: '' } },
-    { id: 'allday', de: 'Nur ganztägige Termine', en: 'All-day events only', descDe: 'Bedingung: ganztägig', descEn: 'Condition: all-day', rule: { condition: 'ganztägig' } },
-    { id: 'title', de: 'Titel enthält …', en: 'Title contains …', descDe: 'Bedingung: Titel enthält "" (Wert eintragen)', descEn: 'Condition: title contains "" (fill in value)', rule: { condition: 'titel enthält ""' } },
+export const TEMPLATES: { id: string; name: string; desc: string; rule: Partial<RuleRow> }[] = [
+    { id: 'all', name: 'Alle Termine', desc: 'Entfernt die Bedingung', rule: { condition: '' } },
+    { id: 'allday', name: 'Nur ganztägige Termine', desc: 'Bedingung: ganztägig', rule: { condition: 'all-day' } },
+    { id: 'title', name: 'Titel enthält …', desc: 'Bedingung: Titel enthält "" (Wert eintragen)', rule: { condition: 'title contains ""' } },
     {
-        id: 'stay', de: 'Belegung mit Anreise-/Abreisezeit', en: 'Stay with arrival/departure time',
-        descDe: 'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00', descEn: 'All-day, not cancelled; lead 360 min, anchors 14:00 / 10:00',
-        rule: { condition: 'ganztägig und nicht status ist "CANCELLED"', leadMin: 360, anchorStart: '14:00', anchorEnd: '10:00' },
+        id: 'stay', name: 'Belegung mit Anreise-/Abreisezeit',
+        desc: 'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00',
+        rule: { condition: 'all-day and not status is "CANCELLED"', leadMin: 360, anchorStart: '14:00', anchorEnd: '10:00' },
     },
 ];
