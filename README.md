@@ -8,7 +8,7 @@ Typical use: heating or lighting that must start **before** a booking begins and
 
 Deutsche Beschreibung: [docs/README.de.md](docs/README.de.md) · Design notes (German): [docs/konzept.md](docs/konzept.md)
 
-**Status 0.5.2.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
+**Status 0.5.3.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
 
 ## Further information
 
@@ -107,6 +107,9 @@ Release: push a tag `v<version>`; CI attaches the npm tarball to the GitHub rele
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### 0.5.3 (2026-12-07)
+- CI: uses the official ioBroker testing actions (check, adapter, deploy); the npm tarball is still attached to the GitHub release
 
 ### 0.5.2 (2026-12-06)
 - Object and channel names are bilingual (en/de); log texts and error messages are in English

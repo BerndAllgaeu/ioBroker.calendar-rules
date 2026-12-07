@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "news": {
+      "0.5.3": {
+        "de": "CI nutzt die offiziellen ioBroker-Test-Actions; npm-Tarball weiter am Release",
+        "en": "CI uses the official ioBroker testing actions; npm tarball still attached to the release",
+        "es": "La CI usa las acciones de prueba oficiales de ioBroker; el tarball de npm sigue adjunto a la versión",
+        "fr": "La CI utilise les actions de test officielles d'ioBroker ; l'archive npm reste jointe à la version",
+        "it": "La CI usa le azioni di test ufficiali di ioBroker; il tarball npm resta allegato alla release",
+        "nl": "CI gebruikt de officiële ioBroker-testacties; npm-tarball blijft aan de release gekoppeld",
+        "pl": "CI korzysta z oficjalnych akcji testowych ioBroker; archiwum npm nadal dołączone do wydania",
+        "pt": "A CI usa as ações de teste oficiais do ioBroker; o tarball do npm continua anexado à versão",
+        "ru": "CI использует официальные тестовые действия ioBroker; архив npm по-прежнему прикрепляется к релизу",
+        "uk": "CI використовує офіційні тестові дії ioBroker; архів npm, як і раніше, додається до релізу",
+        "zh-cn": "CI 使用 ioBroker 官方测试 Action；npm 压缩包仍附加到发布版本"
+      },
       "0.5.2": {
         "de": "Objektnamen zweisprachig, englische Logtexte und Fehlermeldungen, README mit weiterführenden Links",
         "en": "Bilingual object names, English log texts and error messages, README with further links",
