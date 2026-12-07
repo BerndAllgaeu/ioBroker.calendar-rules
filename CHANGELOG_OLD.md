@@ -1,29 +1,30 @@
 # Older changes
 
-### 0.5.1 (2026-12-06)
+## 0.5.2 (2026-12-06)
+- Object and channel names are bilingual (en/de); log texts and error messages are in English
+- README: links to RFC 5545 and the Nextcloud manual
+
+## 0.5.1 (2026-12-06)
 - Fix: the status is now written last, so details such as `calendar.eventCount` are already up to date when it changes
 - CI: publishing via npm Trusted Publishing, tests on Node 22, 24 and 26 on Linux, Windows and macOS
 
-### 0.5.0 (2026-12-06)
+## 0.5.0 (2026-12-06)
 - Rule builder as admin tab "Calendar rules": condition tree with AND/OR/NOT, text view with error position, templates, plain-language summary, live preview as table with merged windows highlighted
 - Preview covers 365 days and shows windows whose trail time is still running
 - Clear error messages when the URL points to a CalDAV collection (`?export` missing) or a web page
 - Admin texts and metadata translated into all ioBroker languages
 - Fix: `supportedMessages.custom` was `false`, so `sendTo` commands got no answer
 
-### 0.4.0
+## 0.4.0
 - One calendar per instance; objects under `calendar.*`; password and token stored encrypted
 - Warning when the process time zone differs from `Europe/Berlin`
 - Package and integration tests with `@iobroker/testing`, ESLint, Dependabot
 
-### 0.3.0
+## 0.3.0
 - Text syntax for conditions, preview and diagnosis via `sendTo`, templates
 
-### 0.2.0
+## 0.2.0
 - Rule engine: condition tree, lead/trail time, anchors, merging, `rules.*` states
 
-### 0.1.0
+## 0.1.0
 - iCal sync with cache, failure tolerance, status objects, event expansion
-## 0.5.2 (2026-12-06)
-- Object and channel names are bilingual (en/de); log texts and error messages are in English
-- README: links to RFC 5545 and the Nextcloud manual
