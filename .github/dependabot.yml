@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    schedule: { interval: monthly }
+    schedule: { interval: cron, cronjob: '23 3 4 * *' }
     cooldown: { default: 7 }
     ignore:
       # eslint 10: Peer-Abhängigkeit von eslint-plugin-import (@iobroker/eslint-config) verlangt <= 9
@@ -16,8 +16,8 @@ updates:
         update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: monthly }
+    schedule: { interval: cron, cronjob: '41 2 11 * *' }
   - package-ecosystem: npm
     directory: /src-admin
-    schedule: { interval: monthly }
+    schedule: { interval: cron, cronjob: '7 4 18 * *' }
     cooldown: { default: 7 }

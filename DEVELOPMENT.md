@@ -18,4 +18,10 @@ Business logic lives in `src/lib/` without ioBroker dependencies; `src/main.ts` 
 
 ## Release
 
-Push a tag `v<version>`. CI publishes to npm (trusted publishing) and attaches the npm tarball to the GitHub release.
+Describe the changes under `### **WORK IN PROGRESS**` in the README changelog (optionally add `common.news.NEXT` in `io-package.json` with all languages; do not push it without releasing, the package test rejects it), commit, then run
+
+```bash
+npm run release -- patch
+```
+
+The release script sets the version, creates commit and tag and pushes. CI publishes to npm (trusted publishing) and attaches the npm tarball to the GitHub release.

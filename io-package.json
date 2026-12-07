@@ -3,6 +3,19 @@
     "name": "calendar-rules",
     "version": "0.5.6",
     "news": {
+      "NEXT": {
+        "en": "Maintenance: translation files in short format, updated development tooling",
+        "de": "Wartung: Übersetzungsdateien im Kurzformat, aktualisierte Entwicklungswerkzeuge",
+        "ru": "Обслуживание: файлы переводов в коротком формате, обновлены инструменты разработки",
+        "pt": "Manutenção: ficheiros de tradução em formato curto, ferramentas de desenvolvimento atualizadas",
+        "nl": "Onderhoud: vertaalbestanden in kort formaat, bijgewerkte ontwikkelhulpmiddelen",
+        "fr": "Maintenance : fichiers de traduction au format court, outils de développement mis à jour",
+        "it": "Manutenzione: file di traduzione in formato breve, strumenti di sviluppo aggiornati",
+        "es": "Mantenimiento: archivos de traducción en formato corto, herramientas de desarrollo actualizadas",
+        "pl": "Konserwacja: pliki tłumaczeń w krótkim formacie, zaktualizowane narzędzia programistyczne",
+        "uk": "Обслуговування: файли перекладів у короткому форматі, оновлені інструменти розробки",
+        "zh-cn": "维护：翻译文件采用简短格式，更新开发工具"
+      },
       "0.5.6": {
         "en": "Object names in all ioBroker languages; configuration tabs fit narrow screens",
         "de": "Objektnamen in allen ioBroker-Sprachen; Konfigurationsreiter passen auf schmale Bildschirme",
