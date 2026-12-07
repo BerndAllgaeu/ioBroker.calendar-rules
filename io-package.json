@@ -1,9 +1,9 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.6",
+    "version": "0.5.7",
     "news": {
-      "NEXT": {
+      "0.5.7": {
         "en": "Maintenance: translation files in short format, updated development tooling",
         "de": "Wartung: Übersetzungsdateien im Kurzformat, aktualisierte Entwicklungswerkzeuge",
         "ru": "Обслуживание: файлы переводов в коротком формате, обновлены инструменты разработки",
@@ -93,19 +93,6 @@
         "ru": "Исправление: статус публикуется последним (согласованные данные); CI публикует через Trusted Publishing и тестирует Node 22, 24 и 26",
         "uk": "Виправлення: статус записується останнім (узгоджені дані); CI публікує через Trusted Publishing і тестує Node 22, 24 та 26",
         "zh-cn": "修复：状态最后写入（详情保持一致）；CI 通过 Trusted Publishing 发布，并测试 Node 22、24 和 26"
-      },
-      "0.5.0": {
-        "de": "Regel-Baukasten als Admin-Tab (Bedingungen, Textansicht, Live-Vorschau)",
-        "en": "Rule builder as admin tab (conditions, text view, live preview)",
-        "es": "Constructor de reglas como pestaña de administración (condiciones, vista de texto, vista previa en vivo)",
-        "fr": "Constructeur de règles en onglet d'administration (conditions, vue texte, aperçu en direct)",
-        "it": "Costruttore di regole come scheda admin (condizioni, vista testo, anteprima live)",
-        "nl": "Regelbouwer als beheertabblad (voorwaarden, tekstweergave, live voorbeeld)",
-        "pl": "Kreator reguł jako zakładka administratora (warunki, widok tekstowy, podgląd na żywo)",
-        "pt": "Construtor de regras como separador do admin (condições, vista de texto, pré-visualização)",
-        "ru": "Конструктор правил во вкладке администратора (условия, текстовый вид, предпросмотр)",
-        "uk": "Конструктор правил на вкладці адміністратора (умови, текстовий вигляд, перегляд наживо)",
-        "zh-cn": "管理标签页中的规则构建器（条件、文本视图、实时预览）"
       }
     },
     "titleLang": {

@@ -24,3 +24,6 @@
 
 ### 0.1.0
 - iCal sync with cache, failure tolerance, status objects, event expansion
+## 0.5.2 (2026-12-06)
+- Object and channel names are bilingual (en/de); log texts and error messages are in English
+- README: links to RFC 5545 and the Nextcloud manual

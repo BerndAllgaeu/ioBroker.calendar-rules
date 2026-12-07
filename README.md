@@ -93,8 +93,7 @@ Replies with text are in English; send `lang: "de"` for German.
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.5.7 (2026-12-07)
 - Translation files in short format; development uses `@iobroker/adapter-dev` and the release script
 
 ### 0.5.6 (2026-12-07)
@@ -114,10 +113,6 @@ Replies with text are in English; send `lang: "de"` for German.
 
 ### 0.5.3 (2026-12-07)
 - CI: uses the official ioBroker testing actions (check, adapter, deploy); the npm tarball is still attached to the GitHub release
-
-### 0.5.2 (2026-12-06)
-- Object and channel names are bilingual (en/de); log texts and error messages are in English
-- README: links to RFC 5545 and the Nextcloud manual
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
