@@ -82,10 +82,10 @@ export function validateRules(rules: Rule[]): string[] {
         const tag = `Rule "${r.id || r.name || '?'}"`;
         if (!r.id || !ID_RE.test(r.id)) {
             errors.push(`${tag}: ID missing or contains invalid characters`);
-        } else if (seen.has(r.id)) {
-            errors.push(`${tag}: duplicate ID`);
+        } else if (seen.has(r.id.toLowerCase())) {
+            errors.push(`${tag}: duplicate ID (upper/lower case is ignored)`);
         }
-        seen.add(r.id);
+        seen.add(r.id?.toLowerCase());
         if (!r.name?.trim()) {
             errors.push(`${tag}: name missing`);
         }

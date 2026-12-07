@@ -94,6 +94,9 @@ Replies with text are in English; send `lang: "de"` for German.
     ### **WORK IN PROGRESS**
 -->
 
+### 0.5.5 (2026-12-07)
+- Rule IDs must be unique regardless of upper/lower case
+
 ### 0.5.4 (2026-12-07)
 - Missing parent objects (`status`, `rules`, `next`, `previous`) are created
 - Objects with custom settings (history, logging) are no longer deleted automatically

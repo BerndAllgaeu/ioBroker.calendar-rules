@@ -221,3 +221,11 @@ test('Vorschau: beendeter Termin mit laufendem Nachlauf bleibt sichtbar', async 
     const r = preview({ id: 'r', name: 'r', trailMin: 2880 }, [ev], now);
     assert.equal(r.count, 1);
 });
+
+test('Regel-IDs sind ohne Groß-/Kleinschreibung eindeutig', () => {
+    const errs = validateRules([
+        { id: 'Guests', name: 'A' },
+        { id: 'guests', name: 'B' },
+    ]);
+    assert.deepEqual(errs, ['Rule "guests": duplicate ID (upper/lower case is ignored)']);
+});

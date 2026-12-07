@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.4",
+    "version": "0.5.5",
     "news": {
+      "0.5.5": {
+        "de": "Regel-IDs müssen unabhängig von Groß-/Kleinschreibung eindeutig sein",
+        "en": "Rule IDs must be unique regardless of upper/lower case",
+        "es": "Los ID de reglas deben ser únicos sin distinguir mayúsculas y minúsculas",
+        "fr": "Les ID de règles doivent être uniques sans tenir compte de la casse",
+        "it": "Gli ID delle regole devono essere univoci senza distinzione tra maiuscole e minuscole",
+        "nl": "Regel-ID's moeten uniek zijn, ongeacht hoofdletters of kleine letters",
+        "pl": "Identyfikatory reguł muszą być unikalne bez względu na wielkość liter",
+        "pt": "Os ID das regras têm de ser únicos, sem distinguir maiúsculas de minúsculas",
+        "ru": "ID правил должны быть уникальными без учёта регистра",
+        "uk": "ID правил мають бути унікальними без урахування регістру",
+        "zh-cn": "规则 ID 不区分大小写必须唯一"
+      },
       "0.5.4": {
         "de": "Regelsyntax auch auf Englisch, Admin-Tab in allen Sprachen, fehlende Zwischenobjekte ergänzt, Zugangsdaten aus Fehlermeldungen entfernt",
         "en": "Rule syntax also in English, admin tab in all languages, missing parent objects added, credentials removed from error messages",
