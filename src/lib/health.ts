@@ -10,8 +10,8 @@ export function newHealth(lastSuccess: number | null = null): Health {
     return { consecutiveFailures: 0, lastSuccess, lastError: '' };
 }
 
-export function recordSuccess(_h: Health, now: number): Health {
-    return { consecutiveFailures: 0, lastSuccess: now, lastError: '' };
+export function recordSuccess(now: number): Health {
+    return newHealth(now);
 }
 
 export function recordFailure(h: Health, message: string): Health {

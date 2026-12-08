@@ -1,7 +1,7 @@
 import { normalizeRule } from './config.ts';
 import { describeRule, preview, templates } from './preview.ts';
 import { parseCondition, printCondition, RuleSyntaxError } from './rulelang.ts';
-import { validateRules, type Rule, type SourceEvent } from './rules.ts';
+import { validateRules, type Condition, type Rule, type SourceEvent } from './rules.ts';
 
 export interface CommandContext {
     events: SourceEvent[];
@@ -12,12 +12,12 @@ export interface CommandContext {
 
 /** sendTo-Befehle von Admin und Skripten: reine Funktion, schreibt keine States. */
 export function handleCommand(command: string, message: unknown, ctx: CommandContext): unknown {
-    const m = (message ?? {}) as Record<string, any>;
+    const m = (message ?? {}) as Record<string, unknown>;
     const lang = m.lang === 'de' ? 'de' : 'en';
     switch (command) {
         case 'parseRule':
             try {
-                return { condition: parseCondition(String(m.text ?? '')) ?? null };
+                return { condition: parseCondition(typeof m.text === 'string' ? m.text : '') ?? null };
             } catch (e) {
                 return {
                     error: (e as Error).message,
@@ -25,18 +25,18 @@ export function handleCommand(command: string, message: unknown, ctx: CommandCon
                 };
             }
         case 'printRule':
-            return { text: printCondition(m.condition, lang) };
+            return { text: printCondition(m.condition as Condition | undefined, lang) };
         case 'templates':
             return templates();
         case 'validateRules': {
             const errs: string[] = [];
-            const rules = (Array.isArray(m.rules) ? m.rules : []).map((r: Rule) => normalizeRule(r, errs));
+            const rules = (Array.isArray(m.rules) ? (m.rules as Rule[]) : []).map(r => normalizeRule(r, errs));
             return { errors: [...errs, ...validateRules(rules)] };
         }
         case 'describeRule':
         case 'previewRule': {
             const errs: string[] = [];
-            const rule = normalizeRule(m.rule, errs);
+            const rule = normalizeRule(m.rule as Rule, errs);
             if (command === 'describeRule') {
                 return { text: describeRule(rule, ctx.calendarName, lang), errors: errs };
             }

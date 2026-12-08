@@ -1,7 +1,7 @@
+import { DAY, iso } from './time.ts';
 import type { CalEvent } from './types.ts';
 
 const MIN = 60000;
-const DAY = 86400000;
 
 /* ---------- Modell ---------- */
 
@@ -75,18 +75,20 @@ export interface MergedWindow extends Window {
 const ID_RE = /^[A-Za-z0-9_-]+$/;
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
-export function validateRules(rules: Rule[]): string[] {
-    const errors: string[] = [];
+/** Fehler je Regel (gleiche Reihenfolge wie `rules`); eine Regel mit leerer Liste ist verwendbar. */
+export function checkRules(rules: Rule[]): string[][] {
     const seen = new Set<string>();
-    for (const r of rules) {
+    return rules.map(r => {
+        const errors: string[] = [];
         const tag = `Rule "${r.id || r.name || '?'}"`;
-        if (!r.id || !ID_RE.test(r.id)) {
+        const id = typeof r.id === 'string' ? r.id : '';
+        if (!ID_RE.test(id)) {
             errors.push(`${tag}: ID missing or contains invalid characters`);
-        } else if (seen.has(r.id.toLowerCase())) {
+        } else if (seen.has(id.toLowerCase())) {
             errors.push(`${tag}: duplicate ID (upper/lower case is ignored)`);
         }
-        seen.add(r.id?.toLowerCase());
-        if (!r.name?.trim()) {
+        seen.add(id.toLowerCase());
+        if (typeof r.name !== 'string' || !r.name.trim()) {
             errors.push(`${tag}: name missing`);
         }
         for (const a of [r.anchorStart, r.anchorEnd]) {
@@ -97,25 +99,91 @@ export function validateRules(rules: Rule[]): string[] {
         if (r.condition) {
             validateCondition(r.condition, tag, errors);
         }
-    }
-    return errors;
+        return errors;
+    });
 }
 
+export function validateRules(rules: Rule[]): string[] {
+    return checkRules(rules).flat();
+}
+
+const TEXT_FIELDS: string[] = [
+    'summary',
+    'description',
+    'location',
+    'categories',
+    'organizer',
+    'status',
+    'uid',
+    'transparency',
+] satisfies TextField[];
+const OTHER_FIELDS: string[] = [
+    'allDay',
+    'recurring',
+    'duration',
+    'startWeekday',
+    'startTime',
+    'startMonth',
+    'startDate',
+] satisfies (BoolField | NumField | DateField)[];
+const TEXT_OPS: string[] = [
+    'contains',
+    'equals',
+    'startsWith',
+    'endsWith',
+    'regex',
+    'in',
+    'empty',
+    'notEmpty',
+] satisfies TextOp[];
+
+/** Weist alles ab, was die Auswertung zum Absturz braechte (Bedingungen koennen als beliebiges JSON kommen). */
 function validateCondition(c: Condition, tag: string, errors: string[]): void {
-    if ('items' in c) {
-        if (!c.items.length) {
+    if (!c || typeof c !== 'object') {
+        errors.push(`${tag}: invalid condition`);
+    } else if ('items' in c) {
+        if ((c.op !== 'and' && c.op !== 'or') || !Array.isArray(c.items)) {
+            errors.push(`${tag}: invalid AND/OR group`);
+        } else if (!c.items.length) {
             errors.push(`${tag}: empty ${c.op.toUpperCase()} group`);
+        } else {
+            c.items.forEach(i => validateCondition(i, tag, errors));
         }
-        c.items.forEach(i => validateCondition(i, tag, errors));
     } else if ('item' in c) {
         validateCondition(c.item, tag, errors);
-    } else if (c.operator === 'regex') {
-        try {
-            new RegExp(String(c.value ?? ''));
-        } catch (e) {
-            errors.push(`${tag}: invalid regular expression "${String(c.value)}": ${(e as Error).message}`);
+    } else if (TEXT_FIELDS.includes(c.field)) {
+        validateText(c as { operator: string; value?: string | string[] }, tag, errors);
+    } else if (!OTHER_FIELDS.includes(c.field)) {
+        errors.push(`${tag}: unknown field "${String(c.field)}"`);
+    }
+}
+
+function validateText(c: { operator: string; value?: string | string[] }, tag: string, errors: string[]): void {
+    if (!TEXT_OPS.includes(c.operator)) {
+        errors.push(`${tag}: unknown operator "${String(c.operator)}"`);
+        return;
+    }
+    if (c.operator === 'empty' || c.operator === 'notEmpty') {
+        return;
+    }
+    if (Array.isArray(c.value) && c.value.some(x => typeof x !== 'string')) {
+        errors.push(`${tag}: list values must be text`);
+        return;
+    }
+    if (c.operator === 'regex') {
+        for (const x of textList(c.value)) {
+            try {
+                // gleiche Flags wie bei der Auswertung: mit "u" ist mehr verboten (z. B. "\\-" oder "a{")
+                new RegExp(x, 'u');
+            } catch (e) {
+                errors.push(`${tag}: ${(e as Error).message}`);
+            }
         }
     }
+}
+
+function textList(value: string | string[] | undefined): string[] {
+    return Array.isArray(value) ? value : [String(value ?? '')];
 }
 
 /* ---------- Bedingungen ---------- */
@@ -145,7 +213,7 @@ function matchText(vals: string[], op: TextOp, value: string | string[] | undefi
     if (op === 'notEmpty') {
         return vals.some(v => v !== '');
     }
-    const list = Array.isArray(value) ? value : [String(value ?? '')];
+    const list = textList(value);
     const probe = (v: string): boolean => {
         const s = norm(v, ignoreCase);
         switch (op) {
@@ -373,7 +441,6 @@ export function windowsFor(rule: Rule, events: SourceEvent[]): MergedWindow[] {
 
 export function evaluateRule(rule: Rule, events: SourceEvent[], now: number, opts: EvalOptions = {}): RuleResult {
     const wins = windowsFor(rule, events);
-    const iso = (t: number) => new Date(t).toISOString();
     const current = wins.find(w => now >= w.start && now < w.end);
     const upcoming = wins.filter(w => w.start > now);
     const past = wins.filter(w => w.end <= now);

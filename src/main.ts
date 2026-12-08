@@ -1,12 +1,15 @@
 import * as utils from '@iobroker/adapter-core';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { parseCalendar } from './lib/ical.ts';
-import { fetchIcs } from './lib/fetcher.ts';
+import { fetchIcs, sendsCredentialsInClear } from './lib/fetcher.ts';
 import { isStale, newHealth, recordFailure, recordSuccess, statusOf, worst, type Health } from './lib/health.ts';
+import { DAY, iso } from './lib/time.ts';
 import type { CacheData, CalEvent } from './lib/types.ts';
-import { migrateUrl, normalizeRule, storedUrlReply } from './lib/config.ts';
+import { lookbackDays, migrateUrl, prepareRules, retentionDays, storedUrlReply } from './lib/config.ts';
 import { handleCommand } from './lib/messages.ts';
 import { isOutdatedName, names } from './lib/names.ts';
-import { evaluateRule, validateRules, type Rule, type RuleResult, type SourceEvent } from './lib/rules.ts';
+import { evaluateRule, type Rule, type RuleResult, type SourceEvent } from './lib/rules.ts';
 
 /** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. */
 interface CalendarConfig {
@@ -37,14 +40,13 @@ interface Runtime {
     nextSync: number;
 }
 
-const DAY = 86400000;
-
 class CalendarRules extends utils.Adapter {
     private rt!: Runtime;
     private stopping = false;
     private settings!: Settings;
     private rules: Rule[] = [];
     private evalTimer: ioBroker.Timeout | undefined;
+    private readonly skipped = new Set<string>();
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({ ...options, name: 'calendar-rules' });
@@ -91,7 +93,7 @@ class CalendarRules extends utils.Adapter {
             },
             rules: Array.isArray(n.rules) ? n.rules : [],
             failureThreshold: Math.max(1, Number(n.failureThreshold) || 3),
-            retentionDays: Math.max(0, Number(n.retentionDays) || 30),
+            retentionDays: retentionDays(n.retentionDays),
             horizonDays: Math.min(1100, Math.max(7, Number(n.horizonDays) || 400)),
             timeoutSec: Math.min(120, Math.max(5, Number(n.timeoutSec) || 30)),
         };
@@ -123,6 +125,9 @@ class CalendarRules extends utils.Adapter {
             timer: undefined,
             nextSync: 0,
         };
+        if (this.rt.cfg.enabled && sendsCredentialsInClear(this.rt.cfg)) {
+            this.log.warn('Credentials are sent unencrypted over http://: use https:// if the server supports it');
+        }
         await this.createCalendarObjects(this.rt);
         await this.loadCache(this.rt);
         await this.setupRules();
@@ -167,14 +172,39 @@ class CalendarRules extends utils.Adapter {
         await this.mk(`${p}.stale`, names('Cache outdated'), 'boolean', 'indicator', false);
     }
 
-    private cachePath(): string {
-        return 'cache/calendar.json';
+    /**
+     * Der Zwischenspeicher liegt im Datenverzeichnis der Instanz, nicht im ioBroker-Dateispeicher: Letzteren liefert
+     * der web-Adapter aus (ohne Anmeldung, wenn diese abgeschaltet ist), und er enthaelt den ganzen Kalender.
+     */
+    private cacheFile(): string {
+        return join(utils.getAbsoluteInstanceDataDir(this), 'calendar.json');
+    }
+
+    private async writeCache(cache: CacheData): Promise<void> {
+        await mkdir(utils.getAbsoluteInstanceDataDir(this), { recursive: true });
+        await writeFile(this.cacheFile(), JSON.stringify(cache), { mode: 0o600 });
+    }
+
+    /** Bis 0.5.8 lag der Zwischenspeicher im Dateispeicher: uebernehmen und dort loeschen. */
+    private async moveOldCache(): Promise<void> {
+        const old = 'cache/calendar.json';
+        try {
+            if (!(await this.fileExistsAsync(this.namespace, old))) {
+                return;
+            }
+            const file = await this.readFileAsync(this.namespace, old);
+            await mkdir(utils.getAbsoluteInstanceDataDir(this), { recursive: true });
+            await writeFile(this.cacheFile(), String(file.file), { mode: 0o600 });
+            await this.delFileAsync(this.namespace, old);
+        } catch (e) {
+            this.logError('Moving the old calendar cache failed', e);
+        }
     }
 
     private async loadCache(rt: Runtime): Promise<void> {
+        await this.moveOldCache();
         try {
-            const file = await this.readFileAsync(this.namespace, this.cachePath());
-            const cache = JSON.parse(String(file.file)) as CacheData;
+            const cache = JSON.parse(await readFile(this.cacheFile(), 'utf8')) as CacheData;
             if (typeof cache.raw === 'string') {
                 rt.cache = cache;
                 rt.health = newHealth(cache.fetchedAt);
@@ -191,9 +221,15 @@ class CalendarRules extends utils.Adapter {
             return;
         }
         const now = Date.now();
-        const from = new Date(now - this.settings.retentionDays * DAY);
+        const from = new Date(now - lookbackDays(this.settings.retentionDays, this.settings.rules) * DAY);
         const to = new Date(now + this.settings.horizonDays * DAY);
-        rt.events = parseCalendar(rt.cache.raw, from, to);
+        rt.events = parseCalendar(rt.cache.raw, from, to, (uid, reason) => {
+            // nur einmal je Termin melden, der Kalender wird bei jedem Abruf neu aufgeloest
+            if (!this.skipped.has(uid)) {
+                this.skipped.add(uid);
+                this.log.warn(`Event ${uid} skipped: ${reason}`);
+            }
+        });
     }
 
     private async sync(rt: Runtime): Promise<void> {
@@ -225,12 +261,12 @@ class CalendarRules extends utils.Adapter {
                     rt.cache = previous;
                     throw e;
                 }
-                await this.writeFileAsync(this.namespace, this.cachePath(), JSON.stringify(cache));
+                await this.writeCache(cache);
             } else if (rt.cache) {
                 rt.cache = { ...rt.cache, fetchedAt: now };
                 this.expand(rt);
             }
-            rt.health = recordSuccess(rt.health, now);
+            rt.health = recordSuccess(now);
         } catch (e) {
             rt.health = recordFailure(rt.health, (e as Error).message);
             const threshold = this.settings.failureThreshold;
@@ -251,10 +287,9 @@ class CalendarRules extends utils.Adapter {
 
     private async publishCalendar(rt: Runtime, lastSync: number): Promise<void> {
         const p = 'calendar';
-        const iso = (t: number | null) => (t ? new Date(t).toISOString() : '');
         const now = Date.now();
         const status = statusOf(rt.health, this.settings.failureThreshold, rt.cfg.enabled);
-        await this.setStateAsync(`${p}.lastSync`, iso(lastSync), true);
+        await this.setStateAsync(`${p}.lastSync`, iso(lastSync || null), true);
         await this.setStateAsync(`${p}.lastSuccess`, iso(rt.health.lastSuccess), true);
         await this.setStateChangedAsync(`${p}.consecutiveFailures`, rt.health.consecutiveFailures, true);
         await this.setStateChangedAsync(`${p}.lastError`, rt.health.lastError, true);
@@ -286,19 +321,13 @@ class CalendarRules extends utils.Adapter {
     /* ---------- Regeln ---------- */
 
     private async setupRules(): Promise<void> {
-        const pre: string[] = [];
-        const normalized = this.settings.rules.map(r => normalizeRule(r, pre));
-        const errors = [...pre, ...validateRules(normalized)];
+        const { rules, errors } = prepareRules(this.settings.rules);
         for (const e of errors) {
             this.log.warn(e);
         }
-        const bad = new Set(errors.map(e => /^Rule "([^"]*)"/.exec(e)?.[1]));
         const keep = new Set<string>();
         await this.mkParent('rules', 'folder', names('Rules'));
-        for (const r of normalized) {
-            if (bad.has(r.id) || keep.has(r.id)) {
-                continue;
-            }
+        for (const r of rules) {
             keep.add(r.id);
             this.rules.push(r);
             const p = `rules.${r.id}`;
@@ -374,14 +403,19 @@ class CalendarRules extends utils.Adapter {
                 if (rule.enabled === false) {
                     continue;
                 }
-                const res = evaluateRule(rule, events, now);
-                await this.publishRule(rule, res);
-                if (res.nextBoundary !== null && (next === null || res.nextBoundary < next)) {
-                    next = res.nextBoundary;
+                // je Regel abfangen: ein Fehler darf die anderen Regeln nicht anhalten
+                try {
+                    const res = evaluateRule(rule, events, now);
+                    await this.publishRule(rule, res);
+                    if (res.nextBoundary !== null && (next === null || res.nextBoundary < next)) {
+                        next = res.nextBoundary;
+                    }
+                } catch (e) {
+                    this.logError(`Evaluation of rule "${rule.id}" failed`, e);
                 }
             }
-            await this.setStateAsync('status.lastEvaluation', new Date(now).toISOString(), true);
-            await this.setStateChangedAsync('status.nextBoundary', next ? new Date(next).toISOString() : '', true);
+            await this.setStateAsync('status.lastEvaluation', iso(now), true);
+            await this.setStateChangedAsync('status.nextBoundary', iso(next), true);
         } catch (e) {
             this.log.error(`Evaluation failed: ${(e as Error).message}`);
         }
@@ -396,7 +430,6 @@ class CalendarRules extends utils.Adapter {
 
     private async publishRule(rule: Rule, r: RuleResult): Promise<void> {
         const p = `rules.${rule.id}`;
-        const iso = (t: number | null) => (t === null ? '' : new Date(t).toISOString());
         await this.setStateChangedAsync(`${p}.active`, r.active, true);
         await this.setStateChangedAsync(`${p}.phase`, r.phase, true);
         await this.setStateChangedAsync(`${p}.start`, iso(r.start), true);

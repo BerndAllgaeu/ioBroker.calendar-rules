@@ -1,6 +1,8 @@
 import nodeIcal from 'node-ical';
 import type { CalEvent } from './types.ts';
 
+const MAX_EVENTS = 100000;
+
 function text(value: unknown): string {
     const v = value && typeof value === 'object' && 'val' in value ? value.val : value;
     if (v === undefined || v === null) {
@@ -22,9 +24,15 @@ function organizer(value: unknown): string {
 
 /**
  * ICS-Text -> Termine im Zeitraum [from, to]. Wiederholungen, Ausnahmen und geaenderte Einzeltermine werden aufgeloest.
- * Wirft, wenn der Text kein Kalender ist.
+ * Wirft, wenn der Text kein Kalender ist. Termine, die sich nicht aufloesen lassen (z. B. stuendliche Wiederholung
+ * ueber Monate), werden ausgelassen und an `onSkip` gemeldet.
  */
-export function parseCalendar(raw: string, from: Date, to: Date): CalEvent[] {
+export function parseCalendar(
+    raw: string,
+    from: Date,
+    to: Date,
+    onSkip: (uid: string, reason: string) => void = () => {},
+): CalEvent[] {
     if (typeof raw !== 'string' || !raw.includes('BEGIN:VCALENDAR') || !raw.includes('END:VCALENDAR')) {
         const head = typeof raw === 'string' ? raw.slice(0, 2000) : '';
         if (/multistatus|<d:|<D:|DAV:/.test(head)) {
@@ -44,11 +52,16 @@ export function parseCalendar(raw: string, from: Date, to: Date): CalEvent[] {
             continue;
         }
         const ev = item;
-        const instances = nodeIcal.expandRecurringEvent(ev, {
-            from,
-            to,
-            expandOngoing: true,
-        });
+        let instances: ReturnType<typeof nodeIcal.expandRecurringEvent>;
+        try {
+            instances = nodeIcal.expandRecurringEvent(ev, { from, to, expandOngoing: true });
+        } catch (e) {
+            onSkip(String(ev.uid), (e as Error).message);
+            continue;
+        }
+        if (out.length + instances.length > MAX_EVENTS) {
+            throw new Error(`Calendar has more than ${MAX_EVENTS} events in the evaluation range`);
+        }
         for (const inst of instances) {
             const e = inst.event;
             const start = inst.start.getTime();

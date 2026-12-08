@@ -41,7 +41,12 @@ export const FIELDS: FieldDef[] = [
     { id: 'duration', label: 'Dauer (min)', kind: 'number', hint: 'Minuten' },
     { id: 'startWeekday', label: 'Beginn-Wochentag', kind: 'number', hint: '1 = Mo … 7 = So' },
     { id: 'startTime', label: 'Beginn-Uhrzeit', kind: 'number', hint: 'Minuten seit 00:00' },
-    { id: 'startMonth', label: 'Beginn-Monat', kind: 'number', hint: '1 … 12; „10 bis 4“ läuft über den Jahreswechsel' },
+    {
+        id: 'startMonth',
+        label: 'Beginn-Monat',
+        kind: 'number',
+        hint: '1 … 12; „10 bis 4“ läuft über den Jahreswechsel',
+    },
     { id: 'startDate', label: 'Beginn-Datum', kind: 'date', hint: 'JJJJ-MM-TT' },
 ];
 
@@ -85,8 +90,16 @@ export function newLeaf(field = 'summary'): Cond {
 
 export function emptyRule(): RuleRow {
     return {
-        enabled: true, id: '', name: '', condition: '', leadMin: 0, trailMin: 0,
-        anchorStart: '', anchorEnd: '', mergeGapMin: 0, outputTitle: false,
+        enabled: true,
+        id: '',
+        name: '',
+        condition: '',
+        leadMin: 0,
+        trailMin: 0,
+        anchorStart: '',
+        anchorEnd: '',
+        mergeGapMin: 0,
+        outputTitle: false,
     };
 }
 
@@ -94,10 +107,21 @@ export function emptyRule(): RuleRow {
 export const TEMPLATES: { id: string; name: string; desc: string; rule: Partial<RuleRow> }[] = [
     { id: 'all', name: 'Alle Termine', desc: 'Entfernt die Bedingung', rule: { condition: '' } },
     { id: 'allday', name: 'Nur ganztägige Termine', desc: 'Bedingung: ganztägig', rule: { condition: 'all-day' } },
-    { id: 'title', name: 'Titel enthält …', desc: 'Bedingung: Titel enthält "" (Wert eintragen)', rule: { condition: 'title contains ""' } },
     {
-        id: 'stay', name: 'Belegung mit Anreise-/Abreisezeit',
+        id: 'title',
+        name: 'Titel enthält …',
+        desc: 'Bedingung: Titel enthält "" (Wert eintragen)',
+        rule: { condition: 'title contains ""' },
+    },
+    {
+        id: 'stay',
+        name: 'Belegung mit Anreise-/Abreisezeit',
         desc: 'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00',
-        rule: { condition: 'all-day and not status is "CANCELLED"', leadMin: 360, anchorStart: '14:00', anchorEnd: '10:00' },
+        rule: {
+            condition: 'all-day and not status is "CANCELLED"',
+            leadMin: 360,
+            anchorStart: '14:00',
+            anchorEnd: '10:00',
+        },
     },
 ];

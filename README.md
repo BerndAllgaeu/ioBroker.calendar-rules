@@ -17,7 +17,7 @@ Deutsche Beschreibung: [doc/de/README.md](doc/de/README.md)
 
 ## Features
 
-- Fetch via `https://` / `webcal://` with Basic auth or Bearer token, fixed interval, ETag / If-Modified-Since, cache in the instance file storage.
+- Fetch via `https://` / `webcal://` with Basic auth or Bearer token, fixed interval, ETag / If-Modified-Since, cache in the instance data directory (not served by the web adapter).
 - Fault tolerant: single fetch errors give `degraded`, only after a threshold `error`; cache and rules keep working.
 - Events with `RRULE`, `EXDATE`, `RECURRENCE-ID`, time zones and all-day events.
 - Rules with a condition tree (`and` / `or` / `not`), lead/trail time, time anchors for all-day events, and merging of adjacent windows.
@@ -40,6 +40,11 @@ Where to find the address:
 - iCloud: share the calendar as a public calendar, `webcal://` link
 
 Such an address gives access to the calendar without a password. Do not post it in forums or issues.
+
+Security notes:
+
+- With `http://`, user, password and token are sent unencrypted. Use `https://` if the server supports it.
+- Regular expressions (`matches`) run without a time limit against texts that others may write (e.g. booking guests). Avoid nested repetitions such as `(a+)+`, they can block the adapter.
 
 The adapter needs the process time zone to be the local time zone (all-day events are placed on local midnight). In containers set `TZ`, e.g. `Europe/Berlin`; the adapter logs the detected time zone at start.
 
@@ -101,6 +106,13 @@ Replies with text are in English; send `lang: "de"` for German.
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- The calendar cache moved to the instance data directory: before, the web adapter could deliver the whole calendar, without a login if authentication is off
+- Invalid rules are rejected reliably; an error in one rule no longer stops the others
+- Calendar downloads are limited to 20 MB; only `http`, `https` and `webcal` addresses; warning if credentials are sent over `http`
+- An event that cannot be expanded (e.g. repeating every minute) is skipped instead of blocking the calendar
+- "Keep past events" accepts 0
+
 ### 0.5.8 (2026-12-08)
 - The calendar address is stored encrypted and shown only on request ("Show stored address"); existing addresses are moved on the first start
 

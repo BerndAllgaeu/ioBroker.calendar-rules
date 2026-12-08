@@ -25,3 +25,7 @@ npm run release -- patch
 ```
 
 The release script sets the version, creates commit and tag and pushes. CI publishes to npm (trusted publishing) and attaches the npm tarball to the GitHub release.
+
+## Kommentare
+
+Kommentare sind deutsch, mit Umlauten (nicht „ae/oe/ue“). Ältere Stellen werden angepasst, wenn die Datei ohnehin geändert wird.
