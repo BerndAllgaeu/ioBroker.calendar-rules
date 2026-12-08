@@ -106,7 +106,7 @@ Replies with text are in English; send `lang: "de"` for German.
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.9 (2026-12-08)
 - The calendar cache moved to the instance data directory: before, the web adapter could deliver the whole calendar, without a login if authentication is off
 - Invalid rules are rejected reliably; an error in one rule no longer stops the others
 - Calendar downloads are limited to 20 MB; only `http`, `https` and `webcal` addresses; warning if credentials are sent over `http`
@@ -125,14 +125,6 @@ Replies with text are in English; send `lang: "de"` for German.
 
 ### 0.5.5 (2026-12-07)
 - Rule IDs must be unique regardless of upper/lower case
-
-### 0.5.4 (2026-12-07)
-- Missing parent objects (`status`, `rules`, `next`, `previous`) are created
-- Objects with custom settings (history, logging) are no longer deleted automatically
-- Calendar addresses are removed from error messages; addresses with embedded credentials are rejected
-- Rule syntax with English keywords (German keywords still work)
-- Admin tab translated into all ioBroker languages; log and error messages in English
-- Documentation moved to `doc/`, development notes to `DEVELOPMENT.md`
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

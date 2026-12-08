@@ -1,4 +1,12 @@
 # Older changes
+## 0.5.4 (2026-12-07)
+- Missing parent objects (`status`, `rules`, `next`, `previous`) are created
+- Objects with custom settings (history, logging) are no longer deleted automatically
+- Calendar addresses are removed from error messages; addresses with embedded credentials are rejected
+- Rule syntax with English keywords (German keywords still work)
+- Admin tab translated into all ioBroker languages; log and error messages in English
+- Documentation moved to `doc/`, development notes to `DEVELOPMENT.md`
+
 ## 0.5.3 (2026-12-07)
 - CI: uses the official ioBroker testing actions (check, adapter, deploy); the npm tarball is still attached to the GitHub release
 
