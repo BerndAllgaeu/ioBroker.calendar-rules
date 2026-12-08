@@ -3,6 +3,19 @@
     "name": "calendar-rules",
     "version": "0.5.8",
     "news": {
+      "NEXT": {
+        "en": "Security: the calendar cache is no longer reachable via the web adapter; more robust rules and calendar fetching",
+        "de": "Sicherheit: Der Kalender-Zwischenspeicher ist nicht mehr über den web-Adapter abrufbar; Regeln und Abruf sind robuster",
+        "ru": "Безопасность: кэш календаря больше не доступен через адаптер web; правила и загрузка календаря стали надёжнее",
+        "pt": "Segurança: a cache do calendário já não está acessível através do adaptador web; regras e obtenção mais robustas",
+        "nl": "Beveiliging: de agendacache is niet meer bereikbaar via de web-adapter; regels en ophalen zijn robuuster",
+        "fr": "Sécurité : le cache du calendrier n'est plus accessible via l'adaptateur web ; règles et récupération plus robustes",
+        "it": "Sicurezza: la cache del calendario non è più raggiungibile tramite l'adattatore web; regole e recupero più robusti",
+        "es": "Seguridad: la caché del calendario ya no es accesible a través del adaptador web; reglas y descarga más robustas",
+        "pl": "Bezpieczeństwo: pamięć podręczna kalendarza nie jest już dostępna przez adapter web; solidniejsze reguły i pobieranie",
+        "uk": "Безпека: кеш календаря більше не доступний через адаптер web; правила та завантаження календаря надійніші",
+        "zh-cn": "安全：无法再通过 web 适配器访问日历缓存；规则和日历获取更加稳健"
+      },
       "0.5.8": {
         "en": "The calendar address is stored encrypted and shown only on request; existing addresses are moved automatically",
         "de": "Die Kalender-Adresse wird verschlüsselt gespeichert und nur auf Wunsch angezeigt; vorhandene Adressen werden automatisch übernommen",
