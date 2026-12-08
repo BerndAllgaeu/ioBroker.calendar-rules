@@ -3,6 +3,19 @@
     "name": "calendar-rules",
     "version": "0.5.7",
     "news": {
+      "NEXT": {
+        "en": "The calendar address is stored encrypted and shown only on request; existing addresses are moved automatically",
+        "de": "Die Kalender-Adresse wird verschlüsselt gespeichert und nur auf Wunsch angezeigt; vorhandene Adressen werden automatisch übernommen",
+        "ru": "Адрес календаря хранится в зашифрованном виде и показывается только по запросу; существующие адреса переносятся автоматически",
+        "pt": "O endereço do calendário é guardado cifrado e mostrado apenas a pedido; os endereços existentes são migrados automaticamente",
+        "nl": "Het agenda-adres wordt versleuteld opgeslagen en alleen op verzoek getoond; bestaande adressen worden automatisch overgezet",
+        "fr": "L'adresse du calendrier est enregistrée chiffrée et affichée uniquement sur demande ; les adresses existantes sont reprises automatiquement",
+        "it": "L'indirizzo del calendario è salvato cifrato e mostrato solo su richiesta; gli indirizzi esistenti vengono trasferiti automaticamente",
+        "es": "La dirección del calendario se guarda cifrada y solo se muestra a petición; las direcciones existentes se migran automáticamente",
+        "pl": "Adres kalendarza jest zapisywany w postaci zaszyfrowanej i pokazywany tylko na żądanie; istniejące adresy są przenoszone automatycznie",
+        "uk": "Адреса календаря зберігається зашифрованою та показується лише на запит; наявні адреси переносяться автоматично",
+        "zh-cn": "日历地址以加密方式保存，仅在需要时显示；现有地址会自动迁移"
+      },
       "0.5.7": {
         "en": "Maintenance: translation files in short format, updated development tooling",
         "de": "Wartung: Übersetzungsdateien im Kurzformat, aktualisierte Entwicklungswerkzeuge",
