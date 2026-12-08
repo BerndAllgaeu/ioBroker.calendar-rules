@@ -21,7 +21,28 @@ type FetchFn = (
     ok: boolean;
     headers: { get(name: string): string | null };
     text(): Promise<string>;
+    body?: AsyncIterable<Uint8Array> | null;
 }>;
+
+/** Obergrenze der Antwort: weit ueber jedem echten Kalender, schuetzt vor Speichermangel. */
+export const MAX_BYTES = 20 * 1024 * 1024;
+
+async function readLimited(res: Awaited<ReturnType<FetchFn>>): Promise<string> {
+    if (!res.body) {
+        return res.text();
+    }
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    // ein Abbruch der Schleife beendet auch die Uebertragung
+    for await (const chunk of res.body) {
+        size += chunk.byteLength;
+        if (size > MAX_BYTES) {
+            throw new Error(`Calendar is larger than ${MAX_BYTES / 1024 / 1024} MB`);
+        }
+        chunks.push(chunk);
+    }
+    return new TextDecoder().decode(Buffer.concat(chunks));
+}
 
 /** Adressen aus Fehlertexten entfernen: sie können Zugangsdaten oder Freigabe-Schlüssel enthalten. */
 export function redactUrls(text: string): string {
@@ -56,6 +77,9 @@ export async function fetchIcs(src: FetchSource, known: Validators, fetchFn: Fet
     if (!URL.canParse(url)) {
         throw new Error('Invalid calendar URL');
     }
+    if (!['http:', 'https:'].includes(new URL(url).protocol)) {
+        throw new Error('Calendar URL must start with https://, http:// or webcal://');
+    }
     if (new URL(url).username || new URL(url).password) {
         throw new Error('Calendar URL must not contain credentials: use the user and password fields');
     }
@@ -82,8 +106,13 @@ export async function fetchIcs(src: FetchSource, known: Validators, fetchFn: Fet
     }
     return {
         kind: 'ok',
-        text: await res.text(),
+        text: await readLimited(res),
         etag: res.headers.get('etag') || undefined,
         lastModified: res.headers.get('last-modified') || undefined,
     };
+}
+
+/** true, wenn Benutzer/Passwort oder Token unverschluesselt uebertragen wuerden. */
+export function sendsCredentialsInClear(src: Omit<FetchSource, 'timeoutMs'>): boolean {
+    return /^http:\/\//i.test(normalizeUrl(src.url)) && !!(src.user || src.password || src.token);
 }

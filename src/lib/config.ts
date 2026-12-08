@@ -1,5 +1,5 @@
 import { parseCondition, RuleSyntaxError } from './rulelang.ts';
-import type { Rule } from './rules.ts';
+import { checkRules, type Rule } from './rules.ts';
 
 /**
  * Bis 0.5.7 stand die Kalender-Adresse im Klartext in `url`. Sie kann ein Zugangsschluessel sein (Google, Outlook,
@@ -50,4 +50,30 @@ export function normalizeRule(raw: Rule, errors: string[]): Rule {
         }
     }
     return r as unknown as Rule;
+}
+
+/** Konfigurierte Regeln umwandeln und pruefen; fehlerhafte werden verworfen und in `errors` genannt. */
+export function prepareRules(raw: Rule[]): { rules: Rule[]; errors: string[] } {
+    const parsed = raw.map(r => {
+        const errors: string[] = [];
+        return { rule: normalizeRule(r, errors), errors };
+    });
+    const checked = checkRules(parsed.map(p => p.rule));
+    const all = parsed.map((p, i) => [...p.errors, ...checked[i]]);
+    return { rules: parsed.filter((_, i) => !all[i].length).map(p => p.rule), errors: all.flat() };
+}
+
+/** Tage, die vergangene Termine behalten werden: 0 bis 3650, ohne Angabe 30. */
+export function retentionDays(value: unknown): number {
+    const n = value === undefined || value === null || value === '' ? NaN : Number(value);
+    return Number.isNaN(n) ? 30 : Math.min(3650, Math.max(0, n));
+}
+
+/**
+ * Wie weit zurueck Termine aufgeloest werden: mindestens so weit, dass Nachlauf und End-Anker (ein Tag Reserve)
+ * noch wirken, auch wenn vergangene Termine kuerzer behalten werden sollen.
+ */
+export function lookbackDays(retention: number, rules: Rule[]): number {
+    const trail = Math.max(0, ...rules.map(r => Number(r?.trailMin) || 0));
+    return Math.max(retention, Math.min(3650, Math.ceil(trail / 1440) + 1));
 }
