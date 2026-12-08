@@ -1,6 +1,36 @@
 import React from 'react';
-import { Alert, Box, Button, Checkbox, CssBaseline, FormControlLabel, MenuItem, Paper, Select, Stack, StyledEngineProvider, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, ThemeProvider, Typography } from '@mui/material';
-import { GenericApp, Loader, ScrollbarStyles, type GenericAppProps, type GenericAppSettings, type GenericAppState } from '@iobroker/gui-components';
+import {
+    Alert,
+    Box,
+    Button,
+    Checkbox,
+    CssBaseline,
+    FormControlLabel,
+    MenuItem,
+    Paper,
+    Select,
+    Stack,
+    StyledEngineProvider,
+    Tab,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Tabs,
+    TextField,
+    ThemeProvider,
+    Typography,
+} from '@mui/material';
+import {
+    GenericApp,
+    Loader,
+    ScrollbarStyles,
+    type GenericAppProps,
+    type GenericAppSettings,
+    type GenericAppState,
+} from '@iobroker/gui-components';
 import ConditionEditor from './ConditionEditor';
 import { makeT } from './i18n';
 import { emptyRule, newLeaf, TEMPLATES, type Cond, type RuleRow } from './model';
@@ -15,9 +45,31 @@ interface Editable {
     mode: 'builder' | 'text';
 }
 
-interface Hit { title: string; eventStart: string; eventEnd: string; start: string; end: string; leadMin: number; trailMin: number; group: number; groupSize: number; groupStart: string; groupEnd: string }
-interface Miss { title: string; start: string; reasons: string[] }
-interface Preview { errors?: string[]; count?: number; hits?: Hit[]; misses?: Miss[]; sentence?: string }
+interface Hit {
+    title: string;
+    eventStart: string;
+    eventEnd: string;
+    start: string;
+    end: string;
+    leadMin: number;
+    trailMin: number;
+    group: number;
+    groupSize: number;
+    groupStart: string;
+    groupEnd: string;
+}
+interface Miss {
+    title: string;
+    start: string;
+    reasons: string[];
+}
+interface Preview {
+    errors?: string[];
+    count?: number;
+    hits?: Hit[];
+    misses?: Miss[];
+    sentence?: string;
+}
 
 interface State extends GenericAppState {
     rules: Editable[];
@@ -36,7 +88,12 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     private lang = 'en';
 
     constructor(props: GenericAppProps) {
-        const extended: GenericAppSettings = { ...props, bottomButtons: false, encryptedFields: [], translations: { en: {}, de: {} } };
+        const extended: GenericAppSettings = {
+            ...props,
+            bottomButtons: false,
+            encryptedFields: [],
+            translations: { en: {}, de: {} },
+        };
         if (window.location.port === '3000') {
             extended.socket = { port: 8081 };
         }
@@ -55,7 +112,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     }
 
     onConnectionReady(): void {
-        this.load().catch((err: unknown) => this.setState({ message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}` }));
+        this.load().catch((err: unknown) =>
+            this.setState({ message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}` }),
+        );
     }
 
     private async load(): Promise<void> {
@@ -66,7 +125,13 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         let alive = true;
         for (const raw of rows) {
             const row = { ...emptyRule(), ...raw };
-            const e: Editable = { row, cond: undefined, text: String(row.condition ?? ''), textError: '', mode: 'builder' };
+            const e: Editable = {
+                row,
+                cond: undefined,
+                text: String(row.condition ?? ''),
+                textError: '',
+                mode: 'builder',
+            };
             const src = e.text.trim();
             try {
                 if (!src) {
@@ -120,7 +185,10 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         try {
             const rule = this.ruleForAdapter(e);
-            const [pv, ds] = await Promise.all([this.send('previewRule', { rule, days: 365, lang: this.lang }), this.send('describeRule', { rule, lang: this.lang })]);
+            const [pv, ds] = await Promise.all([
+                this.send('previewRule', { rule, days: 365, lang: this.lang }),
+                this.send('describeRule', { rule, lang: this.lang }),
+            ]);
             this.setState({ preview: { ...pv, sentence: ds?.text }, alive: true });
         } catch {
             this.setState({ alive: false });
@@ -160,7 +228,13 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             } else if (e.cond) {
                 condition = (await this.send('printRule', { condition: e.cond })).text;
             }
-            out.push({ ...e.row, leadMin: Number(e.row.leadMin) || 0, trailMin: Number(e.row.trailMin) || 0, mergeGapMin: Number(e.row.mergeGapMin) || 0, condition });
+            out.push({
+                ...e.row,
+                leadMin: Number(e.row.leadMin) || 0,
+                trailMin: Number(e.row.trailMin) || 0,
+                mergeGapMin: Number(e.row.mergeGapMin) || 0,
+                condition,
+            });
         }
         const check = await this.send('validateRules', { rules: out });
         if (check?.errors?.length) {
@@ -183,17 +257,32 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         const cur = this.cur();
         const hasCond = !!cur && (cur.cond !== undefined || cur.text.trim() !== '');
         const name = this.t(tpl.name);
-        if (hasCond && !window.confirm(this.t('Vorlage anwenden? Die vorhandene Bedingung wird ersetzt.') + `\n\n${name}`)) {
+        if (
+            hasCond &&
+            !window.confirm(this.t('Vorlage anwenden? Die vorhandene Bedingung wird ersetzt.') + `\n\n${name}`)
+        ) {
             return;
         }
         this.setState({ message: `${this.t('Vorlage angewendet')}: ${name}` });
-        this.update(x => ({ ...x, row: { ...x.row, ...tpl.rule }, text: String(tpl.rule.condition ?? ''), cond: undefined, mode: 'text' }));
+        this.update(x => ({
+            ...x,
+            row: { ...x.row, ...tpl.rule },
+            text: String(tpl.rule.condition ?? ''),
+            cond: undefined,
+            mode: 'text',
+        }));
         void this.onText(String(tpl.rule.condition ?? '')).then(() => this.switchMode('builder'));
     }
 
     render(): React.JSX.Element {
         if (!this.state.loaded) {
-            return <StyledEngineProvider injectFirst><ThemeProvider theme={this.state.theme}><Loader themeType={this.state.themeType} /></ThemeProvider></StyledEngineProvider>;
+            return (
+                <StyledEngineProvider injectFirst>
+                    <ThemeProvider theme={this.state.theme}>
+                        <Loader themeType={this.state.themeType} />
+                    </ThemeProvider>
+                </StyledEngineProvider>
+            );
         }
         const { t } = this;
         const e = this.cur();
@@ -203,69 +292,300 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                 <ThemeProvider theme={this.state.theme}>
                     <ScrollbarStyles theme={this.state.theme} />
                     <CssBaseline />
-                    <Box sx={{ p: { xs: 1, sm: 2 }, height: '100%', overflow: 'auto' }} className="App">
-                        <Stack direction="row" spacing={2} useFlexGap sx={{ mb: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Box
+                        sx={{ p: { xs: 1, sm: 2 }, height: '100%', overflow: 'auto' }}
+                        className="App"
+                    >
+                        <Stack
+                            direction="row"
+                            spacing={2}
+                            useFlexGap
+                            sx={{ mb: 2, alignItems: 'center', flexWrap: 'wrap' }}
+                        >
                             <Typography variant="h5">{t('Kalender-Regeln')}</Typography>
-                            <Typography variant="body2">{t('Instanz')} {this.inst}</Typography>
-                            <Button variant="contained" disabled={!this.state.dirty} onClick={() => void this.save()}>{t('Speichern')}</Button>
-                            {this.state.dirty && <Typography color="warning.main">{t('Ungespeicherte Änderungen')}</Typography>}
+                            <Typography variant="body2">
+                                {t('Instanz')} {this.inst}
+                            </Typography>
+                            <Button
+                                variant="contained"
+                                disabled={!this.state.dirty}
+                                onClick={() => void this.save()}
+                            >
+                                {t('Speichern')}
+                            </Button>
+                            {this.state.dirty && (
+                                <Typography color="warning.main">{t('Ungespeicherte Änderungen')}</Typography>
+                            )}
                         </Stack>
-                        {!this.state.alive && <Alert severity="warning" sx={{ mb: 1 }}>calendar-rules.{this.inst}: {t('Instanz läuft nicht: Vorschau und Textumwandlung nicht verfügbar.')}</Alert>}
-                        {this.state.message && <Alert severity={this.state.message.startsWith(t('Fehler')) ? 'error' : 'success'} sx={{ mb: 1 }} onClose={() => this.setState({ message: '' })}>{this.state.message}</Alert>}
-                        <Stack direction="row" sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}>
-                            <Tabs value={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))} onChange={(_, v: number) => this.setState({ sel: v }, () => this.schedulePreview())} variant="scrollable">
-                                {this.state.rules.map((r, i) => <Tab key={i} label={r.row.name || r.row.id || `${t('Neue Regel')} ${i + 1}`} />)}
+                        {!this.state.alive && (
+                            <Alert
+                                severity="warning"
+                                sx={{ mb: 1 }}
+                            >
+                                calendar-rules.{this.inst}:{' '}
+                                {t('Instanz läuft nicht: Vorschau und Textumwandlung nicht verfügbar.')}
+                            </Alert>
+                        )}
+                        {this.state.message && (
+                            <Alert
+                                severity={this.state.message.startsWith(t('Fehler')) ? 'error' : 'success'}
+                                sx={{ mb: 1 }}
+                                onClose={() => this.setState({ message: '' })}
+                            >
+                                {this.state.message}
+                            </Alert>
+                        )}
+                        <Stack
+                            direction="row"
+                            sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}
+                        >
+                            <Tabs
+                                value={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))}
+                                onChange={(_, v: number) => this.setState({ sel: v }, () => this.schedulePreview())}
+                                variant="scrollable"
+                            >
+                                {this.state.rules.map((r, i) => (
+                                    <Tab
+                                        key={i}
+                                        label={r.row.name || r.row.id || `${t('Neue Regel')} ${i + 1}`}
+                                    />
+                                ))}
                             </Tabs>
-                            <Button onClick={() => this.setState({ rules: [...this.state.rules, { row: { ...emptyRule(), id: `rule${this.state.rules.length + 1}`, name: t('Neue Regel') }, cond: undefined, text: '', textError: '', mode: 'builder' }], sel: this.state.rules.length, dirty: true }, () => this.schedulePreview())}>+ {t('Neue Regel')}</Button>
+                            <Button
+                                onClick={() =>
+                                    this.setState(
+                                        {
+                                            rules: [
+                                                ...this.state.rules,
+                                                {
+                                                    row: {
+                                                        ...emptyRule(),
+                                                        id: `rule${this.state.rules.length + 1}`,
+                                                        name: t('Neue Regel'),
+                                                    },
+                                                    cond: undefined,
+                                                    text: '',
+                                                    textError: '',
+                                                    mode: 'builder',
+                                                },
+                                            ],
+                                            sel: this.state.rules.length,
+                                            dirty: true,
+                                        },
+                                        () => this.schedulePreview(),
+                                    )
+                                }
+                            >
+                                + {t('Neue Regel')}
+                            </Button>
                         </Stack>
                         {e && (
                             <Paper sx={{ p: { xs: 1, sm: 2 }, mt: 2 }}>
-                                <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-                                    <FormControlLabel control={<Checkbox checked={e.row.enabled !== false} onChange={ev => setRow({ enabled: ev.target.checked })} />} label={t('Aktiv')} />
-                                    <TextField size="small" label={t('ID')} value={e.row.id} onChange={ev => setRow({ id: ev.target.value })} />
-                                    <TextField size="small" label={t('Name')} value={e.row.name} onChange={ev => setRow({ name: ev.target.value })} />
-                                    <FormControlLabel control={<Checkbox checked={!!e.row.outputTitle} onChange={ev => setRow({ outputTitle: ev.target.checked })} />} label={t('Titel ausgeben')} />
-                                    <Button color="error" onClick={() => this.setState({ rules: this.state.rules.filter((_, i) => i !== this.state.sel), sel: 0, dirty: true }, () => this.schedulePreview())}>{t('Regel löschen')}</Button>
+                                <Stack
+                                    direction="row"
+                                    spacing={2}
+                                    useFlexGap
+                                    sx={{ flexWrap: 'wrap', alignItems: 'center' }}
+                                >
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={e.row.enabled !== false}
+                                                onChange={ev => setRow({ enabled: ev.target.checked })}
+                                            />
+                                        }
+                                        label={t('Aktiv')}
+                                    />
+                                    <TextField
+                                        size="small"
+                                        label={t('ID')}
+                                        value={e.row.id}
+                                        onChange={ev => setRow({ id: ev.target.value })}
+                                    />
+                                    <TextField
+                                        size="small"
+                                        label={t('Name')}
+                                        value={e.row.name}
+                                        onChange={ev => setRow({ name: ev.target.value })}
+                                    />
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={!!e.row.outputTitle}
+                                                onChange={ev => setRow({ outputTitle: ev.target.checked })}
+                                            />
+                                        }
+                                        label={t('Titel ausgeben')}
+                                    />
+                                    <Button
+                                        color="error"
+                                        onClick={() =>
+                                            this.setState(
+                                                {
+                                                    rules: this.state.rules.filter((_, i) => i !== this.state.sel),
+                                                    sel: 0,
+                                                    dirty: true,
+                                                },
+                                                () => this.schedulePreview(),
+                                            )
+                                        }
+                                    >
+                                        {t('Regel löschen')}
+                                    </Button>
                                 </Stack>
-                                <Stack direction="row" spacing={2} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
-                                    <TextField size="small" type="number" label={t('Vorlauf (min)')} value={e.row.leadMin} onChange={ev => setRow({ leadMin: Number(ev.target.value) })} />
-                                    <TextField size="small" type="number" label={t('Nachlauf (min)')} value={e.row.trailMin} onChange={ev => setRow({ trailMin: Number(ev.target.value) })} />
-                                    <TextField size="small" label={t('Anker Beginn (HH:MM)')} value={e.row.anchorStart} onChange={ev => setRow({ anchorStart: ev.target.value })} />
-                                    <TextField size="small" label={t('Anker Ende (HH:MM)')} value={e.row.anchorEnd} onChange={ev => setRow({ anchorEnd: ev.target.value })} />
-                                    <TextField size="small" type="number" label={t('Zusammenfassen bis Lücke (min)')} value={e.row.mergeGapMin} onChange={ev => setRow({ mergeGapMin: Number(ev.target.value) })} sx={{ minWidth: 220 }} />
+                                <Stack
+                                    direction="row"
+                                    spacing={2}
+                                    useFlexGap
+                                    sx={{ mt: 2, flexWrap: 'wrap' }}
+                                >
+                                    <TextField
+                                        size="small"
+                                        type="number"
+                                        label={t('Vorlauf (min)')}
+                                        value={e.row.leadMin}
+                                        onChange={ev => setRow({ leadMin: Number(ev.target.value) })}
+                                    />
+                                    <TextField
+                                        size="small"
+                                        type="number"
+                                        label={t('Nachlauf (min)')}
+                                        value={e.row.trailMin}
+                                        onChange={ev => setRow({ trailMin: Number(ev.target.value) })}
+                                    />
+                                    <TextField
+                                        size="small"
+                                        label={t('Anker Beginn (HH:MM)')}
+                                        value={e.row.anchorStart}
+                                        onChange={ev => setRow({ anchorStart: ev.target.value })}
+                                    />
+                                    <TextField
+                                        size="small"
+                                        label={t('Anker Ende (HH:MM)')}
+                                        value={e.row.anchorEnd}
+                                        onChange={ev => setRow({ anchorEnd: ev.target.value })}
+                                    />
+                                    <TextField
+                                        size="small"
+                                        type="number"
+                                        label={t('Zusammenfassen bis Lücke (min)')}
+                                        value={e.row.mergeGapMin}
+                                        onChange={ev => setRow({ mergeGapMin: Number(ev.target.value) })}
+                                        sx={{ minWidth: 220 }}
+                                    />
                                 </Stack>
-                                <Typography variant="h6" sx={{ mt: 3 }}>{t('Bedingung')}</Typography>
-                                <Tabs value={e.mode} onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)} sx={{ mb: 1 }}>
-                                    <Tab value="builder" label={t('Baukasten')} />
-                                    <Tab value="text" label={t('Text')} />
+                                <Typography
+                                    variant="h6"
+                                    sx={{ mt: 3 }}
+                                >
+                                    {t('Bedingung')}
+                                </Typography>
+                                <Tabs
+                                    value={e.mode}
+                                    onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
+                                    sx={{ mb: 1 }}
+                                >
+                                    <Tab
+                                        value="builder"
+                                        label={t('Baukasten')}
+                                    />
+                                    <Tab
+                                        value="text"
+                                        label={t('Text')}
+                                    />
                                 </Tabs>
                                 {e.mode === 'builder' ? (
                                     e.cond ? (
                                         <>
-                                            <ConditionEditor cond={e.cond} t={t} onChange={c => this.update(x => ({ ...x, cond: c }))} onRemove={() => this.update(x => ({ ...x, cond: undefined }))} />
-                                            {!('items' in e.cond) && <Button size="small" onClick={() => this.update(x => ({ ...x, cond: { op: 'and', items: [x.cond!, newLeaf()] } }))}>+ {t('UND')}</Button>}
+                                            <ConditionEditor
+                                                cond={e.cond}
+                                                t={t}
+                                                onChange={c => this.update(x => ({ ...x, cond: c }))}
+                                                onRemove={() => this.update(x => ({ ...x, cond: undefined }))}
+                                            />
+                                            {!('items' in e.cond) && (
+                                                <Button
+                                                    size="small"
+                                                    onClick={() =>
+                                                        this.update(x => ({
+                                                            ...x,
+                                                            cond: { op: 'and', items: [x.cond!, newLeaf()] },
+                                                        }))
+                                                    }
+                                                >
+                                                    + {t('UND')}
+                                                </Button>
+                                            )}
                                         </>
                                     ) : (
-                                        <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                                            <Typography color="text.secondary">{t('Alle Termine (keine Bedingung)')}</Typography>
-                                            <Button size="small" onClick={() => this.update(x => ({ ...x, cond: newLeaf() }))}>+ {t('Bedingung hinzufügen')}</Button>
+                                        <Stack
+                                            direction="row"
+                                            spacing={2}
+                                            useFlexGap
+                                            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                        >
+                                            <Typography color="text.secondary">
+                                                {t('Alle Termine (keine Bedingung)')}
+                                            </Typography>
+                                            <Button
+                                                size="small"
+                                                onClick={() => this.update(x => ({ ...x, cond: newLeaf() }))}
+                                            >
+                                                + {t('Bedingung hinzufügen')}
+                                            </Button>
                                         </Stack>
                                     )
                                 ) : (
-                                    <TextField fullWidth multiline minRows={3} value={e.text} onChange={ev => void this.onText(ev.target.value)} error={!!e.textError} helperText={e.textError || `${t('z. B.')} ${this.lang === 'de' ? 'titel enthält "Eigen" und nicht ganztägig' : 'title contains "Eigen" and not all-day'}`} />
+                                    <TextField
+                                        fullWidth
+                                        multiline
+                                        minRows={3}
+                                        value={e.text}
+                                        onChange={ev => void this.onText(ev.target.value)}
+                                        error={!!e.textError}
+                                        helperText={
+                                            e.textError ||
+                                            `${t('z. B.')} ${this.lang === 'de' ? 'titel enthält "Eigen" und nicht ganztägig' : 'title contains "Eigen" and not all-day'}`
+                                        }
+                                    />
                                 )}
-                                <Stack direction="row" spacing={2} useFlexGap sx={{ mt: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-                                    <Select size="small" displayEmpty value="" onChange={ev => this.applyTemplate(ev.target.value)} renderValue={() => t('Vorlage übernehmen …')} sx={{ minWidth: { xs: '100%', sm: 280 } }}>
+                                <Stack
+                                    direction="row"
+                                    spacing={2}
+                                    useFlexGap
+                                    sx={{ mt: 2, alignItems: 'center', flexWrap: 'wrap' }}
+                                >
+                                    <Select
+                                        size="small"
+                                        displayEmpty
+                                        value=""
+                                        onChange={ev => this.applyTemplate(ev.target.value)}
+                                        renderValue={() => t('Vorlage übernehmen …')}
+                                        sx={{ minWidth: { xs: '100%', sm: 280 } }}
+                                    >
                                         {TEMPLATES.map(x => (
-                                            <MenuItem key={x.id} value={x.id}>
+                                            <MenuItem
+                                                key={x.id}
+                                                value={x.id}
+                                            >
                                                 <Box>
                                                     <Typography variant="body2">{t(x.name)}</Typography>
-                                                    <Typography variant="caption" color="text.secondary">{t(x.desc)}</Typography>
+                                                    <Typography
+                                                        variant="caption"
+                                                        color="text.secondary"
+                                                    >
+                                                        {t(x.desc)}
+                                                    </Typography>
                                                 </Box>
                                             </MenuItem>
                                         ))}
                                     </Select>
-                                    <Typography variant="caption" color="text.secondary">{t('ersetzt die Bedingung (und ggf. Vorlauf/Anker)')}</Typography>
+                                    <Typography
+                                        variant="caption"
+                                        color="text.secondary"
+                                    >
+                                        {t('ersetzt die Bedingung (und ggf. Vorlauf/Anker)')}
+                                    </Typography>
                                 </Stack>
                                 {this.renderPreview()}
                             </Paper>
@@ -284,58 +604,93 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         return (
             <Box sx={{ mt: 3 }}>
-                {p.sentence && <Alert severity="info" sx={{ mb: 2 }}>{p.sentence}</Alert>}
-                {p.errors && p.errors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{p.errors.join(' · ')}</Alert>}
-                <Typography variant="h6">{t('Vorschau (nächste 365 Tage)')}: {p.count ?? 0} {t('Treffer')}</Typography>
-                {(p.hits?.length ?? 0) === 0 && !p.errors?.length && <Typography color="text.secondary">{t('Keine Treffer')}</Typography>}
+                {p.sentence && (
+                    <Alert
+                        severity="info"
+                        sx={{ mb: 2 }}
+                    >
+                        {p.sentence}
+                    </Alert>
+                )}
+                {p.errors && p.errors.length > 0 && (
+                    <Alert
+                        severity="error"
+                        sx={{ mb: 2 }}
+                    >
+                        {p.errors.join(' · ')}
+                    </Alert>
+                )}
+                <Typography variant="h6">
+                    {t('Vorschau (nächste 365 Tage)')}: {p.count ?? 0} {t('Treffer')}
+                </Typography>
+                {(p.hits?.length ?? 0) === 0 && !p.errors?.length && (
+                    <Typography color="text.secondary">{t('Keine Treffer')}</Typography>
+                )}
                 {(p.hits?.length ?? 0) > 0 && (
                     <TableContainer sx={{ mt: 1 }}>
-                    <Table size="small">
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>{t('Fenster von')}</TableCell>
-                                <TableCell>{t('Fenster bis')}</TableCell>
-                                <TableCell>{t('Termin von')}</TableCell>
-                                <TableCell>{t('Termin bis')}</TableCell>
-                                <TableCell align="right">{t('Vorlauf')} (min)</TableCell>
-                                <TableCell align="right">{t('Nachlauf')} (min)</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {p.hits?.map((h, i) => {
-                                const merged = h.groupSize > 1;
-                                const first = i === 0 || p.hits![i - 1].group !== h.group;
-                                const color = merged ? (h.group % 2 === 0 ? 'primary.main' : 'secondary.main') : 'transparent';
-                                const cell = { borderLeft: 4, borderLeftColor: color } as const;
-                                return (
-                                    <React.Fragment key={i}>
-                                        {merged && first && (
-                                            <TableRow>
-                                                <TableCell colSpan={6} sx={{ ...cell, bgcolor: 'action.hover', fontWeight: 'bold' }}>
-                                                    ⛓ {t('Zusammengefasst')}: {h.groupSize} {t('Termine')} → {t('Fenster')} {fmt(h.groupStart)} – {fmt(h.groupEnd)}
-                                                </TableCell>
+                        <Table size="small">
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>{t('Fenster von')}</TableCell>
+                                    <TableCell>{t('Fenster bis')}</TableCell>
+                                    <TableCell>{t('Termin von')}</TableCell>
+                                    <TableCell>{t('Termin bis')}</TableCell>
+                                    <TableCell align="right">{t('Vorlauf')} (min)</TableCell>
+                                    <TableCell align="right">{t('Nachlauf')} (min)</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {p.hits?.map((h, i) => {
+                                    const merged = h.groupSize > 1;
+                                    const first = i === 0 || p.hits![i - 1].group !== h.group;
+                                    const color = merged
+                                        ? h.group % 2 === 0
+                                            ? 'primary.main'
+                                            : 'secondary.main'
+                                        : 'transparent';
+                                    const cell = { borderLeft: 4, borderLeftColor: color } as const;
+                                    return (
+                                        <React.Fragment key={i}>
+                                            {merged && first && (
+                                                <TableRow>
+                                                    <TableCell
+                                                        colSpan={6}
+                                                        sx={{ ...cell, bgcolor: 'action.hover', fontWeight: 'bold' }}
+                                                    >
+                                                        ⛓ {t('Zusammengefasst')}: {h.groupSize} {t('Termine')} →{' '}
+                                                        {t('Fenster')} {fmt(h.groupStart)} – {fmt(h.groupEnd)}
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                            <TableRow hover>
+                                                <TableCell sx={cell}>{fmt(h.start)}</TableCell>
+                                                <TableCell>{fmt(h.end)}</TableCell>
+                                                <TableCell>{fmt(h.eventStart)}</TableCell>
+                                                <TableCell>{fmt(h.eventEnd)}</TableCell>
+                                                <TableCell align="right">{h.leadMin}</TableCell>
+                                                <TableCell align="right">{h.trailMin}</TableCell>
                                             </TableRow>
-                                        )}
-                                        <TableRow hover>
-                                            <TableCell sx={cell}>{fmt(h.start)}</TableCell>
-                                            <TableCell>{fmt(h.end)}</TableCell>
-                                            <TableCell>{fmt(h.eventStart)}</TableCell>
-                                            <TableCell>{fmt(h.eventEnd)}</TableCell>
-                                            <TableCell align="right">{h.leadMin}</TableCell>
-                                            <TableCell align="right">{h.trailMin}</TableCell>
-                                        </TableRow>
-                                    </React.Fragment>
-                                );
-                            })}
-                        </TableBody>
-                    </Table>
+                                        </React.Fragment>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table>
                     </TableContainer>
                 )}
                 {(p.misses?.length ?? 0) > 0 && (
                     <>
-                        <Typography variant="subtitle1" sx={{ mt: 2 }}>{t('Nichttreffer mit Begründung')}</Typography>
+                        <Typography
+                            variant="subtitle1"
+                            sx={{ mt: 2 }}
+                        >
+                            {t('Nichttreffer mit Begründung')}
+                        </Typography>
                         {p.misses?.map((m, i) => (
-                            <Typography key={i} variant="body2" color="text.secondary">
+                            <Typography
+                                key={i}
+                                variant="body2"
+                                color="text.secondary"
+                            >
                                 {fmt(m.start)} · „{m.title}“: {m.reasons.join('; ')}
                             </Typography>
                         ))}
