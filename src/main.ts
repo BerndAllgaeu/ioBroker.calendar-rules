@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { parseCalendar } from './lib/ical.ts';
 import { fetchIcs, sendsCredentialsInClear } from './lib/fetcher.ts';
 import { isStale, newHealth, recordFailure, recordSuccess, statusOf, worst, type Health } from './lib/health.ts';
+import { DAY, iso } from './lib/time.ts';
 import type { CacheData, CalEvent } from './lib/types.ts';
 import { lookbackDays, migrateUrl, prepareRules, retentionDays, storedUrlReply } from './lib/config.ts';
 import { handleCommand } from './lib/messages.ts';
@@ -38,8 +39,6 @@ interface Runtime {
     timer: ioBroker.Timeout | undefined;
     nextSync: number;
 }
-
-const DAY = 86400000;
 
 class CalendarRules extends utils.Adapter {
     private rt!: Runtime;
@@ -267,7 +266,7 @@ class CalendarRules extends utils.Adapter {
                 rt.cache = { ...rt.cache, fetchedAt: now };
                 this.expand(rt);
             }
-            rt.health = recordSuccess(rt.health, now);
+            rt.health = recordSuccess(now);
         } catch (e) {
             rt.health = recordFailure(rt.health, (e as Error).message);
             const threshold = this.settings.failureThreshold;
@@ -288,10 +287,9 @@ class CalendarRules extends utils.Adapter {
 
     private async publishCalendar(rt: Runtime, lastSync: number): Promise<void> {
         const p = 'calendar';
-        const iso = (t: number | null) => (t ? new Date(t).toISOString() : '');
         const now = Date.now();
         const status = statusOf(rt.health, this.settings.failureThreshold, rt.cfg.enabled);
-        await this.setStateAsync(`${p}.lastSync`, iso(lastSync), true);
+        await this.setStateAsync(`${p}.lastSync`, iso(lastSync || null), true);
         await this.setStateAsync(`${p}.lastSuccess`, iso(rt.health.lastSuccess), true);
         await this.setStateChangedAsync(`${p}.consecutiveFailures`, rt.health.consecutiveFailures, true);
         await this.setStateChangedAsync(`${p}.lastError`, rt.health.lastError, true);
@@ -416,8 +414,8 @@ class CalendarRules extends utils.Adapter {
                     this.logError(`Evaluation of rule "${rule.id}" failed`, e);
                 }
             }
-            await this.setStateAsync('status.lastEvaluation', new Date(now).toISOString(), true);
-            await this.setStateChangedAsync('status.nextBoundary', next ? new Date(next).toISOString() : '', true);
+            await this.setStateAsync('status.lastEvaluation', iso(now), true);
+            await this.setStateChangedAsync('status.nextBoundary', iso(next), true);
         } catch (e) {
             this.log.error(`Evaluation failed: ${(e as Error).message}`);
         }
@@ -432,7 +430,6 @@ class CalendarRules extends utils.Adapter {
 
     private async publishRule(rule: Rule, r: RuleResult): Promise<void> {
         const p = `rules.${rule.id}`;
-        const iso = (t: number | null) => (t === null ? '' : new Date(t).toISOString());
         await this.setStateChangedAsync(`${p}.active`, r.active, true);
         await this.setStateChangedAsync(`${p}.phase`, r.phase, true);
         await this.setStateChangedAsync(`${p}.start`, iso(r.start), true);

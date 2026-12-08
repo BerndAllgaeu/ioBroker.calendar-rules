@@ -1,4 +1,5 @@
 import { printCondition, type Lang } from './rulelang.ts';
+import { DAY, iso } from './time.ts';
 import { matches, windowsFor, type Condition, type Rule, type SourceEvent } from './rules.ts';
 
 export type { Lang };
@@ -45,9 +46,6 @@ export function failedLeaves(d: Diagnosis, lang: Lang = 'en'): string[] {
     }
     return d.children.filter(c => !c.result).flatMap(c => failedLeaves(c, lang));
 }
-
-const DAY = 86400000;
-const iso = (t: number) => new Date(t).toISOString();
 
 export interface PreviewResult {
     count: number;

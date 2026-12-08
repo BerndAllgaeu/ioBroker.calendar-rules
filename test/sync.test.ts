@@ -69,19 +69,19 @@ test('Netzfehler werden gemeldet', async () => {
 });
 
 test('einmaliger Fehler = degraded, erst ab Schwelle error, Erfolg setzt zurueck', () => {
-    let h = recordSuccess(newHealth(), 1000);
+    let h = recordSuccess(1000);
     assert.equal(statusOf(h, 3), 'ok');
     h = recordFailure(h, 'x');
     assert.equal(statusOf(h, 3), 'degraded');
     h = recordFailure(recordFailure(h, 'x'), 'x');
     assert.equal(statusOf(h, 3), 'error');
-    h = recordSuccess(h, 2000);
+    h = recordSuccess(2000);
     assert.equal(statusOf(h, 3), 'ok');
     assert.equal(statusOf(h, 3, false), 'disabled');
 });
 
 test('stale und worst', () => {
-    const h = recordSuccess(newHealth(), 0);
+    const h = recordSuccess(0);
     assert.equal(isStale(h, 29 * 60000, 15, 3), false);
     assert.equal(isStale(h, 46 * 60000, 15, 3), true);
     assert.equal(isStale(newHealth(), 0, 15, 3), true);

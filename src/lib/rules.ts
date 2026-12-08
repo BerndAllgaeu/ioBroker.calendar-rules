@@ -1,7 +1,7 @@
+import { DAY, iso } from './time.ts';
 import type { CalEvent } from './types.ts';
 
 const MIN = 60000;
-const DAY = 86400000;
 
 /* ---------- Modell ---------- */
 
@@ -441,7 +441,6 @@ export function windowsFor(rule: Rule, events: SourceEvent[]): MergedWindow[] {
 
 export function evaluateRule(rule: Rule, events: SourceEvent[], now: number, opts: EvalOptions = {}): RuleResult {
     const wins = windowsFor(rule, events);
-    const iso = (t: number) => new Date(t).toISOString();
     const current = wins.find(w => now >= w.start && now < w.end);
     const upcoming = wins.filter(w => w.start > now);
     const past = wins.filter(w => w.end <= now);
