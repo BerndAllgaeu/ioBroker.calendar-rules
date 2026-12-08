@@ -1,4 +1,6 @@
 # Older changes
+## 0.5.3 (2026-12-07)
+- CI: uses the official ioBroker testing actions (check, adapter, deploy); the npm tarball is still attached to the GitHub release
 
 ## 0.5.2 (2026-12-06)
 - Object and channel names are bilingual (en/de); log texts and error messages are in English

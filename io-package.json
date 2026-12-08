@@ -1,9 +1,9 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.7",
+    "version": "0.5.8",
     "news": {
-      "NEXT": {
+      "0.5.8": {
         "en": "The calendar address is stored encrypted and shown only on request; existing addresses are moved automatically",
         "de": "Die Kalender-Adresse wird verschlüsselt gespeichert und nur auf Wunsch angezeigt; vorhandene Adressen werden automatisch übernommen",
         "ru": "Адрес календаря хранится в зашифрованном виде и показывается только по запросу; существующие адреса переносятся автоматически",
@@ -93,19 +93,6 @@
         "ru": "Двуязычные названия объектов, английские тексты журнала и сообщений об ошибках, README с дополнительными ссылками",
         "uk": "Двомовні назви об'єктів, англійські тексти журналу та повідомлень про помилки, README з додатковими посиланнями",
         "zh-cn": "对象名称双语化，日志和错误信息改为英文，README 增加更多链接"
-      },
-      "0.5.1": {
-        "de": "Korrektur: Status wird zuletzt geschrieben (konsistente Details); CI veröffentlicht per Trusted Publishing und testet Node 22, 24 und 26",
-        "en": "Fix: status is published last (consistent details); CI uses trusted publishing and tests Node 22, 24 and 26",
-        "es": "Corrección: el estado se escribe al final (detalles coherentes); la CI publica con Trusted Publishing y prueba Node 22, 24 y 26",
-        "fr": "Correctif : le statut est écrit en dernier (détails cohérents) ; la CI publie via Trusted Publishing et teste Node 22, 24 et 26",
-        "it": "Correzione: lo stato viene scritto per ultimo (dettagli coerenti); la CI pubblica con Trusted Publishing e testa Node 22, 24 e 26",
-        "nl": "Fix: status wordt als laatste geschreven (consistente details); CI publiceert via Trusted Publishing en test Node 22, 24 en 26",
-        "pl": "Poprawka: status jest zapisywany jako ostatni (spójne szczegóły); CI publikuje przez Trusted Publishing i testuje Node 22, 24 i 26",
-        "pt": "Correção: o estado é publicado em último lugar (detalhes consistentes); a CI publica com Trusted Publishing e testa Node 22, 24 e 26",
-        "ru": "Исправление: статус публикуется последним (согласованные данные); CI публикует через Trusted Publishing и тестирует Node 22, 24 и 26",
-        "uk": "Виправлення: статус записується останнім (узгоджені дані); CI публікує через Trusted Publishing і тестує Node 22, 24 та 26",
-        "zh-cn": "修复：状态最后写入（详情保持一致）；CI 通过 Trusted Publishing 发布，并测试 Node 22、24 和 26"
       }
     },
     "titleLang": {
