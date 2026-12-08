@@ -71,6 +71,15 @@ interface Preview {
     sentence?: string;
 }
 
+/** Antworten der sendTo-Befehle des Adapters (src/lib/messages.ts) */
+interface Reply {
+    condition?: Cond | null;
+    text?: string;
+    error?: string;
+    pos?: number;
+    errors?: string[];
+}
+
 interface State extends GenericAppState {
     rules: Editable[];
     sel: number;
@@ -107,8 +116,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         return `system.adapter.calendar-rules.${this.inst}`;
     }
 
-    private send(command: string, message: unknown): Promise<any> {
-        return this.socket.sendTo(`calendar-rules.${this.inst}`, command, message);
+    private send<T = Reply>(command: string, message: unknown): Promise<T> {
+        return this.socket.sendTo<T>(`calendar-rules.${this.inst}`, command, message);
     }
 
     onConnectionReady(): void {
@@ -120,7 +129,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     private async load(): Promise<void> {
         this.lang = this.socket.systemLang || 'en';
         const obj = await this.socket.getObject(this.id);
-        const rows: RuleRow[] = Array.isArray(obj?.native?.rules) ? obj.native.rules : [];
+        const stored = obj?.native?.rules as unknown;
+        const rows = Array.isArray(stored) ? (stored as RuleRow[]) : [];
         const rules: Editable[] = [];
         let alive = true;
         for (const raw of rows) {
@@ -142,7 +152,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                     const r = await this.send('parseRule', { text: src });
                     if (r?.error) {
                         e.mode = 'text';
-                        e.textError = `${r.error} (${r.pos + 1})`;
+                        e.textError = `${r.error} (${(r.pos ?? 0) + 1})`;
                     } else {
                         e.cond = r.condition ?? undefined;
                     }
@@ -186,7 +196,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         try {
             const rule = this.ruleForAdapter(e);
             const [pv, ds] = await Promise.all([
-                this.send('previewRule', { rule, days: 365, lang: this.lang }),
+                this.send<Preview>('previewRule', { rule, days: 365, lang: this.lang }),
                 this.send('describeRule', { rule, lang: this.lang }),
             ]);
             this.setState({ preview: { ...pv, sentence: ds?.text }, alive: true });
@@ -202,11 +212,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         if (mode === 'text') {
             const r = e.cond ? await this.send('printRule', { condition: e.cond, lang: this.lang }) : { text: '' };
-            this.update(x => ({ ...x, mode, text: r.text, textError: '' }));
+            this.update(x => ({ ...x, mode, text: r.text ?? '', textError: '' }));
         } else {
             const r = await this.send('parseRule', { text: e.text });
             if (r.error) {
-                this.update(x => ({ ...x, textError: `${r.error} (${this.t('Position')} ${r.pos + 1})` }));
+                this.update(x => ({ ...x, textError: `${r.error} (${this.t('Position')} ${(r.pos ?? 0) + 1})` }));
                 return;
             }
             this.update(x => ({ ...x, mode, cond: r.condition ?? undefined, textError: '' }));
@@ -216,7 +226,10 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     private async onText(text: string): Promise<void> {
         this.update(x => ({ ...x, text }));
         const r = await this.send('parseRule', { text });
-        this.update(x => ({ ...x, textError: r.error ? `${r.error} (${this.t('Position')} ${r.pos + 1})` : '' }));
+        this.update(x => ({
+            ...x,
+            textError: r.error ? `${r.error} (${this.t('Position')} ${(r.pos ?? 0) + 1})` : '',
+        }));
     }
 
     private async save(): Promise<void> {
@@ -226,7 +239,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             if (e.mode === 'text') {
                 condition = e.text;
             } else if (e.cond) {
-                condition = (await this.send('printRule', { condition: e.cond })).text;
+                condition = (await this.send('printRule', { condition: e.cond })).text ?? '';
             }
             out.push({
                 ...e.row,
@@ -242,6 +255,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             return;
         }
         const obj = await this.socket.getObject(this.id);
+        if (!obj) {
+            return;
+        }
         obj.native.rules = out;
         await this.socket.setObject(this.id, obj);
         this.setState({ dirty: false, message: this.t('Gespeichert. Der Adapter startet neu.') });
@@ -259,7 +275,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         const name = this.t(tpl.name);
         if (
             hasCond &&
-            !window.confirm(this.t('Vorlage anwenden? Die vorhandene Bedingung wird ersetzt.') + `\n\n${name}`)
+            !window.confirm(`${this.t('Vorlage anwenden? Die vorhandene Bedingung wird ersetzt.')}\n\n${name}`)
         ) {
             return;
         }

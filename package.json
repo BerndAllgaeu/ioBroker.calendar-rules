@@ -28,12 +28,12 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/build-admin.mjs",
-    "check": "tsc --noEmit",
+    "check": "node scripts/admin-deps.mjs && tsc --noEmit && tsc --noEmit -p src-admin",
     "test": "cross-env TZ=Europe/Berlin node --test \"test/**/*.test.ts\"",
     "test:package": "mocha test/package.test.mjs --exit",
     "test:integration": "cross-env TZ=Europe/Berlin mocha test/integration.test.mjs --exit --timeout 120000",
     "test:all": "npm test && npm run test:package && npm run test:integration",
-    "lint": "eslint -c eslint.config.mjs src test/*.ts",
+    "lint": "node scripts/admin-deps.mjs && eslint -c eslint.config.mjs src test/*.ts src-admin/src",
     "build:adapter": "tsc -p tsconfig.build.json",
     "translate": "translate-adapter",
     "release": "release-script"

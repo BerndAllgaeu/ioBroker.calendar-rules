@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
     Box,
     Button,
@@ -29,7 +29,9 @@ const split = (s: string): string[] =>
         .split(',')
         .map(x => x.trim())
         .filter(Boolean);
-const toArr = (v: unknown): unknown[] => (Array.isArray(v) ? v : v === undefined || v === '' ? [] : [v]);
+/** Werte aus dem Baukasten sind immer Text oder Zahl. */
+const toArr = (v: unknown): (string | number)[] =>
+    (Array.isArray(v) ? v : v === undefined || v === '' ? [] : [v]) as (string | number)[];
 
 /** Ein Baum aus UND/ODER/NICHT-Gruppen und Bedingungszeilen (Feld · Operator · Wert). */
 export default function ConditionEditor({ cond, onChange, onRemove, t, depth = 0 }: Props): React.JSX.Element {
@@ -59,7 +61,7 @@ export default function ConditionEditor({ cond, onChange, onRemove, t, depth = 0
                     <Select
                         size="small"
                         value={cond.op}
-                        onChange={e => onChange({ ...cond, op: e.target.value as 'and' | 'or' })}
+                        onChange={e => onChange({ ...cond, op: e.target.value })}
                     >
                         <MenuItem value="and">{t('UND')}</MenuItem>
                         <MenuItem value="or">{t('ODER')}</MenuItem>
