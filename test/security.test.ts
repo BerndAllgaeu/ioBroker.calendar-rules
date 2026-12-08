@@ -102,3 +102,14 @@ test('ein nicht aufloesbarer Termin blockiert den Kalender nicht', () => {
     );
     assert.deepEqual(skipped, ['bad']);
 });
+
+test('Regex-Fehler wird nur einmal benannt', () => {
+    const messages = [
+        ...prepareRules([rule('title matches "a{"')]).errors,
+        ...validateRules([rule({ field: 'summary', operator: 'regex', value: 'a{' })]),
+    ];
+    assert.equal(messages.length, 2);
+    for (const m of messages) {
+        assert.equal(m.match(/invalid regular expression/gi)?.length, 1, m);
+    }
+});

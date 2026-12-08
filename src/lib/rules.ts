@@ -176,7 +176,7 @@ function validateText(c: { operator: string; value?: string | string[] }, tag: s
                 // gleiche Flags wie bei der Auswertung: mit "u" ist mehr verboten (z. B. "\\-" oder "a{")
                 new RegExp(x, 'u');
             } catch (e) {
-                errors.push(`${tag}: invalid regular expression "${x}": ${(e as Error).message}`);
+                errors.push(`${tag}: ${(e as Error).message}`);
             }
         }
     }

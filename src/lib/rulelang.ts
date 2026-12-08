@@ -311,7 +311,7 @@ class Parser {
             try {
                 new RegExp(value, 'u');
             } catch (e) {
-                this.fail(`Invalid regular expression: ${(e as Error).message}`);
+                this.fail((e as Error).message);
             }
         } else if (this.isWord('in')) {
             this.p++;
