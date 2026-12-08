@@ -4,6 +4,8 @@
     "Name (display)": "Name (display)",
     "Fetch interval (min)": "Fetch interval (min)",
     "ICS address (https:// or webcal://)": "ICS address (https:// or webcal://)",
+    "Show stored address": "Show stored address",
+    "Stored address": "Stored address",
     "User": "User",
     "Password": "Password",
     "Bearer token": "Bearer token",

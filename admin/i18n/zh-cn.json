@@ -4,6 +4,8 @@
     "Name (display)": "名称（显示）",
     "Fetch interval (min)": "获取间隔（分钟）",
     "ICS address (https:// or webcal://)": "ICS 地址（https:// 或 webcal://）",
+    "Show stored address": "显示已保存的地址",
+    "Stored address": "已保存的地址",
     "User": "用户",
     "Password": "密码",
     "Bearer token": "Bearer 令牌",

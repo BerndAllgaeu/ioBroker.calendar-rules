@@ -4,6 +4,8 @@
     "Name (display)": "Nom (affichage)",
     "Fetch interval (min)": "Intervalle d'interrogation (min)",
     "ICS address (https:// or webcal://)": "Adresse ICS (https:// ou webcal://)",
+    "Show stored address": "Afficher l'adresse enregistrée",
+    "Stored address": "Adresse enregistrée",
     "User": "Utilisateur",
     "Password": "Mot de passe",
     "Bearer token": "Jeton Bearer",

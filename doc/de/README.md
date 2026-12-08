@@ -9,6 +9,7 @@ iCal-Kalender lesen, Termine mit Regeln filtern, daraus abgeleitete Ereignisse m
 ## Funktionen
 
 - Abruf per `https://`/`webcal://` mit Basic-Auth oder Bearer-Token, feste Intervalle, ETag/If-Modified-Since, Zwischenspeicher im Dateispeicher der Instanz.
+- Die Kalender-Adresse wird verschlüsselt gespeichert und nur auf Wunsch angezeigt (Häkchen „Gespeicherte Adresse anzeigen“). Bei Google („Privatadresse im iCal-Format“), Outlook und iCloud ist sie selbst der Zugangsschlüssel: nicht in Foren oder Issues posten.
 - Fehlertoleranz: einzelne Abruffehler → `degraded`, erst ab Schwelle → `error`; Zwischenspeicher und Regeln bleiben erhalten.
 - Termine mit `RRULE`, `EXDATE`, `RECURRENCE-ID`, Zeitzonen und ganztägigen Terminen.
 - Regeln mit Bedingungsbaum (`und`/`oder`/`nicht`), Vor-/Nachlauf, Zeitanker für ganztägige Termine und Zusammenfassen von Fenstern.

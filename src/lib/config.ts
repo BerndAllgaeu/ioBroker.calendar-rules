@@ -2,6 +2,30 @@ import { parseCondition, RuleSyntaxError } from './rulelang.ts';
 import type { Rule } from './rules.ts';
 
 /**
+ * Bis 0.5.7 stand die Kalender-Adresse im Klartext in `url`. Sie kann ein Zugangsschluessel sein (Google, Outlook,
+ * iCloud) und wandert daher verschluesselt nach `icsUrl`. Neues Feld, weil `url` in `encryptedNative` vorhandene
+ * Klartextwerte beim Entschluesseln zerstoeren wuerde. Liefert die zu speichernden Werte oder null.
+ */
+export function migrateUrl(
+    native: { url?: string; icsUrl?: string },
+    encrypt: (value: string) => string,
+): { url: string; icsUrl?: string } | null {
+    const old = (native.url || '').trim();
+    if (!old) {
+        return null;
+    }
+    return native.icsUrl ? { url: '' } : { url: '', icsUrl: encrypt(old) };
+}
+
+/**
+ * Antwort auf `showUrl`: Der Admin zeigt gespeicherte Passwortfelder nie an, die Adresse soll aber nachsehbar sein.
+ * Nur der Admin bekommt sie; Skripte und andere Adapter erhalten einen leeren Text.
+ */
+export function storedUrlReply(from: string, url: string): { text: string } {
+    return { text: from.startsWith('system.adapter.admin.') ? url : '' };
+}
+
+/**
  * Konfigurationszeile (Bedingung als Text oder JSON) in eine Regel wandeln.
  * Fehler werden in `errors` gesammelt; die Regel behaelt dann keine Bedingung und wird vom Aufrufer verworfen.
  */

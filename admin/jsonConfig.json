@@ -37,12 +37,38 @@
           "lg": 3,
           "xl": 3
         },
-        "url": {
-          "type": "text",
+        "icsUrl": {
+          "type": "password",
+          "visible": true,
           "label": "ICS address (https:// or webcal://)",
           "sm": 12,
           "newLine": true,
           "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "_showUrl": {
+          "type": "checkbox",
+          "label": "Show stored address",
+          "doNotSave": true,
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "_storedUrl": {
+          "type": "textSendTo",
+          "label": "Stored address",
+          "command": "showUrl",
+          "container": "text",
+          "copyToClipboard": true,
+          "hidden": "!data._showUrl",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
           "md": 6,
           "lg": 6,
           "xl": 6

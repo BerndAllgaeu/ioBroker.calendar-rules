@@ -4,6 +4,8 @@
     "Name (display)": "Назва (відображення)",
     "Fetch interval (min)": "Інтервал опитування (хв)",
     "ICS address (https:// or webcal://)": "Адреса ICS (https:// або webcal://)",
+    "Show stored address": "Показати збережену адресу",
+    "Stored address": "Збережена адреса",
     "User": "Користувач",
     "Password": "Пароль",
     "Bearer token": "Токен Bearer",

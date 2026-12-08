@@ -28,10 +28,18 @@ Deutsche Beschreibung: [doc/de/README.md](doc/de/README.md)
 
 | Field | Meaning |
 |---|---|
-| URL | `https://…` or `webcal://…` address of the ICS file. For Nextcloud use the export address: `…/remote.php/dav/calendars/<user>/<calendar>/?export` |
+| ICS address | `https://…` or `webcal://…` address of the ICS file, stored encrypted. To look it up later, tick "Show stored address" (the instance must be running). For Nextcloud use the export address: `…/remote.php/dav/calendars/<user>/<calendar>/?export` |
 | User / password | Basic auth (stored encrypted). Nextcloud: create an app password |
 | Token | Bearer token instead of user/password |
 | Interval | fetch interval in minutes (default 15; do not poll more often than needed) |
+
+Where to find the address:
+
+- Google Calendar: calendar settings, "Secret address in iCal format"
+- Outlook / Microsoft 365: calendar settings, publish a calendar, ICS link
+- iCloud: share the calendar as a public calendar, `webcal://` link
+
+Such an address gives access to the calendar without a password. Do not post it in forums or issues.
 
 The adapter needs the process time zone to be the local time zone (all-day events are placed on local midnight). In containers set `TZ`, e.g. `Europe/Berlin`; the adapter logs the detected time zone at start.
 
@@ -93,6 +101,9 @@ Replies with text are in English; send `lang: "de"` for German.
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- The calendar address is stored encrypted and shown only on request ("Show stored address"); existing addresses are moved on the first start
+
 ### 0.5.7 (2026-12-07)
 - Translation files in short format; development uses `@iobroker/adapter-dev` and the release script
 

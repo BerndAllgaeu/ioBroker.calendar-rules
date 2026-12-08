@@ -4,6 +4,8 @@
     "Name (display)": "Naam (weergave)",
     "Fetch interval (min)": "Ophaalinterval (min)",
     "ICS address (https:// or webcal://)": "ICS-adres (https:// of webcal://)",
+    "Show stored address": "Opgeslagen adres tonen",
+    "Stored address": "Opgeslagen adres",
     "User": "Gebruiker",
     "Password": "Wachtwoord",
     "Bearer token": "Bearer-token",

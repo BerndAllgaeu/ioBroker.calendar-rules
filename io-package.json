@@ -193,7 +193,7 @@
     "rules": [],
     "enabled": true,
     "calendarName": "",
-    "url": "",
+    "icsUrl": "",
     "user": "",
     "password": "",
     "token": "",
@@ -215,10 +215,12 @@
     }
   ],
   "encryptedNative": [
+    "icsUrl",
     "password",
     "token"
   ],
   "protectedNative": [
+    "icsUrl",
     "password",
     "token"
   ]

@@ -4,6 +4,8 @@
     "Name (display)": "Name (Anzeige)",
     "Fetch interval (min)": "Abrufintervall (min)",
     "ICS address (https:// or webcal://)": "ICS-Adresse (https:// oder webcal://)",
+    "Show stored address": "Gespeicherte Adresse anzeigen",
+    "Stored address": "Gespeicherte Adresse",
     "User": "Benutzer",
     "Password": "Passwort",
     "Bearer token": "Bearer-Token",

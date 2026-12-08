@@ -39,7 +39,7 @@ tests.integration(root, {
                 harness = getHarness();
                 await harness.changeAdapterConfig('calendar-rules', {
                     native: {
-                        enabled: true, calendarName: 'Test', url: `http://127.0.0.1:${server.address().port}/cal.ics`,
+                        enabled: true, calendarName: 'Test', icsUrl: `http://127.0.0.1:${server.address().port}/cal.ics`,
                         intervalMin: 1, failureThreshold: 2,
                         rules: [
                             { enabled: true, id: 'belegung', name: 'Belegung', condition: 'ganztägig und nicht status ist "CANCELLED"', leadMin: 360, anchorStart: '14:00', anchorEnd: '10:00' },

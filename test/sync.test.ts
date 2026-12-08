@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { migrateUrl, storedUrlReply } from '../src/lib/config.ts';
 import assert from 'node:assert/strict';
 import { fetchIcs, normalizeUrl } from '../src/lib/fetcher.ts';
 import { newHealth, recordFailure, recordSuccess, statusOf, isStale, worst } from '../src/lib/health.ts';
@@ -15,6 +16,19 @@ const src = {
     password: 'p',
     timeoutMs: 1000,
 };
+
+test('gespeicherte Adresse geht nur an den Admin', () => {
+    assert.deepEqual(storedUrlReply('system.adapter.admin.0', 'https://x.example/a'), { text: 'https://x.example/a' });
+    assert.deepEqual(storedUrlReply('system.adapter.javascript.0', 'https://x.example/a'), { text: '' });
+});
+
+test('Klartext-Adresse wird verschluesselt uebernommen', () => {
+    const enc = (v: string): string => `enc:${v}`;
+    assert.deepEqual(migrateUrl({ url: ' https://x.example/a ' }, enc), { url: '', icsUrl: 'enc:https://x.example/a' });
+    assert.deepEqual(migrateUrl({ url: 'https://x.example/alt', icsUrl: 'neu' }, enc), { url: '' });
+    assert.equal(migrateUrl({ url: '', icsUrl: 'neu' }, enc), null);
+    assert.equal(migrateUrl({}, enc), null);
+});
 
 test('webcal wird https', () => assert.equal(normalizeUrl('webcal://a/b'), 'https://a/b'));
 

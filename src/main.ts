@@ -3,7 +3,7 @@ import { parseCalendar } from './lib/ical.ts';
 import { fetchIcs } from './lib/fetcher.ts';
 import { isStale, newHealth, recordFailure, recordSuccess, statusOf, worst, type Health } from './lib/health.ts';
 import type { CacheData, CalEvent } from './lib/types.ts';
-import { normalizeRule } from './lib/config.ts';
+import { migrateUrl, normalizeRule, storedUrlReply } from './lib/config.ts';
 import { handleCommand } from './lib/messages.ts';
 import { isOutdatedName, names } from './lib/names.ts';
 import { evaluateRule, validateRules, type Rule, type RuleResult, type SourceEvent } from './lib/rules.ts';
@@ -71,12 +71,19 @@ class CalendarRules extends utils.Adapter {
     }
 
     private async onReady(): Promise<void> {
-        const n = this.config as unknown as Partial<Settings> & Partial<CalendarConfig> & { calendarName?: string };
+        const n = this.config as unknown as Partial<Settings> &
+            Partial<CalendarConfig> & { calendarName?: string; icsUrl?: string };
+        const migrated = migrateUrl(n, value => this.encrypt(value));
+        if (migrated) {
+            this.log.info('Moving the calendar address to the encrypted setting; the instance restarts');
+            await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, { native: migrated });
+            return; // der Controller startet die Instanz wegen der geänderten Konfiguration neu
+        }
         this.settings = {
             calendar: {
                 name: String(n.calendarName || ''),
-                enabled: n.enabled !== false && !!String(n.url || '').trim(),
-                url: String(n.url || ''),
+                enabled: n.enabled !== false && !!String(n.icsUrl || '').trim(),
+                url: String(n.icsUrl || ''),
                 user: String(n.user || ''),
                 password: String(n.password || ''),
                 token: String(n.token || ''),
@@ -410,6 +417,12 @@ class CalendarRules extends utils.Adapter {
 
     private async onMessage(obj: ioBroker.Message): Promise<void> {
         if (!obj || !obj.command) {
+            return;
+        }
+        if (obj.command === 'showUrl') {
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, storedUrlReply(obj.from, this.rt.cfg.url), obj.callback);
+            }
             return;
         }
         let data: unknown;
