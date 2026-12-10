@@ -49,7 +49,7 @@ export default function ConditionEditor({ cond, onChange, onRemove, t, depth = 0
                     p: 1,
                     mb: 1,
                     borderRadius: 1,
-                    ml: depth ? 2 : 0,
+                    ml: depth ? { xs: 0.5, sm: 2 } : 0,
                 }}
             >
                 <Stack
@@ -126,7 +126,7 @@ export default function ConditionEditor({ cond, onChange, onRemove, t, depth = 0
                     p: 1,
                     mb: 1,
                     borderRadius: 1,
-                    ml: depth ? 2 : 0,
+                    ml: depth ? { xs: 0.5, sm: 2 } : 0,
                 }}
             >
                 <Stack
@@ -193,10 +193,19 @@ function Leaf({
     const multi = cond.operator === 'in' && def.kind !== 'date';
     return (
         <Stack
-            direction="row"
             spacing={1}
             useFlexGap
-            sx={{ mb: 1, ml: depth ? { xs: 0.5, sm: 2 } : 0, alignItems: 'center', flexWrap: 'wrap' }}
+            sx={{
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { xs: 'stretch', sm: 'center' },
+                flexWrap: 'wrap',
+                mb: 1,
+                ml: depth ? { xs: 0.5, sm: 2 } : 0,
+                // untereinander stehende Zeilen sichtbar trennen
+                pb: { xs: 1, sm: 0 },
+                borderBottom: { xs: 1, sm: 0 },
+                borderColor: { xs: 'divider' },
+            }}
         >
             <Select
                 size="small"
@@ -260,7 +269,7 @@ function Leaf({
                         onChange={e =>
                             setVal([def.kind === 'number' ? Number(e.target.value) : e.target.value, arr[1] ?? ''])
                         }
-                        sx={{ width: 120 }}
+                        sx={{ width: { xs: '100%', sm: 120 } }}
                         helperText={def.hint && t(def.hint)}
                     />
                     <TextField
@@ -270,7 +279,7 @@ function Leaf({
                         onChange={e =>
                             setVal([arr[0] ?? '', def.kind === 'number' ? Number(e.target.value) : e.target.value])
                         }
-                        sx={{ width: 120 }}
+                        sx={{ width: { xs: '100%', sm: 120 } }}
                     />
                 </>
             )}
@@ -307,24 +316,30 @@ function Leaf({
                     label={t('Groß-/Kleinschreibung beachten')}
                 />
             )}
-            <ToggleButton
-                size="small"
-                value="not"
-                selected={false}
-                onChange={wrapNot}
-                sx={{ py: 0.3 }}
+            <Stack
+                direction="row"
+                spacing={1}
+                sx={{ justifyContent: 'space-between', alignItems: 'center' }}
             >
-                {t('NICHT')}
-            </ToggleButton>
-            {onRemove && (
-                <IconButton
+                <ToggleButton
                     size="small"
-                    onClick={onRemove}
-                    title={t('Entfernen')}
+                    value="not"
+                    selected={false}
+                    onChange={wrapNot}
+                    sx={{ py: 0.3 }}
                 >
-                    <Delete fontSize="small" />
-                </IconButton>
-            )}
+                    {t('NICHT')}
+                </ToggleButton>
+                {onRemove && (
+                    <IconButton
+                        size="small"
+                        onClick={onRemove}
+                        title={t('Entfernen')}
+                    >
+                        <Delete fontSize="small" />
+                    </IconButton>
+                )}
+            </Stack>
         </Stack>
     );
 }
