@@ -309,7 +309,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                     <ScrollbarStyles theme={this.state.theme} />
                     <CssBaseline />
                     <Box
-                        sx={{ p: { xs: 1, sm: 2 }, height: '100%', overflow: 'auto' }}
+                        sx={{ p: { xs: 1, sm: 2 }, height: '100%', overflow: 'auto', overflowWrap: 'anywhere' }}
                         className="App"
                     >
                         <Stack
@@ -352,13 +352,19 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             </Alert>
                         )}
                         <Stack
-                            direction="row"
-                            sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}
+                            sx={{
+                                flexDirection: { xs: 'column', sm: 'row' },
+                                alignItems: { xs: 'flex-start', sm: 'center' },
+                                borderBottom: 1,
+                                borderColor: 'divider',
+                            }}
                         >
                             <Tabs
                                 value={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))}
                                 onChange={(_, v: number) => this.setState({ sel: v }, () => this.schedulePreview())}
                                 variant="scrollable"
+                                allowScrollButtonsMobile
+                                sx={{ minWidth: 0, maxWidth: '100%' }}
                             >
                                 {this.state.rules.map((r, i) => (
                                     <Tab
@@ -368,6 +374,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 ))}
                             </Tabs>
                             <Button
+                                sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
                                 onClick={() =>
                                     this.setState(
                                         {
@@ -416,12 +423,14 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                         size="small"
                                         label={t('ID')}
                                         value={e.row.id}
+                                        sx={{ width: { xs: '100%', sm: 'auto' } }}
                                         onChange={ev => setRow({ id: ev.target.value })}
                                     />
                                     <TextField
                                         size="small"
                                         label={t('Name')}
                                         value={e.row.name}
+                                        sx={{ width: { xs: '100%', sm: 'auto' } }}
                                         onChange={ev => setRow({ name: ev.target.value })}
                                     />
                                     <FormControlLabel
@@ -449,11 +458,13 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                         {t('Regel löschen')}
                                     </Button>
                                 </Stack>
-                                <Stack
-                                    direction="row"
-                                    spacing={2}
-                                    useFlexGap
-                                    sx={{ mt: 2, flexWrap: 'wrap' }}
+                                <Box
+                                    sx={{
+                                        mt: 2,
+                                        display: 'grid',
+                                        gap: 2,
+                                        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' },
+                                    }}
                                 >
                                     <TextField
                                         size="small"
@@ -487,9 +498,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                         label={t('Zusammenfassen bis Lücke (min)')}
                                         value={e.row.mergeGapMin}
                                         onChange={ev => setRow({ mergeGapMin: Number(ev.target.value) })}
-                                        sx={{ minWidth: 220 }}
                                     />
-                                </Stack>
+                                </Box>
                                 <Typography
                                     variant="h6"
                                     sx={{ mt: 3 }}
@@ -612,6 +622,64 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         );
     }
 
+    /** Treffer für schmale Bildschirme: je Termin eine Karte statt sechs Tabellenspalten */
+    private renderHitCards(hits: Hit[]): React.JSX.Element {
+        const { t } = this;
+        return (
+            <Stack
+                spacing={1}
+                sx={{ mt: 1, display: { xs: 'flex', md: 'none' } }}
+            >
+                {hits.map((h, i) => {
+                    const merged = h.groupSize > 1;
+                    const first = i === 0 || hits[i - 1].group !== h.group;
+                    const color = h.group % 2 === 0 ? 'primary.main' : 'secondary.main';
+                    return (
+                        <React.Fragment key={i}>
+                            {merged && first && (
+                                <Typography
+                                    variant="body2"
+                                    sx={{ fontWeight: 'bold' }}
+                                >
+                                    ⛓ {t('Zusammengefasst')}: {h.groupSize} {t('Termine')} → {t('Fenster')}{' '}
+                                    {fmt(h.groupStart)} – {fmt(h.groupEnd)}
+                                </Typography>
+                            )}
+                            <Paper
+                                variant="outlined"
+                                sx={{ p: 1, ...(merged && { borderLeft: 4, borderLeftColor: color }) }}
+                            >
+                                {[
+                                    [t('Fenster von'), fmt(h.start)],
+                                    [t('Fenster bis'), fmt(h.end)],
+                                    [t('Termin von'), fmt(h.eventStart)],
+                                    [t('Termin bis'), fmt(h.eventEnd)],
+                                    [`${t('Vorlauf')} (min)`, h.leadMin],
+                                    [`${t('Nachlauf')} (min)`, h.trailMin],
+                                ].map(([label, value]) => (
+                                    <Stack
+                                        key={label}
+                                        direction="row"
+                                        spacing={1}
+                                        sx={{ justifyContent: 'space-between' }}
+                                    >
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                        >
+                                            {label}
+                                        </Typography>
+                                        <Typography variant="body2">{value}</Typography>
+                                    </Stack>
+                                ))}
+                            </Paper>
+                        </React.Fragment>
+                    );
+                })}
+            </Stack>
+        );
+    }
+
     private renderPreview(): React.JSX.Element | null {
         const p = this.state.preview;
         const { t } = this;
@@ -643,7 +711,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                     <Typography color="text.secondary">{t('Keine Treffer')}</Typography>
                 )}
                 {(p.hits?.length ?? 0) > 0 && (
-                    <TableContainer sx={{ mt: 1 }}>
+                    <TableContainer sx={{ mt: 1, display: { xs: 'none', md: 'block' } }}>
                         <Table size="small">
                             <TableHead>
                                 <TableRow>
@@ -693,6 +761,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         </Table>
                     </TableContainer>
                 )}
+                {(p.hits?.length ?? 0) > 0 && this.renderHitCards(p.hits!)}
                 {(p.misses?.length ?? 0) > 0 && (
                     <>
                         <Typography
