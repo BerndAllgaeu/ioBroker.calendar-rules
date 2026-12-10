@@ -106,7 +106,7 @@ Replies with text are in English; send `lang: "de"` for German.
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.10 (2026-12-10)
 - The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons
 
 ### 0.5.9 (2026-12-08)
@@ -125,9 +125,6 @@ Replies with text are in English; send `lang: "de"` for German.
 ### 0.5.6 (2026-12-07)
 - Object names are translated into all ioBroker languages; existing default names are completed on start
 - Configuration tabs fit narrow screens
-
-### 0.5.5 (2026-12-07)
-- Rule IDs must be unique regardless of upper/lower case
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

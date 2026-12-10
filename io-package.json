@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.9",
+    "version": "0.5.10",
     "news": {
+      "0.5.10": {
+        "en": "The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons",
+        "de": "Der Tab „Kalender-Regeln“ passt auf schmale Bildschirme: Felder in voller Breite, Vorschau als Karten, Regelreiter mit Blätterpfeilen",
+        "ru": "Вкладка «Правила календаря» подходит для узких экранов: полноразмерные поля, предварительный просмотр в виде карточек, вкладки правил с кнопками прокрутки",
+        "pt": "A aba “Regras do calendário” é adequada para telas estreitas: campos amplos, pré-visualização e rolagem",
+        "nl": "Het tabblad 'Kalenderregels' is geschikt voor kleine schermen: velden over de volledige breedte, voorbeeldweergave als kaarten, tabbladen met regels met schuifknoppen",
+        "fr": "L'onglet « Règles du calendrier » s'adapte aux écrans étroits : champs pleine largeur, aperçu sous forme de cartes, boutons de défilement",
+        "it": "La scheda «Regole del calendario» è adatta a schermi stretti: campi completi, anteprima come schede",
+        "es": "La pestaña «Reglas del calendario» se adapta a pantallas estrechas: campos anchos, vista previa en tarjetas, pestañas con botones de desplazamiento",
+        "pl": "Zakładka „Reguły kalendarza” pasuje do wąskich ekranów: pola o pełnej szerokości, podgląd jako karty, karty reguł z przyciskami przewijania",
+        "uk": "Вкладка «Правила календаря» підходить для вузьких екранів: поля повної ширини, попередній перегляд у вигляді карток, вкладки правил з кнопками прокрутки",
+        "zh-cn": "“日历规则” 选项卡适合窄屏幕：全角字段、卡片预览、带滚动按钮的规则选项卡"
+      },
       "0.5.9": {
         "en": "Security: the calendar cache is no longer reachable via the web adapter; more robust rules and calendar fetching",
         "de": "Sicherheit: Der Kalender-Zwischenspeicher ist nicht mehr über den web-Adapter abrufbar; Regeln und Abruf sind robuster",
@@ -80,19 +93,6 @@
         "ru": "Синтаксис правил также на английском, вкладка admin на всех языках, добавлены родительские объекты, учётные данные убраны из ошибок",
         "uk": "Синтаксис правил також англійською, вкладка admin усіма мовами, додано батьківські об'єкти, облікові дані прибрано з помилок",
         "zh-cn": "规则语法支持英语，管理标签页支持所有语言，补充缺失的父对象，错误信息中移除凭据"
-      },
-      "0.5.3": {
-        "de": "CI nutzt die offiziellen ioBroker-Test-Actions; npm-Tarball weiter am Release",
-        "en": "CI uses the official ioBroker testing actions; npm tarball still attached to the release",
-        "es": "La CI usa las acciones de prueba oficiales de ioBroker; el tarball de npm sigue adjunto a la versión",
-        "fr": "La CI utilise les actions de test officielles d'ioBroker ; l'archive npm reste jointe à la version",
-        "it": "La CI usa le azioni di test ufficiali di ioBroker; il tarball npm resta allegato alla release",
-        "nl": "CI gebruikt de officiële ioBroker-testacties; npm-tarball blijft aan de release gekoppeld",
-        "pl": "CI korzysta z oficjalnych akcji testowych ioBroker; archiwum npm nadal dołączone do wydania",
-        "pt": "A CI usa as ações de teste oficiais do ioBroker; o tarball do npm continua anexado à versão",
-        "ru": "CI использует официальные тестовые действия ioBroker; архив npm по-прежнему прикрепляется к релизу",
-        "uk": "CI використовує офіційні тестові дії ioBroker; архів npm, як і раніше, додається до релізу",
-        "zh-cn": "CI 使用 ioBroker 官方测试 Action；npm 压缩包仍附加到发布版本"
       }
     },
     "titleLang": {
