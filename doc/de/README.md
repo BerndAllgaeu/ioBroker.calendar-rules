@@ -70,11 +70,14 @@ Eine Lücken-Regel hat keine eigene Bedingung. Sie ist in den freien Zeiten zwis
 
 Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States. Texte in den Antworten sind englisch; mit `lang: "de"` deutsch.
 
+Die Zeitleiste im Admin-Tab vergleicht alle Regeln einschließlich ungespeicherter Änderungen. Ein Klick oder die Eingabe eines Zeitpunkts zeigt Phasen, zugehörige Termine, benachbarte Fenster und Gründe für Nichttreffer. Bei Lücken erscheinen Quellfenster und Mindestlänge. Verwendet werden ausschließlich die von der Instanz bereits geladenen Kalenderdaten innerhalb des eingestellten Rückblicks und Horizonts; offene Lücken und fehlende Nachbarfenster bedeuten daher nur, dass keine Grenze bekannt ist. Bei veralteten Daten gilt der zuletzt geladene Stand. Die Timeline-Antwort enthält Titel nur bei eingeschalteter Titelausgabe; Nichttreffer sind auf die 30 nächstgelegenen geladenen Termine begrenzt.
+
 | Befehl | Nachricht | Antwort |
 |---|---|---|
 | `parseRule` | `{ text }` | `{ condition }` oder `{ error, pos }` |
 | `printRule` | `{ condition, lang? }` | `{ text }` |
 | `previewRule` | `{ rule, rules?, days?, withMisses? }` (`rules`: ungespeicherte Regeln, in denen eine Lücken-Regel ihre Quelle findet) | Treffer mit Fenster, Nichttreffer mit Begründung je Bedingung |
+| `timeline` | `{ start, end, at, rules?, lang? }` (Unix-Millisekunden; höchstens 366 Tage; optional ungespeicherte Regeln) | Termine, Regelfenster und Diagnose zum Zeitpunkt oder `{ error }` |
 | `describeRule` | `{ rule, rules? }` | Klartext-Satz |
 | `validateRules` | `{ rules }` | `{ errors }` |
 | `templates` | – | Vorlagen als fertige Regeln |

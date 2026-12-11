@@ -32,6 +32,7 @@ import {
     type GenericAppState,
 } from '@iobroker/gui-components';
 import ConditionEditor from './ConditionEditor';
+import Timeline, { type TimelineReply } from './Timeline';
 import { makeT } from './i18n';
 import { emptyRule, newLeaf, TEMPLATES, type Cond, type RuleRow } from './model';
 
@@ -120,6 +121,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     private send<T = Reply>(command: string, message: unknown): Promise<T> {
         return this.socket.sendTo<T>(`calendar-rules.${this.inst}`, command, message);
     }
+
+    private sendTimeline = (message: unknown): Promise<TimelineReply> => this.send<TimelineReply>('timeline', message);
 
     onConnectionReady(): void {
         this.load().catch((err: unknown) =>
@@ -419,6 +422,12 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 + {t('Neue Regel')}
                             </Button>
                         </Stack>
+                        <Timeline
+                            rules={this.state.rules.map(rule => this.ruleForAdapter(rule))}
+                            lang={this.lang}
+                            t={t}
+                            send={this.sendTimeline}
+                        />
                         {e && (
                             <Paper sx={{ p: { xs: 1, sm: 2 }, mt: 2 }}>
                                 <Stack

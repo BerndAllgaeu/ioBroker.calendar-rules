@@ -92,6 +92,23 @@ tests.integration(root, {
                 expect(await stateVal(harness, 'rules.frei.title')).to.equal(undefined);
             });
 
+            it('liefert eine Timeline fuer ungespeicherte Regeln ueber sendTo', async () => {
+                await waitFor(harness, 'calendar.lastSuccess', value => !!value);
+                const at = arrival.getTime() - 60 * 60000;
+                const response = await new Promise(resolve => harness.sendTo('calendar-rules.0', 'timeline', {
+                    start: at - DAY, end: at + 14 * DAY, at,
+                    rules: [
+                        { id: 'test', name: 'Test', condition: 'ganztägig und nicht status ist "CANCELLED"', leadMin: 120, anchorStart: '14:00', anchorEnd: '10:00' },
+                        { id: 'frei', name: 'Frei', type: 'gap', source: 'test', minLengthMin: 60 },
+                    ],
+                }, resolve));
+                expect(response.errors).to.deep.equal([]);
+                expect(response.rules[0].active).to.equal(true);
+                expect(response.rules[0].phase).to.equal('lead');
+                expect(response.rules[0].current.parts[0].title).to.equal('');
+                expect(response.rules[1].active).to.equal(false);
+            });
+
             it('Ausfall der Quelle: degraded, dann error, Regeln bleiben', async function () {
                 this.timeout(200000);
                 mode = 'fail';
