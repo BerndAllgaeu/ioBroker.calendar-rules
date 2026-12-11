@@ -8,7 +8,7 @@ Typical use: heating or lighting that must start **before** a booking begins and
 
 Deutsche Beschreibung: [doc/de/README.md](doc/de/README.md)
 
-**Status 0.5.4.** One calendar per instance; use more instances for more calendars. The adapter is young and has so far only run in a local test instance.
+One calendar per instance; use more instances for more calendars. The adapter is young: tested with Nextcloud and Google Calendar so far, feedback on other calendar services is welcome.
 
 ## Further information
 
@@ -48,6 +48,16 @@ Security notes:
 - Regular expressions (`matches`) run without a time limit against texts that others may write (e.g. booking guests). Avoid nested repetitions such as `(a+)+`, they can block the adapter.
 
 The adapter needs the process time zone to be the local time zone (all-day events are placed on local midnight). In containers set `TZ`, e.g. `Europe/Berlin`; the adapter logs the detected time zone at start.
+
+## Why an admin tab
+
+Connection and general settings use the standard jsonConfig dialog. Rules are edited in their own admin tab **Calendar rules**, because jsonConfig cannot express what is needed for them:
+
+- a condition tree with nested `and` / `or` / `not` groups, switchable to a text view of the same rule,
+- a live preview of the matching time windows, computed by the running instance from unsaved rules,
+- a timeline of all rules with a point-in-time explanation.
+
+The tab works per instance and adapts to narrow screens.
 
 ## Objects
 
