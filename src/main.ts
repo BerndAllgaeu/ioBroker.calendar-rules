@@ -211,7 +211,8 @@ class CalendarRules extends utils.Adapter {
                 this.expand(rt);
             }
         } catch {
-            /* noch kein Zwischenspeicher */
+            /* noch kein (lesbarer) Zwischenspeicher: wie noch nie abgerufen behandeln */
+            rt.cache = null;
         }
     }
 
@@ -345,7 +346,7 @@ class CalendarRules extends utils.Adapter {
             await this.mk(`${p}.previous.end`, names('End of the last window'), 'string', 'date', '');
             await this.mk(`${p}.count`, names('Windows in the evaluation range'), 'number', 'value', 0);
             await this.mk(`${p}.list`, names('Windows of the next days (JSON)'), 'string', 'json', '[]');
-            if (r.outputTitle) {
+            if (r.outputTitle && r.type !== 'gap') {
                 await this.mk(`${p}.title`, names('Event title'), 'string', 'text', '');
             } else {
                 await this.removeUnused(`${p}.title`);
@@ -359,6 +360,12 @@ class CalendarRules extends utils.Adapter {
             const parts = row.id.slice(this.namespace.length + 1).split('.');
             if (parts.length === 2 && !keep.has(parts[1])) {
                 await this.removeUnused(parts.join('.'));
+            }
+        }
+        // eine verworfene Luecken-Regel, deren Objekte bleiben (History usw.), darf nicht aktiv stehen bleiben
+        for (const r of this.settings.rules) {
+            if (r?.type === 'gap' && r.id && !keep.has(r.id) && (await this.getObjectAsync(`rules.${r.id}.active`))) {
+                await this.setStateChangedAsync(`rules.${r.id}.active`, false, true);
             }
         }
     }
@@ -383,6 +390,11 @@ class CalendarRules extends utils.Adapter {
         await this.delObjectAsync(id, { recursive: true });
     }
 
+    /** Kalender aktiv und mindestens einmal erfolgreich abgerufen */
+    private hasData(): boolean {
+        return this.rt.cfg.enabled && this.rt.cache !== null;
+    }
+
     private allEvents(): SourceEvent[] {
         return this.rt.cfg.enabled ? this.rt.events : [];
     }
@@ -400,12 +412,13 @@ class CalendarRules extends utils.Adapter {
         try {
             const events = this.allEvents();
             for (const rule of this.rules) {
-                if (rule.enabled === false) {
+                // deaktivierte Luecken-Regeln werden ausgewertet, damit `active` sicher false wird
+                if (rule.enabled === false && rule.type !== 'gap') {
                     continue;
                 }
                 // je Regel abfangen: ein Fehler darf die anderen Regeln nicht anhalten
                 try {
-                    const res = evaluateRule(rule, events, now);
+                    const res = evaluateRule(rule, events, now, { rules: this.rules, hasData: this.hasData() });
                     await this.publishRule(rule, res);
                     if (res.nextBoundary !== null && (next === null || res.nextBoundary < next)) {
                         next = res.nextBoundary;
@@ -441,7 +454,7 @@ class CalendarRules extends utils.Adapter {
         await this.setStateChangedAsync(`${p}.previous.end`, iso(r.previousEnd), true);
         await this.setStateChangedAsync(`${p}.count`, r.count, true);
         await this.setStateChangedAsync(`${p}.list`, JSON.stringify(r.list), true);
-        if (rule.outputTitle) {
+        if (rule.outputTitle && rule.type !== 'gap') {
             await this.setStateChangedAsync(`${p}.title`, r.title, true);
         }
     }
@@ -464,6 +477,7 @@ class CalendarRules extends utils.Adapter {
                 events: this.allEvents(),
                 rules: this.rules,
                 calendarName: this.rt.cfg.name,
+                hasData: this.hasData(),
                 now: Date.now(),
             });
         } catch (e) {

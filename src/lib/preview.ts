@@ -1,6 +1,14 @@
 import { printCondition, type Lang } from './rulelang.ts';
 import { DAY, iso } from './time.ts';
-import { matches, windowsFor, type Condition, type Rule, type SourceEvent } from './rules.ts';
+import {
+    gapsFor,
+    matches,
+    windowsFor,
+    type Condition,
+    type EvalOptions,
+    type Rule,
+    type SourceEvent,
+} from './rules.ts';
 
 export type { Lang };
 
@@ -76,8 +84,12 @@ export function preview(
     days = 365,
     withMisses = true,
     lang: Lang = 'en',
+    opts: EvalOptions = {},
 ): PreviewResult {
     const horizon = now + days * DAY;
+    if (rule.type === 'gap') {
+        return previewGaps(rule, events, now, horizon, opts);
+    }
     const inRange = (e: SourceEvent) => e.end > now && e.start < horizon;
     const scoped = events.filter(inRange);
     // Fenster zaehlen, nicht Termine: ein beendeter Termin mit laufendem Nachlauf (oder ein spaeterer mit Vorlauf) gehoert dazu
@@ -118,8 +130,37 @@ export function preview(
     return { count: wins.length, hits, misses };
 }
 
+/** Luecken statt Termine: leere Zeiten stehen fuer offene Enden. */
+function previewGaps(
+    rule: Rule,
+    events: SourceEvent[],
+    now: number,
+    horizon: number,
+    opts: EvalOptions,
+): PreviewResult {
+    const gaps = gapsFor(rule, events, opts).filter(g => (g.end ?? Infinity) > now && (g.start ?? -Infinity) < horizon);
+    const hits = gaps.map((g, group) => {
+        const start = iso(g.start);
+        const end = iso(g.end);
+        return {
+            title: '',
+            start,
+            end,
+            eventStart: start,
+            eventEnd: end,
+            leadMin: 0,
+            trailMin: 0,
+            group,
+            groupSize: 1,
+            groupStart: start,
+            groupEnd: end,
+        };
+    });
+    return { count: gaps.length, hits, misses: [] };
+}
+
 /** Selbsterklaerender Satz zur Regel (nur Beschreibung, keine Auswertung). */
-export function describeRule(rule: Rule, calendarName = '', lang: Lang = 'en'): string {
+export function describeRule(rule: Rule, calendarName = '', lang: Lang = 'en', rules: Rule[] = []): string {
     const L = (de: string, en: string): string => (lang === 'de' ? de : en);
     const cals = calendarName || L('der Instanz', 'of this instance');
     const cond = rule.condition ? `${L(', die zutreffen:', ' matching:')} ${printCondition(rule.condition, lang)}` : '';
@@ -129,6 +170,15 @@ export function describeRule(rule: Rule, calendarName = '', lang: Lang = 'en'): 
             : Math.abs(m) % 60 === 0
               ? `${Math.abs(m) / 60} h`
               : `${Math.abs(m)} min`;
+    if (rule.type === 'gap') {
+        const source = rules.find(r => r.id === rule.source)?.name || rule.source || '?';
+        const min = rule.minLengthMin ?? 0;
+        const length = min > 0 ? L(` die mindestens ${dur(min)} lang sind`, ` lasting at least ${dur(min)}`) : '';
+        return L(
+            `Aktiv in den freien Zeiten zwischen den Fenstern der Regel „${source}“${length ? `,${length}` : ''}.`,
+            `Active in the free periods between the windows of the rule "${source}"${length}.`,
+        );
+    }
     const lead = rule.leadMin ?? 0;
     const trail = rule.trailMin ?? 0;
     const startPart =
@@ -174,6 +224,11 @@ export function templates(): {
             rule: {
                 condition: { field: 'summary', operator: 'contains', value: '' },
             },
+        },
+        {
+            id: 'vacancy',
+            name: 'Längerer Leerstand',
+            rule: { type: 'gap', source: '', minLengthMin: 3120 },
         },
         {
             id: 'stay',

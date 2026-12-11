@@ -1,6 +1,13 @@
 /** Deutsch ist die Quellsprache (Schlüssel); alle anderen ioBroker-Sprachen stehen hier, Rückfall ist Englisch. */
 const T: Record<string, Record<string, string>> = {
     en: {
+        Regelart: 'Rule type',
+        'Freie Zeiten (Lücken)': 'Free periods (gaps)',
+        Quellregel: 'Source rule',
+        'Mindestlänge (min)': 'Minimum length (min)',
+        'Längerer Leerstand': 'Longer vacancy',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Gap rule: free periods of 52 h or more (choose a source rule)',
         'Kalender-Regeln': 'Calendar rules',
         Regeln: 'Rules',
         'Neue Regel': 'New rule',
@@ -106,6 +113,13 @@ const T: Record<string, Record<string, string>> = {
             'All-day, not cancelled; lead 360 min, anchors 14:00 / 10:00',
     },
     es: {
+        Regelart: 'Tipo de regla',
+        'Freie Zeiten (Lücken)': 'Periodos libres (huecos)',
+        Quellregel: 'Regla de origen',
+        'Mindestlänge (min)': 'Duración mínima (min)',
+        'Längerer Leerstand': 'Vacante prolongada',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Regla de huecos: periodos libres desde 52 h (elegir regla de origen)',
         'Kalender-Regeln': 'Reglas de calendario',
         Regeln: 'Reglas',
         'Neue Regel': 'Nueva regla',
@@ -211,6 +225,13 @@ const T: Record<string, Record<string, string>> = {
             'Todo el día, no cancelado; antelación 360 min, anclas 14:00 / 10:00',
     },
     fr: {
+        Regelart: 'Type de règle',
+        'Freie Zeiten (Lücken)': 'Périodes libres (intervalles)',
+        Quellregel: 'Règle source',
+        'Mindestlänge (min)': 'Durée minimale (min)',
+        'Längerer Leerstand': 'Longue vacance',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Règle d’intervalle : périodes libres à partir de 52 h (choisir la règle source)',
         'Kalender-Regeln': 'Règles de calendrier',
         Regeln: 'Règles',
         'Neue Regel': 'Nouvelle règle',
@@ -316,6 +337,13 @@ const T: Record<string, Record<string, string>> = {
             'Journée entière, non annulé ; avance 360 min, ancres 14:00 / 10:00',
     },
     it: {
+        Regelart: 'Tipo di regola',
+        'Freie Zeiten (Lücken)': 'Periodi liberi (intervalli)',
+        Quellregel: 'Regola di origine',
+        'Mindestlänge (min)': 'Durata minima (min)',
+        'Längerer Leerstand': 'Periodo libero prolungato',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Regola per intervalli: periodi liberi da 52 h (scegliere la regola di origine)',
         'Kalender-Regeln': 'Regole calendario',
         Regeln: 'Regole',
         'Neue Regel': 'Nuova regola',
@@ -422,6 +450,13 @@ const T: Record<string, Record<string, string>> = {
             'Tutto il giorno, non annullato; anticipo 360 min, ancore 14:00 / 10:00',
     },
     nl: {
+        Regelart: 'Type regel',
+        'Freie Zeiten (Lücken)': 'Vrije perioden (gaten)',
+        Quellregel: 'Bronregel',
+        'Mindestlänge (min)': 'Minimale duur (min)',
+        'Längerer Leerstand': 'Langere leegstand',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Gatenregel: vrije perioden vanaf 52 u (kies een bronregel)',
         'Kalender-Regeln': 'Agenda-regels',
         Regeln: 'Regels',
         'Neue Regel': 'Nieuwe regel',
@@ -527,6 +562,13 @@ const T: Record<string, Record<string, string>> = {
             'Hele dag, niet geannuleerd; voorloop 360 min, ankers 14:00 / 10:00',
     },
     pl: {
+        Regelart: 'Typ reguły',
+        'Freie Zeiten (Lücken)': 'Wolne okresy (luki)',
+        Quellregel: 'Reguła źródłowa',
+        'Mindestlänge (min)': 'Minimalna długość (min)',
+        'Längerer Leerstand': 'Dłuższy pustostan',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Reguła luk: wolne okresy od 52 h (wybierz regułę źródłową)',
         'Kalender-Regeln': 'Reguły kalendarza',
         Regeln: 'Reguły',
         'Neue Regel': 'Nowa reguła',
@@ -632,6 +674,13 @@ const T: Record<string, Record<string, string>> = {
             'Całodniowe, nieodwołane; wyprzedzenie 360 min, kotwice 14:00 / 10:00',
     },
     pt: {
+        Regelart: 'Tipo de regra',
+        'Freie Zeiten (Lücken)': 'Períodos livres (intervalos)',
+        Quellregel: 'Regra de origem',
+        'Mindestlänge (min)': 'Duração mínima (min)',
+        'Längerer Leerstand': 'Vacância prolongada',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Regra de intervalos: períodos livres a partir de 52 h (escolher a regra de origem)',
         'Kalender-Regeln': 'Regras de calendário',
         Regeln: 'Regras',
         'Neue Regel': 'Nova regra',
@@ -737,6 +786,13 @@ const T: Record<string, Record<string, string>> = {
             'Dia inteiro, não cancelado; antecedência 360 min, âncoras 14:00 / 10:00',
     },
     ru: {
+        Regelart: 'Тип правила',
+        'Freie Zeiten (Lücken)': 'Свободные периоды (промежутки)',
+        Quellregel: 'Исходное правило',
+        'Mindestlänge (min)': 'Минимальная длительность (мин)',
+        'Längerer Leerstand': 'Долгий простой',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Правило промежутков: свободные периоды от 52 ч (выберите исходное правило)',
         'Kalender-Regeln': 'Правила календаря',
         Regeln: 'Правила',
         'Neue Regel': 'Новое правило',
@@ -842,6 +898,13 @@ const T: Record<string, Record<string, string>> = {
             'Весь день, не отменено; упреждение 360 мин, якоря 14:00 / 10:00',
     },
     uk: {
+        Regelart: 'Тип правила',
+        'Freie Zeiten (Lücken)': 'Вільні періоди (проміжки)',
+        Quellregel: 'Вихідне правило',
+        'Mindestlänge (min)': 'Мінімальна тривалість (хв)',
+        'Längerer Leerstand': 'Тривалий простій',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            'Правило проміжків: вільні періоди від 52 год (виберіть вихідне правило)',
         'Kalender-Regeln': 'Правила календаря',
         Regeln: 'Правила',
         'Neue Regel': 'Нове правило',
@@ -946,6 +1009,13 @@ const T: Record<string, Record<string, string>> = {
             'Увесь день, не скасовано; випередження 360 хв, якорі 14:00 / 10:00',
     },
     'zh-cn': {
+        Regelart: '规则类型',
+        'Freie Zeiten (Lücken)': '空闲时段（间隔）',
+        Quellregel: '来源规则',
+        'Mindestlänge (min)': '最短时长（分钟）',
+        'Längerer Leerstand': '较长空置',
+        'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)':
+            '间隔规则：52 小时以上的空闲时段（请选择来源规则）',
         'Kalender-Regeln': '日历规则',
         Regeln: '规则',
         'Neue Regel': '新规则',
