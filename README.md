@@ -22,6 +22,7 @@ Deutsche Beschreibung: [doc/de/README.md](doc/de/README.md)
 - Events with `RRULE`, `EXDATE`, `RECURRENCE-ID`, time zones and all-day events.
 - Rules with a condition tree (`and` / `or` / `not`), lead/trail time, time anchors for all-day events, and merging of adjacent windows.
 - Admin tab **Calendar rules**: visual rule builder, text view of the same rule, templates, plain-language summary, live preview (table, merged windows highlighted, reason for every non-match).
+- A timeline compares all rules and explains their state at a selected time, including gap rules and unsaved edits.
 - No guest data in states unless "output title" is switched on per rule.
 
 ## Configuration
@@ -99,11 +100,14 @@ A gap rule has no condition of its own. It is active in the free periods between
 
 Replies with text are in English; send `lang: "de"` for German.
 
+The timeline uses the calendar data already loaded by the instance, bounded by its configured lookback and horizon. Open gaps and missing previous or next windows therefore mean only that no boundary is known within those data. When data is stale, the last loaded data is used. It does not write states. Titles in the timeline response are included only for rules with `outputTitle` enabled. Non-matches are limited to the 30 nearest loaded events.
+
 | Command | Message | Reply |
 |---|---|---|
 | `parseRule` | `{ text }` | `{ condition }` or `{ error, pos }` |
 | `printRule` | `{ condition, lang? }` | `{ text }` |
 | `previewRule` | `{ rule, rules?, days?, withMisses? }` (`rules`: unsaved rules in which a gap rule finds its source) | hits with window, non-matches with reasons (default 365 days) |
+| `timeline` | `{ start, end, at, rules?, lang? }` (Unix milliseconds; range up to 366 days; optional unsaved rules) | calendar events, rule windows and point-in-time diagnostics, or `{ error }` |
 | `describeRule` | `{ rule, rules? }` | plain-language sentence |
 | `validateRules` | `{ rules }` | `{ errors }` |
 | `templates` | – | ready-made rules |
@@ -115,6 +119,7 @@ Replies with text are in English; send `lang: "de"` for German.
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Add a timeline and point-in-time explanation across all rules, including unsaved edits and gaps
 - New rule type "gap": active in longer free periods between the windows of another rule
 
 ### 0.5.10 (2026-12-10)
