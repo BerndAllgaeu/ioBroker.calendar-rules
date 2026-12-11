@@ -180,6 +180,7 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
                     type="datetime-local"
                     label={t('Beginn')}
                     value={localInput(start)}
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
                     slotProps={{ inputLabel: { shrink: true } }}
                     onChange={event => {
                         const value = new Date(event.target.value).getTime();
@@ -193,7 +194,7 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
                     size="small"
                     label={t('Zeitraum')}
                     value={days}
-                    sx={{ minWidth: 140 }}
+                    sx={{ minWidth: 140, width: { xs: '100%', sm: 'auto' } }}
                     onChange={event => setDays(Number(event.target.value))}
                 >
                     <MenuItem value={14}>14 {t('Tage')}</MenuItem>
@@ -205,6 +206,7 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
                     type="datetime-local"
                     label={t('Zeitpunkt')}
                     value={localInput(at)}
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
                     slotProps={{ inputLabel: { shrink: true } }}
                     onChange={event => {
                         const value = new Date(event.target.value).getTime();
@@ -234,13 +236,14 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
             <Box sx={{ overflowX: 'auto', mt: 1 }}>
                 <Box
                     sx={{
-                        minWidth: 650,
+                        // schmal: Name über der Achse, die ganze Zeitspanne bleibt sichtbar
+                        minWidth: { xs: 0, md: 650 },
                         display: 'grid',
-                        gridTemplateColumns: '150px minmax(500px, 1fr)',
+                        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '150px minmax(500px, 1fr)' },
                         alignItems: 'center',
                     }}
                 >
-                    <Box />
+                    <Box sx={{ display: { xs: 'none', md: 'block' } }} />
                     <Stack
                         direction="row"
                         sx={{ justifyContent: 'space-between' }}
