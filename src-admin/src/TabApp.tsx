@@ -89,7 +89,8 @@ interface State extends GenericAppState {
     preview: Preview | null;
 }
 
-const fmt = (iso: string): string => new Date(iso).toLocaleString();
+/** leer = offene Lücke (kein bekannter Beginn bzw. kein Ende) */
+const fmt = (iso: string): string => (iso ? new Date(iso).toLocaleString() : '…');
 
 class TabApp extends GenericApp<GenericAppProps, State> {
     private inst = '0';
@@ -184,6 +185,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     }
 
     private ruleForAdapter(e: Editable): RuleRow {
+        if (e.row.type === 'gap') {
+            return { ...e.row, condition: '', outputTitle: false };
+        }
         return { ...e.row, condition: e.mode === 'text' ? e.text : e.cond ? JSON.stringify(e.cond) : '' };
     }
 
@@ -195,9 +199,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         try {
             const rule = this.ruleForAdapter(e);
+            // Lücken-Regeln brauchen ihre Quelle im ungespeicherten Stand
+            const rules = this.state.rules.map(x => this.ruleForAdapter(x));
             const [pv, ds] = await Promise.all([
-                this.send<Preview>('previewRule', { rule, days: 365, lang: this.lang }),
-                this.send('describeRule', { rule, lang: this.lang }),
+                this.send<Preview>('previewRule', { rule, rules, days: 365, lang: this.lang }),
+                this.send('describeRule', { rule, rules, lang: this.lang }),
             ]);
             this.setState({ preview: { ...pv, sentence: ds?.text }, alive: true });
         } catch {
@@ -236,13 +242,17 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         const out: RuleRow[] = [];
         for (const e of this.state.rules) {
             let condition = '';
-            if (e.mode === 'text') {
+            if (e.row.type === 'gap') {
+                condition = '';
+            } else if (e.mode === 'text') {
                 condition = e.text;
             } else if (e.cond) {
                 condition = (await this.send('printRule', { condition: e.cond })).text ?? '';
             }
             out.push({
                 ...e.row,
+                outputTitle: e.row.type !== 'gap' && e.row.outputTitle,
+                minLengthMin: Number(e.row.minLengthMin) || 0,
                 leadMin: Number(e.row.leadMin) || 0,
                 trailMin: Number(e.row.trailMin) || 0,
                 mergeGapMin: Number(e.row.mergeGapMin) || 0,
@@ -273,6 +283,12 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         const cur = this.cur();
         const hasCond = !!cur && (cur.cond !== undefined || cur.text.trim() !== '');
         const name = this.t(tpl.name);
+        if (tpl.rule.type === 'gap') {
+            // die Bedingung bleibt stehen, Lücken-Regeln beachten sie nicht
+            this.setState({ message: `${this.t('Vorlage angewendet')}: ${name}` });
+            this.update(x => ({ ...x, row: { ...x.row, ...tpl.rule, source: x.row.source } }));
+            return;
+        }
         if (
             hasCond &&
             !window.confirm(`${this.t('Vorlage anwenden? Die vorhandene Bedingung wird ersetzt.')}\n\n${name}`)
@@ -282,7 +298,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         this.setState({ message: `${this.t('Vorlage angewendet')}: ${name}` });
         this.update(x => ({
             ...x,
-            row: { ...x.row, ...tpl.rule },
+            row: { ...x.row, type: 'window', ...tpl.rule },
             text: String(tpl.rule.condition ?? ''),
             cond: undefined,
             mode: 'text',
@@ -302,6 +318,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         const { t } = this;
         const e = this.cur();
+        const sources = this.state.rules.filter(r => r !== e && r.row.type !== 'gap' && r.row.id);
         const setRow = (patch: Partial<RuleRow>): void => this.update(x => ({ ...x, row: { ...x.row, ...patch } }));
         return (
             <StyledEngineProvider injectFirst>
@@ -433,15 +450,28 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                         sx={{ width: { xs: '100%', sm: 'auto' } }}
                                         onChange={ev => setRow({ name: ev.target.value })}
                                     />
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                checked={!!e.row.outputTitle}
-                                                onChange={ev => setRow({ outputTitle: ev.target.checked })}
-                                            />
-                                        }
-                                        label={t('Titel ausgeben')}
-                                    />
+                                    <TextField
+                                        select
+                                        size="small"
+                                        label={t('Regelart')}
+                                        value={e.row.type === 'gap' ? 'gap' : 'window'}
+                                        sx={{ minWidth: { xs: '100%', sm: 200 } }}
+                                        onChange={ev => setRow({ type: ev.target.value as RuleRow['type'] })}
+                                    >
+                                        <MenuItem value="window">{t('Termine')}</MenuItem>
+                                        <MenuItem value="gap">{t('Freie Zeiten (Lücken)')}</MenuItem>
+                                    </TextField>
+                                    {e.row.type !== 'gap' && (
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={!!e.row.outputTitle}
+                                                    onChange={ev => setRow({ outputTitle: ev.target.checked })}
+                                                />
+                                            }
+                                            label={t('Titel ausgeben')}
+                                        />
+                                    )}
                                     <Button
                                         color="error"
                                         onClick={() =>
@@ -458,122 +488,159 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                         {t('Regel löschen')}
                                     </Button>
                                 </Stack>
-                                <Box
-                                    sx={{
-                                        mt: 2,
-                                        display: 'grid',
-                                        gap: 2,
-                                        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' },
-                                    }}
-                                >
-                                    <TextField
-                                        size="small"
-                                        type="number"
-                                        label={t('Vorlauf (min)')}
-                                        value={e.row.leadMin}
-                                        onChange={ev => setRow({ leadMin: Number(ev.target.value) })}
-                                    />
-                                    <TextField
-                                        size="small"
-                                        type="number"
-                                        label={t('Nachlauf (min)')}
-                                        value={e.row.trailMin}
-                                        onChange={ev => setRow({ trailMin: Number(ev.target.value) })}
-                                    />
-                                    <TextField
-                                        size="small"
-                                        label={t('Anker Beginn (HH:MM)')}
-                                        value={e.row.anchorStart}
-                                        onChange={ev => setRow({ anchorStart: ev.target.value })}
-                                    />
-                                    <TextField
-                                        size="small"
-                                        label={t('Anker Ende (HH:MM)')}
-                                        value={e.row.anchorEnd}
-                                        onChange={ev => setRow({ anchorEnd: ev.target.value })}
-                                    />
-                                    <TextField
-                                        size="small"
-                                        type="number"
-                                        label={t('Zusammenfassen bis Lücke (min)')}
-                                        value={e.row.mergeGapMin}
-                                        onChange={ev => setRow({ mergeGapMin: Number(ev.target.value) })}
-                                    />
-                                </Box>
-                                <Typography
-                                    variant="h6"
-                                    sx={{ mt: 3 }}
-                                >
-                                    {t('Bedingung')}
-                                </Typography>
-                                <Tabs
-                                    value={e.mode}
-                                    onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
-                                    sx={{ mb: 1 }}
-                                >
-                                    <Tab
-                                        value="builder"
-                                        label={t('Baukasten')}
-                                    />
-                                    <Tab
-                                        value="text"
-                                        label={t('Text')}
-                                    />
-                                </Tabs>
-                                {e.mode === 'builder' ? (
-                                    e.cond ? (
-                                        <>
-                                            <ConditionEditor
-                                                cond={e.cond}
-                                                t={t}
-                                                onChange={c => this.update(x => ({ ...x, cond: c }))}
-                                                onRemove={() => this.update(x => ({ ...x, cond: undefined }))}
-                                            />
-                                            {!('items' in e.cond) && (
-                                                <Button
-                                                    size="small"
-                                                    onClick={() =>
-                                                        this.update(x => ({
-                                                            ...x,
-                                                            cond: { op: 'and', items: [x.cond!, newLeaf()] },
-                                                        }))
-                                                    }
-                                                >
-                                                    + {t('UND')}
-                                                </Button>
-                                            )}
-                                        </>
-                                    ) : (
-                                        <Stack
-                                            direction="row"
-                                            spacing={2}
-                                            useFlexGap
-                                            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                {e.row.type === 'gap' ? (
+                                    <Box
+                                        sx={{
+                                            mt: 2,
+                                            display: 'grid',
+                                            gap: 2,
+                                            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' },
+                                        }}
+                                    >
+                                        <TextField
+                                            select
+                                            size="small"
+                                            label={t('Quellregel')}
+                                            value={sources.some(r => r.row.id === e.row.source) ? e.row.source : ''}
+                                            onChange={ev => setRow({ source: ev.target.value })}
                                         >
-                                            <Typography color="text.secondary">
-                                                {t('Alle Termine (keine Bedingung)')}
-                                            </Typography>
-                                            <Button
-                                                size="small"
-                                                onClick={() => this.update(x => ({ ...x, cond: newLeaf() }))}
-                                            >
-                                                + {t('Bedingung hinzufügen')}
-                                            </Button>
-                                        </Stack>
-                                    )
+                                            {sources.map((r, i) => (
+                                                <MenuItem
+                                                    key={i}
+                                                    value={r.row.id}
+                                                >
+                                                    {r.row.name || r.row.id}
+                                                </MenuItem>
+                                            ))}
+                                        </TextField>
+                                        <TextField
+                                            size="small"
+                                            type="number"
+                                            label={t('Mindestlänge (min)')}
+                                            value={e.row.minLengthMin}
+                                            onChange={ev => setRow({ minLengthMin: Number(ev.target.value) })}
+                                        />
+                                    </Box>
                                 ) : (
-                                    <TextField
-                                        fullWidth
-                                        multiline
-                                        minRows={3}
-                                        value={e.text}
-                                        onChange={ev => void this.onText(ev.target.value)}
-                                        error={!!e.textError}
-                                        helperText={
-                                            e.textError ||
-                                            `${t('z. B.')} ${this.lang === 'de' ? 'titel enthält "Eigen" und nicht ganztägig' : 'title contains "Eigen" and not all-day'}`
-                                        }
-                                    />
+                                    <>
+                                        <Box
+                                            sx={{
+                                                mt: 2,
+                                                display: 'grid',
+                                                gap: 2,
+                                                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' },
+                                            }}
+                                        >
+                                            <TextField
+                                                size="small"
+                                                type="number"
+                                                label={t('Vorlauf (min)')}
+                                                value={e.row.leadMin}
+                                                onChange={ev => setRow({ leadMin: Number(ev.target.value) })}
+                                            />
+                                            <TextField
+                                                size="small"
+                                                type="number"
+                                                label={t('Nachlauf (min)')}
+                                                value={e.row.trailMin}
+                                                onChange={ev => setRow({ trailMin: Number(ev.target.value) })}
+                                            />
+                                            <TextField
+                                                size="small"
+                                                label={t('Anker Beginn (HH:MM)')}
+                                                value={e.row.anchorStart}
+                                                onChange={ev => setRow({ anchorStart: ev.target.value })}
+                                            />
+                                            <TextField
+                                                size="small"
+                                                label={t('Anker Ende (HH:MM)')}
+                                                value={e.row.anchorEnd}
+                                                onChange={ev => setRow({ anchorEnd: ev.target.value })}
+                                            />
+                                            <TextField
+                                                size="small"
+                                                type="number"
+                                                label={t('Zusammenfassen bis Lücke (min)')}
+                                                value={e.row.mergeGapMin}
+                                                onChange={ev => setRow({ mergeGapMin: Number(ev.target.value) })}
+                                            />
+                                        </Box>
+                                        <Typography
+                                            variant="h6"
+                                            sx={{ mt: 3 }}
+                                        >
+                                            {t('Bedingung')}
+                                        </Typography>
+                                        <Tabs
+                                            value={e.mode}
+                                            onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
+                                            sx={{ mb: 1 }}
+                                        >
+                                            <Tab
+                                                value="builder"
+                                                label={t('Baukasten')}
+                                            />
+                                            <Tab
+                                                value="text"
+                                                label={t('Text')}
+                                            />
+                                        </Tabs>
+                                        {e.mode === 'builder' ? (
+                                            e.cond ? (
+                                                <>
+                                                    <ConditionEditor
+                                                        cond={e.cond}
+                                                        t={t}
+                                                        onChange={c => this.update(x => ({ ...x, cond: c }))}
+                                                        onRemove={() => this.update(x => ({ ...x, cond: undefined }))}
+                                                    />
+                                                    {!('items' in e.cond) && (
+                                                        <Button
+                                                            size="small"
+                                                            onClick={() =>
+                                                                this.update(x => ({
+                                                                    ...x,
+                                                                    cond: { op: 'and', items: [x.cond!, newLeaf()] },
+                                                                }))
+                                                            }
+                                                        >
+                                                            + {t('UND')}
+                                                        </Button>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <Stack
+                                                    direction="row"
+                                                    spacing={2}
+                                                    useFlexGap
+                                                    sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                                >
+                                                    <Typography color="text.secondary">
+                                                        {t('Alle Termine (keine Bedingung)')}
+                                                    </Typography>
+                                                    <Button
+                                                        size="small"
+                                                        onClick={() => this.update(x => ({ ...x, cond: newLeaf() }))}
+                                                    >
+                                                        + {t('Bedingung hinzufügen')}
+                                                    </Button>
+                                                </Stack>
+                                            )
+                                        ) : (
+                                            <TextField
+                                                fullWidth
+                                                multiline
+                                                minRows={3}
+                                                value={e.text}
+                                                onChange={ev => void this.onText(ev.target.value)}
+                                                error={!!e.textError}
+                                                helperText={
+                                                    e.textError ||
+                                                    `${t('z. B.')} ${this.lang === 'de' ? 'titel enthält "Eigen" und nicht ganztägig' : 'title contains "Eigen" and not all-day'}`
+                                                }
+                                            />
+                                        )}
+                                    </>
                                 )}
                                 <Stack
                                     direction="row"
@@ -610,7 +677,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                         variant="caption"
                                         color="text.secondary"
                                     >
-                                        {t('ersetzt die Bedingung (und ggf. Vorlauf/Anker)')}
+                                        {e.row.type === 'gap'
+                                            ? ''
+                                            : t('ersetzt die Bedingung (und ggf. Vorlauf/Anker)')}
                                     </Typography>
                                 </Stack>
                                 {this.renderPreview()}

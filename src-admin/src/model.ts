@@ -15,6 +15,10 @@ export interface RuleRow {
     anchorEnd: string;
     mergeGapMin: number;
     outputTitle: boolean;
+    /** 'gap' = Lücken-Regel (freie Zeiten zwischen den Fenstern von `source`) */
+    type: 'window' | 'gap';
+    source: string;
+    minLengthMin: number;
 }
 
 export type Kind = 'text' | 'bool' | 'number' | 'date';
@@ -100,6 +104,9 @@ export function emptyRule(): RuleRow {
         anchorEnd: '',
         mergeGapMin: 0,
         outputTitle: false,
+        type: 'window',
+        source: '',
+        minLengthMin: 0,
     };
 }
 
@@ -112,6 +119,12 @@ export const TEMPLATES: { id: string; name: string; desc: string; rule: Partial<
         name: 'Titel enthält …',
         desc: 'Bedingung: Titel enthält "" (Wert eintragen)',
         rule: { condition: 'title contains ""' },
+    },
+    {
+        id: 'vacancy',
+        name: 'Längerer Leerstand',
+        desc: 'Lücken-Regel: freie Zeiten ab 52 h (Quellregel auswählen)',
+        rule: { type: 'gap', source: '', minLengthMin: 3120 },
     },
     {
         id: 'stay',

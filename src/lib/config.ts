@@ -31,6 +31,12 @@ export function storedUrlReply(from: string, url: string): { text: string } {
  */
 export function normalizeRule(raw: Rule, errors: string[]): Rule {
     const r = { ...raw } as unknown as { id: string; condition?: unknown };
+    if ((r as { type?: unknown }).type === '') {
+        delete (r as { type?: unknown }).type;
+    }
+    if ((r as { type?: unknown }).type === 'gap') {
+        delete r.condition;
+    }
     if (typeof r.condition === 'string') {
         const t = r.condition.trim();
         delete r.condition;
@@ -43,7 +49,7 @@ export function normalizeRule(raw: Rule, errors: string[]): Rule {
             }
         }
     }
-    for (const k of ['leadMin', 'trailMin', 'mergeGapMin'] as const) {
+    for (const k of ['leadMin', 'trailMin', 'mergeGapMin', 'minLengthMin'] as const) {
         const v = (r as Record<string, unknown>)[k];
         if (v !== undefined) {
             (r as Record<string, unknown>)[k] = Number(v) || 0;
@@ -60,6 +66,16 @@ export function prepareRules(raw: Rule[]): { rules: Rule[]; errors: string[] } {
     });
     const checked = checkRules(parsed.map(p => p.rule));
     const all = parsed.map((p, i) => [...p.errors, ...checked[i]]);
+    // eine Luecken-Regel ist ohne verwendbare Quelle ebenfalls unbrauchbar
+    parsed.forEach(({ rule }, i) => {
+        if (rule.type !== 'gap' || all[i].length) {
+            return;
+        }
+        const source = parsed.findIndex(p => p.rule.id === rule.source);
+        if (all[source].length) {
+            all[i].push(`Rule "${rule.id}": source rule "${rule.source}" is invalid`);
+        }
+    });
     return { rules: parsed.filter((_, i) => !all[i].length).map(p => p.rule), errors: all.flat() };
 }
 
@@ -71,9 +87,11 @@ export function retentionDays(value: unknown): number {
 
 /**
  * Wie weit zurueck Termine aufgeloest werden: mindestens so weit, dass Nachlauf und End-Anker (ein Tag Reserve)
- * noch wirken, auch wenn vergangene Termine kuerzer behalten werden sollen.
+ * noch wirken, auch wenn vergangene Termine kuerzer behalten werden sollen. Luecken-Regeln brauchen zusaetzlich
+ * ihre Mindestlaenge: ein davor beendetes Fenster darf nicht fehlen, sonst gaelte eine kurze Luecke als offen.
  */
 export function lookbackDays(retention: number, rules: Rule[]): number {
     const trail = Math.max(0, ...rules.map(r => Number(r?.trailMin) || 0));
-    return Math.max(retention, Math.min(3650, Math.ceil(trail / 1440) + 1));
+    const gap = Math.max(0, ...rules.map(r => (r?.type === 'gap' ? Number(r.minLengthMin) || 0 : 0)));
+    return Math.max(retention, Math.min(3650, Math.ceil((trail + gap) / 1440) + 1));
 }

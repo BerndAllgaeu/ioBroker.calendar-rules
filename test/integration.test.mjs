@@ -6,7 +6,14 @@ import { tests } from '@iobroker/testing';
 import { expect } from 'chai';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ics = readFileSync(path.join(root, 'test/fixtures/belegung.ics'), 'utf8');
+// Die Termine der Fixture wandern mit: ihr erster Tag (04.12.2026) liegt immer eine Woche nach heute
+const DAY = 86400000;
+const today = new Date();
+const arrival = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7, 14);
+const shift = Math.round((Date.UTC(arrival.getFullYear(), arrival.getMonth(), arrival.getDate()) - Date.UTC(2026, 11, 4)) / DAY);
+const ics = readFileSync(path.join(root, 'test/fixtures/belegung.ics'), 'utf8').replace(/\b(2026|2027)(\d\d)(\d\d)\b/g, (_, y, m, d) =>
+    new Date(Date.UTC(Number(y), Number(m) - 1, Number(d) + shift)).toISOString().slice(0, 10).replaceAll('-', ''),
+);
 let mode = 'ok';
 const server = http.createServer((req, res) => {
     if (mode !== 'ok') { res.writeHead(500).end(); return; }
@@ -27,7 +34,7 @@ async function waitFor(harness, id, pred, ms = 20000) {
     }
 }
 
-// "jetzt" liegt fuer die Fixture bei 2026-12-06; die Regel wird daher gegen feste Termine geprueft, nicht gegen active.
+// Geprueft wird gegen den verschobenen Anreisetag, nicht gegen active.
 tests.integration(root, {
     allowedExitCodes: [11],
     defineAdditionalTests({ suite }) {
@@ -44,6 +51,7 @@ tests.integration(root, {
                         rules: [
                             { enabled: true, id: 'belegung', name: 'Belegung', condition: 'ganztägig und nicht status ist "CANCELLED"', leadMin: 360, anchorStart: '14:00', anchorEnd: '10:00' },
                             { enabled: true, id: 'kaputt', name: 'Kaputt', condition: 'titel ist' },
+                            { enabled: true, id: 'frei', name: 'Frei', type: 'gap', source: 'belegung', minLengthMin: 60 },
                         ],
                     },
                 });
@@ -62,7 +70,7 @@ tests.integration(root, {
                 expect(await waitFor(harness, 'calendar.status', v => v === 'ok')).to.equal('ok');
                 expect(await stateVal(harness, 'calendar.eventCount')).to.be.greaterThan(2);
                 const start = await waitFor(harness, 'rules.belegung.eventStart', v => !!v);
-                expect(start).to.match(/^2026-12-04T13:00:00/);
+                expect(start).to.equal(arrival.toISOString());
                 expect(await stateVal(harness, 'rules.belegung.count')).to.equal(1);
                 expect(await stateVal(harness, 'status.summary')).to.equal('ok');
             });
@@ -75,6 +83,13 @@ tests.integration(root, {
             it('liefert keinen Titel ohne outputTitle und verwirft fehlerhafte Regeln', async () => {
                 expect(await stateVal(harness, 'rules.belegung.title')).to.equal(undefined);
                 expect(await stateVal(harness, 'rules.kaputt.active')).to.equal(undefined);
+            });
+
+            it('rechnet die Luecken-Regel aus den Fenstern der Quelle', async () => {
+                // ein Fenster in der Quelle: davor und danach je eine offene Luecke
+                expect(await waitFor(harness, 'rules.frei.count', v => v === 2)).to.equal(2);
+                expect(await stateVal(harness, 'rules.frei.active')).to.be.a('boolean');
+                expect(await stateVal(harness, 'rules.frei.title')).to.equal(undefined);
             });
 
             it('Ausfall der Quelle: degraded, dann error, Regeln bleiben', async function () {

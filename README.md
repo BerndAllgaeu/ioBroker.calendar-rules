@@ -87,6 +87,14 @@ duration > 2 h and start-weekday in (sat, sun)
 
 Lead/trail time is in minutes (negative shortens). **Anchors** (`HH:MM`) place all-day events on a time of day, e.g. arrival 14:00, departure 10:00. **Merge gap** joins windows with a gap ≤ value; 0 joins overlapping and adjacent windows.
 
+### Gap rules (free periods)
+
+A gap rule has no condition of its own. It is active in the free periods between the windows of another rule (the **source rule**, including its lead and trail time and merge gap), for example to lower the heating during a longer vacancy. **Minimum length** ignores shorter gaps. It publishes the same states as other rules (`phase` is `event` while active).
+
+- Without data (no successful fetch yet, calendar or source rule disabled) it is never active; with outdated data the last known state applies.
+- Before the first and after the last known window the gap is open: `start` or `end` is empty. An empty calendar is therefore free.
+- The source must not be a gap rule.
+
 ### Preview and validation (`sendTo`)
 
 Replies with text are in English; send `lang: "de"` for German.
@@ -95,8 +103,8 @@ Replies with text are in English; send `lang: "de"` for German.
 |---|---|---|
 | `parseRule` | `{ text }` | `{ condition }` or `{ error, pos }` |
 | `printRule` | `{ condition, lang? }` | `{ text }` |
-| `previewRule` | `{ rule, days?, withMisses? }` | hits with window, non-matches with reasons (default 365 days) |
-| `describeRule` | `{ rule }` | plain-language sentence |
+| `previewRule` | `{ rule, rules?, days?, withMisses? }` (`rules`: unsaved rules in which a gap rule finds its source) | hits with window, non-matches with reasons (default 365 days) |
+| `describeRule` | `{ rule, rules? }` | plain-language sentence |
 | `validateRules` | `{ rules }` | `{ errors }` |
 | `templates` | – | ready-made rules |
 
@@ -106,6 +114,9 @@ Replies with text are in English; send `lang: "de"` for German.
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- New rule type "gap": active in longer free periods between the windows of another rule
+
 ### 0.5.10 (2026-12-10)
 - The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons
 

@@ -40,6 +40,12 @@ export interface Rule {
     id: string;
     name: string;
     enabled?: boolean;
+    /** 'gap' = Luecken-Regel: aktiv in den freien Zeiten zwischen den Fenstern der Regel `source`; sonst Termin-Regel */
+    type?: 'window' | 'gap';
+    /** nur Luecken-Regel: ID der Termin-Regel, deren Fenster umgekehrt werden */
+    source?: string;
+    /** nur Luecken-Regel: kuerzere Luecken (Minuten) zaehlen nicht */
+    minLengthMin?: number;
     condition?: Condition;
     leadMin?: number;
     trailMin?: number;
@@ -91,6 +97,14 @@ export function checkRules(rules: Rule[]): string[][] {
         if (typeof r.name !== 'string' || !r.name.trim()) {
             errors.push(`${tag}: name missing`);
         }
+        if (r.type !== undefined && r.type !== 'window' && r.type !== 'gap') {
+            errors.push(`${tag}: unknown rule type "${String(r.type)}"`);
+        }
+        if (r.type === 'gap') {
+            // Bedingung, Anker usw. gelten fuer Luecken-Regeln nicht und werden nicht geprueft
+            checkSource(r, rules, tag, errors);
+            return errors;
+        }
         for (const a of [r.anchorStart, r.anchorEnd]) {
             if (a && !TIME_RE.test(a)) {
                 errors.push(`${tag}: anchor "${a}" is not a time (HH:MM)`);
@@ -101,6 +115,22 @@ export function checkRules(rules: Rule[]): string[][] {
         }
         return errors;
     });
+}
+
+function checkSource(rule: Rule, rules: Rule[], tag: string, errors: string[]): void {
+    const source = rules.find(r => r.id === rule.source);
+    if (!rule.source) {
+        errors.push(`${tag}: source rule missing`);
+    } else if (rule.source === rule.id) {
+        errors.push(`${tag}: a gap rule cannot use itself as source`);
+    } else if (!source) {
+        errors.push(`${tag}: source rule "${rule.source}" does not exist`);
+    } else if (source.type === 'gap') {
+        errors.push(`${tag}: source rule "${rule.source}" is a gap rule`);
+    }
+    if ((rule.minLengthMin ?? 0) < 0) {
+        errors.push(`${tag}: minimum length must not be negative`);
+    }
 }
 
 export function validateRules(rules: Rule[]): string[] {
@@ -423,6 +453,80 @@ export interface RuleResult {
 export interface EvalOptions {
     /** Fenster, die in [now, now + listDays] liegen, kommen in `list` (Standard 14) */
     listDays?: number;
+    /** alle Regeln; Luecken-Regeln suchen darin ihre Quelle */
+    rules?: Rule[];
+    /** false = noch nie Kalenderdaten erhalten oder Kalender deaktiviert: Luecken-Regeln bleiben inaktiv */
+    hasData?: boolean;
+}
+
+/* ---------- Luecken ---------- */
+
+/** Freie Zeit; null = offen (vor dem ersten bzw. nach dem letzten bekannten Fenster) */
+export interface Gap {
+    start: number | null;
+    end: number | null;
+}
+
+/**
+ * Freie Zeiten zwischen den Fenstern der Quellregel, die mindestens `minLengthMin` lang sind.
+ * Offene Luecken gelten als beliebig lang. Ohne Daten oder bei fehlender/deaktivierter Quelle: keine.
+ */
+export function gapsFor(rule: Rule, events: SourceEvent[], opts: EvalOptions = {}): Gap[] {
+    const source = opts.rules?.find(r => r.id === rule.source && r.type !== 'gap');
+    if (opts.hasData === false || rule.enabled === false || !source || source.enabled === false) {
+        return [];
+    }
+    const out: Gap[] = [];
+    const min = (rule.minLengthMin ?? 0) * MIN;
+    let free: number | null = null;
+    for (const w of windowsFor(source, events)) {
+        // Fenster koennen sich ueberlappen (negativer Zusammenfass-Abstand), daher das spaeteste Ende fuehren
+        if (free === null || (w.start > free && w.start - free >= min)) {
+            out.push({ start: free, end: w.start });
+        }
+        free = Math.max(free ?? w.end, w.end);
+    }
+    out.push({ start: free, end: null });
+    return out;
+}
+
+function evaluateGapRule(rule: Rule, events: SourceEvent[], now: number, opts: EvalOptions): RuleResult {
+    const gaps = gapsFor(rule, events, opts);
+    const from = (g: Gap): number => g.start ?? -Infinity;
+    const to = (g: Gap): number => g.end ?? Infinity;
+    const current = gaps.find(g => now >= from(g) && now < to(g));
+    const upcoming = gaps.filter(g => from(g) > now);
+    const past = gaps.filter(g => to(g) <= now);
+    const shown = current ?? upcoming[0];
+    const next = current ? upcoming[0] : upcoming[1];
+    const bounds = gaps.flatMap(g => [from(g), to(g)]).filter(t => t > now && t < Infinity);
+    const horizon = now + (opts.listDays ?? 14) * DAY;
+    const phase = (g: Gap): Phase => (g === current ? 'event' : 'none');
+    return {
+        id: rule.id,
+        name: rule.name,
+        active: !!current,
+        phase: current ? 'event' : 'none',
+        start: shown?.start ?? null,
+        end: shown?.end ?? null,
+        eventStart: shown?.start ?? null,
+        eventEnd: shown?.end ?? null,
+        title: '',
+        nextStart: next?.start ?? null,
+        nextEnd: next?.end ?? null,
+        previousEnd: past.length ? past[past.length - 1].end : null,
+        count: gaps.length,
+        list: gaps
+            .filter(g => to(g) > now && from(g) <= horizon)
+            .map(g => ({
+                start: iso(g.start),
+                end: iso(g.end),
+                eventStart: iso(g.start),
+                eventEnd: iso(g.end),
+                phase: phase(g),
+            })),
+        nextBoundary: bounds.length ? Math.min(...bounds) : null,
+    };
 }
 
 export function windowsFor(rule: Rule, events: SourceEvent[]): MergedWindow[] {
@@ -440,6 +544,9 @@ export function windowsFor(rule: Rule, events: SourceEvent[]): MergedWindow[] {
 }
 
 export function evaluateRule(rule: Rule, events: SourceEvent[], now: number, opts: EvalOptions = {}): RuleResult {
+    if (rule.type === 'gap') {
+        return evaluateGapRule(rule, events, now, opts);
+    }
     const wins = windowsFor(rule, events);
     const current = wins.find(w => now >= w.start && now < w.end);
     const upcoming = wins.filter(w => w.start > now);
@@ -519,5 +626,5 @@ export function evaluateRule(rule: Rule, events: SourceEvent[], now: number, opt
 }
 
 export function evaluateAll(rules: Rule[], events: SourceEvent[], now: number, opts: EvalOptions = {}): RuleResult[] {
-    return rules.filter(r => r.enabled !== false).map(r => evaluateRule(r, events, now, opts));
+    return rules.filter(r => r.enabled !== false).map(r => evaluateRule(r, events, now, { rules, ...opts }));
 }

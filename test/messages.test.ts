@@ -59,7 +59,7 @@ test('validateRules, describeRule, templates, previewAll, unbekannt', () => {
         call('describeRule', { rule: { id: 'a', name: 'A', leadMin: 60 }, lang: 'de' }).text,
         /Kalender Buchungen.*1 h vor/,
     );
-    assert.equal(call('templates').length, 4);
+    assert.equal(call('templates').length, 5);
     assert.equal(call('previewAll', { lang: 'de' }).result, 'Keine gültigen Regeln.');
     assert.equal(call('previewAll').result, 'No valid rules.');
     const withRule = handleCommand(

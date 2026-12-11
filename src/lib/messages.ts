@@ -8,6 +8,8 @@ export interface CommandContext {
     rules: Rule[];
     calendarName: string;
     now: number;
+    /** false = noch keine Kalenderdaten; Standard true */
+    hasData?: boolean;
 }
 
 /** sendTo-Befehle von Admin und Skripten: reine Funktion, schreibt keine States. */
@@ -37,21 +39,28 @@ export function handleCommand(command: string, message: unknown, ctx: CommandCon
         case 'previewRule': {
             const errs: string[] = [];
             const rule = normalizeRule(m.rule as Rule, errs);
+            // Luecken-Regeln brauchen ihre Quelle: die mitgeschickten (ungespeicherten) Regeln, sonst die laufenden
+            const others = Array.isArray(m.rules) ? (m.rules as Rule[]).map(r => normalizeRule(r, [])) : ctx.rules;
             if (command === 'describeRule') {
-                return { text: describeRule(rule, ctx.calendarName, lang), errors: errs };
+                return { text: describeRule(rule, ctx.calendarName, lang, others), errors: errs };
             }
-            const errors = [...errs, ...validateRules([rule])];
+            const source = rule.type === 'gap' ? others.find(r => r.id === rule.source && r.id !== rule.id) : undefined;
+            // die Quelle zuerst pruefen: ihre Fehler gehoeren auch zur Vorschau der Luecken-Regel
+            const errors = [...errs, ...validateRules(source ? [source, rule] : [rule])];
             return {
                 errors,
                 ...(errors.length
                     ? {}
-                    : preview(rule, ctx.events, ctx.now, Number(m.days) || 365, m.withMisses !== false, lang)),
+                    : preview(rule, ctx.events, ctx.now, Number(m.days) || 365, m.withMisses !== false, lang, {
+                          rules: others,
+                          hasData: ctx.hasData,
+                      })),
             };
         }
         case 'previewAll': {
             const lines = ctx.rules.map(
                 r =>
-                    `${r.name}: ${preview(r, ctx.events, ctx.now, 365, false).count} ${lang === 'de' ? 'Fenster in 365 Tagen' : 'windows in 365 days'}. ${describeRule(r, ctx.calendarName, lang)}`,
+                    `${r.name}: ${preview(r, ctx.events, ctx.now, 365, false, lang, ctx).count} ${lang === 'de' ? 'Fenster in 365 Tagen' : 'windows in 365 days'}. ${describeRule(r, ctx.calendarName, lang, ctx.rules)}`,
             );
             return { result: lines.join('\n') || (lang === 'de' ? 'Keine gültigen Regeln.' : 'No valid rules.') };
         }

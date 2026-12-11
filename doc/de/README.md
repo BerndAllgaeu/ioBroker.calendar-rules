@@ -58,6 +58,14 @@ dauer > 2 h und beginn-wochentag in (sa, so)
 
 Vorlauf/Nachlauf in Minuten (negativ verkürzt). **Anker** (`HH:MM`) legen ganztägige Termine auf eine Uhrzeit, z. B. Anreise 14:00, Abreise 10:00. **Zusammenfassen** verbindet Fenster mit Lücke ≤ Wert; Standard 0 verbindet überlappende und nahtlose Fenster.
 
+### Lücken-Regeln (freie Zeiten)
+
+Eine Lücken-Regel hat keine eigene Bedingung. Sie ist in den freien Zeiten zwischen den Fenstern einer anderen Regel aktiv (der **Quellregel**, samt Vor-/Nachlauf und Zusammenfassen), etwa um bei längerem Leerstand die Heizung weiter abzusenken. Die **Mindestlänge** blendet kürzere Lücken aus. Sie liefert dieselben States wie andere Regeln (`phase` ist `event`, solange sie aktiv ist).
+
+- Ohne Daten (noch kein erfolgreicher Abruf, Kalender oder Quellregel deaktiviert) ist sie nie aktiv; bei veralteten Daten gilt der letzte bekannte Stand.
+- Vor dem ersten und nach dem letzten bekannten Fenster ist die Lücke offen: `start` bzw. `end` ist leer. Ein leerer Kalender gilt also als frei.
+- Die Quelle darf keine Lücken-Regel sein.
+
 ### Vorschau und Prüfung (`sendTo`)
 
 Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States. Texte in den Antworten sind englisch; mit `lang: "de"` deutsch.
@@ -66,8 +74,8 @@ Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States. Texte 
 |---|---|---|
 | `parseRule` | `{ text }` | `{ condition }` oder `{ error, pos }` |
 | `printRule` | `{ condition, lang? }` | `{ text }` |
-| `previewRule` | `{ rule, days?, withMisses? }` | Treffer mit Fenster, Nichttreffer mit Begründung je Bedingung |
-| `describeRule` | `{ rule }` | Klartext-Satz |
+| `previewRule` | `{ rule, rules?, days?, withMisses? }` (`rules`: ungespeicherte Regeln, in denen eine Lücken-Regel ihre Quelle findet) | Treffer mit Fenster, Nichttreffer mit Begründung je Bedingung |
+| `describeRule` | `{ rule, rules? }` | Klartext-Satz |
 | `validateRules` | `{ rules }` | `{ errors }` |
 | `templates` | – | Vorlagen als fertige Regeln |
 
