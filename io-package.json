@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.5.10",
+    "version": "0.6.0",
     "news": {
+      "0.6.0": {
+        "en": "Add a timeline and point-in-time explanation across all rules, including unsaved edits and gaps\nNew rule type \"gap\": active in longer free periods between the windows of another rule\nThe timeline shows the whole period on narrow screens",
+        "de": "Neue Zeitleiste über alle Regeln mit Erklärung zu einem Zeitpunkt, auch für ungespeicherte Änderungen und Lücken\nNeue Regelart „Lücke“: aktiv in längeren freien Zeiten zwischen den Fenstern einer anderen Regel\nDie Zeitleiste zeigt auf schmalen Bildschirmen den ganzen Zeitraum",
+        "ru": "Добавьте хронологию и пояснения на определенный момент времени ко всем правилам, включая несохраненные правки и пробелы\nНовый тип правила «разрыв»: действует в течение более длительного свободного времени между окнами другого правила\nХронология показывает весь период на узких экранах",
+        "pt": "Explique todas as regras em um cronograma, incluindo edições e lacunas não salvas\nNovo tipo de regra “gap”: ativa em períodos livres entre as janelas de outra regra\nO cronograma mostra todo o período em telas estreitas",
+        "nl": "Voeg een tijdlijn en een toelichting op het juiste tijdstip toe voor alle regels, inclusief niet-opgeslagen bewerkingen en hiaten\nNieuw regeltype „gap”: actief tijdens langere vrije periodes tussen de vensters van een andere regel\nDe tijdlijn toont de hele periode op smalle schermen",
+        "fr": "Ajoutez un calendrier et une explication à toutes les règles, y compris les modifications non enregistrées\nNouveau type de règle « gap » : actif pendant de longues périodes entre deux règles\nLa chronologie montre toute la période sur écran étroit",
+        "it": "Aggiungere una cronologia e una spiegazione a tutte le regole, incluse modifiche e lacune\nNuova regola «gap»: attiva più a lungo tra le finestre di un'altra regola\nLa timeline mostra l'intero periodo su schermi",
+        "es": "Añada una explicación cronológica y puntual de todas las reglas, incluidas las ediciones sin guardar y los huecos\nNuevo tipo de regla «brecha»: activa en períodos libres más largos entre los plazos de otra regla\nLa cronología muestra todo el período en pantallas estrechas",
+        "pl": "Dodawanie osi czasu i wyjaśnienia punktowego dla wszystkich reguł, w tym niezapisanych edycji i luk\nNowy typ reguły „gap”: aktywny w dłuższych wolnych okresach między oknami innej reguły\nOś czasu pokazuje cały okres na wąskich ekranach",
+        "uk": "Додайте часову шкалу та пояснення точки часу для всіх правил, включаючи незбережені редагування та прогалини\nНовий тип правила «розрив»: активний у більш тривалих вільних періодах між вікнами іншого правила\nХронологія показує весь період на вузьких екранах",
+        "zh-cn": "为所有规则添加时间表和时间点解释，包括未保存的编辑和间隙\n新规则类型 “间隔”：在另一条规则的窗口之间的较长空闲期内有效\n时间轴在窄屏幕上显示整个时期"
+      },
       "0.5.10": {
         "en": "The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons",
         "de": "Der Tab „Kalender-Regeln“ passt auf schmale Bildschirme: Felder in voller Breite, Vorschau als Karten, Regelreiter mit Blätterpfeilen",
@@ -80,19 +93,6 @@
         "ru": "ID правил должны быть уникальными без учёта регистра",
         "uk": "ID правил мають бути унікальними без урахування регістру",
         "zh-cn": "规则 ID 不区分大小写必须唯一"
-      },
-      "0.5.4": {
-        "de": "Regelsyntax auch auf Englisch, Admin-Tab in allen Sprachen, fehlende Zwischenobjekte ergänzt, Zugangsdaten aus Fehlermeldungen entfernt",
-        "en": "Rule syntax also in English, admin tab in all languages, missing parent objects added, credentials removed from error messages",
-        "es": "Sintaxis de reglas también en inglés, pestaña de admin en todos los idiomas, objetos padre añadidos, credenciales eliminadas de los errores",
-        "fr": "Syntaxe des règles aussi en anglais, onglet admin dans toutes les langues, objets parents ajoutés, identifiants retirés des messages d'erreur",
-        "it": "Sintassi delle regole anche in inglese, scheda admin in tutte le lingue, oggetti padre aggiunti, credenziali rimosse dai messaggi di errore",
-        "nl": "Regelsyntaxis ook in het Engels, admin-tab in alle talen, ontbrekende bovenliggende objecten toegevoegd, inloggegevens uit foutmeldingen verwijderd",
-        "pl": "Składnia reguł także po angielsku, karta admina we wszystkich językach, dodane obiekty nadrzędne, dane logowania usunięte z błędów",
-        "pt": "Sintaxe de regras também em inglês, separador de admin em todos os idiomas, objetos pai adicionados, credenciais removidas dos erros",
-        "ru": "Синтаксис правил также на английском, вкладка admin на всех языках, добавлены родительские объекты, учётные данные убраны из ошибок",
-        "uk": "Синтаксис правил також англійською, вкладка admin усіма мовами, додано батьківські об'єкти, облікові дані прибрано з помилок",
-        "zh-cn": "规则语法支持英语，管理标签页支持所有语言，补充缺失的父对象，错误信息中移除凭据"
       }
     },
     "titleLang": {

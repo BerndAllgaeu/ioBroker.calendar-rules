@@ -118,7 +118,7 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.0 (2026-12-11)
 - Add a timeline and point-in-time explanation across all rules, including unsaved edits and gaps
 - New rule type "gap": active in longer free periods between the windows of another rule
 - The timeline shows the whole period on narrow screens
@@ -138,10 +138,6 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 
 ### 0.5.7 (2026-12-07)
 - Translation files in short format; development uses `@iobroker/adapter-dev` and the release script
-
-### 0.5.6 (2026-12-07)
-- Object names are translated into all ioBroker languages; existing default names are completed on start
-- Configuration tabs fit narrow screens
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
