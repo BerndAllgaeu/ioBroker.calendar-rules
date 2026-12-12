@@ -722,31 +722,41 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             <MenuItem value="gap">{t('Freie Zeiten (Lücken)')}</MenuItem>
                         </TextField>
                     </Box>
-                    <TextField
-                        size="small"
-                        label={t('ID')}
-                        value={e.row.id}
-                        helperText={t('Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um')}
-                        onChange={ev => setRow({ id: ev.target.value })}
-                        sx={{ mt: 2, width: { xs: '100%', sm: 360 } }}
-                    />
-                    {!gap && (
-                        <Tooltip
-                            describeChild
-                            title={t('Der Titel wird als Objekt veröffentlicht und kann Namen enthalten')}
-                        >
-                            <FormControlLabel
-                                sx={{ display: 'flex', mt: 1 }}
-                                control={
-                                    <Checkbox
-                                        checked={!!e.row.outputTitle}
-                                        onChange={ev => setRow({ outputTitle: ev.target.checked })}
-                                    />
-                                }
-                                label={t('Titel ausgeben')}
-                            />
-                        </Tooltip>
-                    )}
+                    {/* ID und Titel-Häkchen nebeneinander, solange Platz ist; sonst untereinander */}
+                    <Stack
+                        direction="row"
+                        spacing={2}
+                        useFlexGap
+                        sx={{ mt: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}
+                    >
+                        <TextField
+                            size="small"
+                            label={t('ID')}
+                            value={e.row.id}
+                            helperText={t(
+                                'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um',
+                            )}
+                            onChange={ev => setRow({ id: ev.target.value })}
+                            sx={{ width: { xs: '100%', sm: 360 } }}
+                        />
+                        {!gap && (
+                            <Tooltip
+                                describeChild
+                                title={t('Der Titel wird als Objekt veröffentlicht und kann Namen enthalten')}
+                            >
+                                <FormControlLabel
+                                    sx={{ m: 0, minHeight: 40 }}
+                                    control={
+                                        <Checkbox
+                                            checked={!!e.row.outputTitle}
+                                            onChange={ev => setRow({ outputTitle: ev.target.checked })}
+                                        />
+                                    }
+                                    label={t('Titel ausgeben')}
+                                />
+                            </Tooltip>
+                        )}
+                    </Stack>
                 </Section>
                 {gap ? (
                     <Collapsible
