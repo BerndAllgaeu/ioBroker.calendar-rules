@@ -1,4 +1,7 @@
 # Older changes
+## 0.5.7 (2026-12-07)
+- Translation files in short format; development uses `@iobroker/adapter-dev` and the release script
+
 ## 0.5.6 (2026-12-07)
 - Object names are translated into all ioBroker languages; existing default names are completed on start
 - Configuration tabs fit narrow screens

@@ -128,7 +128,7 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.1 (2026-12-12)
 - Admin tab: clearer layout with a rule list next to the editor, showing the state of each rule (active now, disabled, invalid)
 - Admin tab: editor in collapsible sections (general, condition, active period, preview) with a short summary and a one-line overview of the rule's windows; the open/closed state is remembered for the browser session
 - Admin tab: timeline of all rules with a one-line summary when collapsed, errors shown at the affected rule, fixed save bar with unsaved-changes hint and Ctrl+S, list and editor as two pages on narrow screens (#15)
@@ -150,9 +150,6 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 
 ### 0.5.8 (2026-12-08)
 - The calendar address is stored encrypted and shown only on request ("Show stored address"); existing addresses are moved on the first start
-
-### 0.5.7 (2026-12-07)
-- Translation files in short format; development uses `@iobroker/adapter-dev` and the release script
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

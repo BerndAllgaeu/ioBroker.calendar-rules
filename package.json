@@ -1,6 +1,6 @@
 {
   "name": "iobroker.calendar-rules",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "iCal calendars with a rule engine: filters, lead and trail time, derived events",
   "author": "BerndAllgaeu <bernd@happach.org>",
   "license": "MIT",
