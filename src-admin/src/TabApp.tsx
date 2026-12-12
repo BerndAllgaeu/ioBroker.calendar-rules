@@ -978,8 +978,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     [t('Fenster bis'), fmt(h.end)],
                                     [t('Termin von'), fmt(h.eventStart)],
                                     [t('Termin bis'), fmt(h.eventEnd)],
-                                    [`${t('Vorlauf')} (min)`, h.leadMin],
-                                    [`${t('Nachlauf')} (min)`, h.trailMin],
+                                    [t('Vorlauf'), formatDuration(h.leadMin)],
+                                    [t('Nachlauf'), formatDuration(h.trailMin)],
                                 ].map(([label, value]) => (
                                     <Stack
                                         key={label}
@@ -1044,8 +1044,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     <TableCell>{t('Fenster bis')}</TableCell>
                                     <TableCell>{t('Termin von')}</TableCell>
                                     <TableCell>{t('Termin bis')}</TableCell>
-                                    <TableCell align="right">{t('Vorlauf')} (min)</TableCell>
-                                    <TableCell align="right">{t('Nachlauf')} (min)</TableCell>
+                                    <TableCell align="right">{t('Vorlauf')}</TableCell>
+                                    <TableCell align="right">{t('Nachlauf')}</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -1076,8 +1076,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                                 <TableCell>{fmt(h.end)}</TableCell>
                                                 <TableCell>{fmt(h.eventStart)}</TableCell>
                                                 <TableCell>{fmt(h.eventEnd)}</TableCell>
-                                                <TableCell align="right">{h.leadMin}</TableCell>
-                                                <TableCell align="right">{h.trailMin}</TableCell>
+                                                <TableCell align="right">{formatDuration(h.leadMin)}</TableCell>
+                                                <TableCell align="right">{formatDuration(h.trailMin)}</TableCell>
                                             </TableRow>
                                         </React.Fragment>
                                     );
