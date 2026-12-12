@@ -1,4 +1,7 @@
 # Older changes
+## 0.5.8 (2026-12-08)
+- The calendar address is stored encrypted and shown only on request ("Show stored address"); existing addresses are moved on the first start
+
 ## 0.5.7 (2026-12-07)
 - Translation files in short format; development uses `@iobroker/adapter-dev` and the release script
 

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "news": {
+      "0.6.2": {
+        "en": "Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)\nAdmin tab: invalid input shows an error and keeps the stored value; summary line, hit list and gap display use the same compact format (#17)",
+        "de": "Admin-Tab: Vorlauf, Nachlauf, Zusammenfassen bis Lücke und Mindestlänge nehmen Einheiten an (z. B. `90`, `1h 30m`, `1,5h`, `2d`, `1w`; ohne Einheit = Minuten) und zeigen die beste Einheit an; gespeichert wird weiter in Minuten (#17)\nAdmin-Tab: Ungültige Eingaben zeigen einen Fehler und lassen den gespeicherten Wert unverändert; Kurzzeile, Trefferliste und Lücken-Anzeige nutzen dasselbe kompakte Format (#17)",
+        "ru": "Вкладка администратора: упреждение, продление, объединение промежутков и минимальная длительность принимают единицы (например `90`, `1h 30m`, `1,5h`, `2d`, `1w`; без единицы = минуты) и показываются в наиболее подходящей единице; значения по-прежнему хранятся в минутах (#17)\nВкладка администратора: недопустимый ввод показывает ошибку и сохраняет прежнее значение; сводка, список совпадений и промежутки используют один компактный формат (#17)",
+        "pt": "Aba Admin: antecedência, prolongamento, união de intervalos e duração mínima aceitam unidades (p. ex. `90`, `1h 30m`, `1,5h`, `2d`, `1w`; sem unidade = minutos) e aparecem na melhor unidade; os valores continuam guardados em minutos (#17)\nAba Admin: entrada inválida mostra um erro e mantém o valor guardado; resumo, lista de resultados e lacunas usam o mesmo formato compacto (#17)",
+        "nl": "Tabblad Admin: voorloop, nalooptijd, gaten samenvoegen en minimale duur accepteren eenheden (bijv. `90`, `1h 30m`, `1,5h`, `2d`, `1w`; zonder eenheid = minuten) en tonen de beste eenheid; opgeslagen wordt nog steeds in minuten (#17)\nTabblad Admin: ongeldige invoer toont een fout en behoudt de opgeslagen waarde; samenvatting, resultatenlijst en gatenweergave gebruiken hetzelfde compacte formaat (#17)",
+        "fr": "Onglet admin : avance, prolongation, fusion des écarts et durée minimale acceptent des unités (p. ex. `90`, `1h 30m`, `1,5h`, `2d`, `1w` ; sans unité = minutes) et s'affichent dans la meilleure unité ; les valeurs restent enregistrées en minutes (#17)\nOnglet admin : une saisie invalide affiche une erreur et conserve la valeur enregistrée ; le résumé, la liste des résultats et l'affichage des écarts utilisent le même format compact (#17)",
+        "it": "Scheda admin: anticipo, coda, unione degli intervalli e durata minima accettano unità (ad es. `90`, `1h 30m`, `1,5h`, `2d`, `1w`; senza unità = minuti) e vengono mostrati nell'unità migliore; i valori restano salvati in minuti (#17)\nScheda admin: un input non valido mostra un errore e mantiene il valore salvato; riepilogo, elenco dei risultati e intervalli usano lo stesso formato compatto (#17)",
+        "es": "Pestaña de administración: antelación, prolongación, unión de huecos y duración mínima aceptan unidades (p. ej. `90`, `1h 30m`, `1,5h`, `2d`, `1w`; sin unidad = minutos) y se muestran en la mejor unidad; los valores se siguen guardando en minutos (#17)\nPestaña de administración: una entrada no válida muestra un error y conserva el valor guardado; el resumen, la lista de resultados y los huecos usan el mismo formato compacto (#17)",
+        "pl": "Karta Administrator: wyprzedzenie, czas po, łączenie przerw i minimalna długość przyjmują jednostki (np. `90`, `1h 30m`, `1,5h`, `2d`, `1w`; bez jednostki = minuty) i są wyświetlane w najlepszej jednostce; wartości nadal zapisywane są w minutach (#17)\nKarta Administrator: nieprawidłowe dane pokazują błąd i zachowują zapisaną wartość; podsumowanie, lista trafień i przerwy używają tego samego zwartego formatu (#17)",
+        "uk": "Вкладка адміністратора: випередження, продовження, об'єднання проміжків і мінімальна тривалість приймають одиниці (наприклад `90`, `1h 30m`, `1,5h`, `2d`, `1w`; без одиниці = хвилини) і показуються в найзручнішій одиниці; значення, як і раніше, зберігаються в хвилинах (#17)\nВкладка адміністратора: недопустимий ввід показує помилку й зберігає попереднє значення; зведення, список збігів і проміжки використовують один компактний формат (#17)",
+        "zh-cn": "管理选项卡：提前量、延后量、合并间隔上限和最短时长支持带单位输入（如 `90`、`1h 30m`、`1,5h`、`2d`、`1w`；无单位 = 分钟），并以最合适的单位显示；存储值仍以分钟为单位 (#17)\n管理选项卡：无效输入会显示错误并保留已存储的值；摘要行、命中列表和间隙显示使用相同的紧凑格式 (#17)"
+      },
       "0.6.1": {
         "en": "Admin tab: clearer layout with a rule list next to the editor, showing the state of each rule (active now, disabled, invalid)\nAdmin tab: editor in collapsible sections (general, condition, active period, preview) with a short summary and a one-line overview of the rule's windows; the open/closed state is remembered for the browser session\nAdmin tab: timeline of all rules with a one-line summary when collapsed, errors shown at the affected rule, fixed save bar with unsaved-changes hint and Ctrl+S, list and editor as two pages on narrow screens (#15)",
         "de": "Admin-Tab: übersichtlicheres Layout mit Regelliste neben dem Editor; der Zustand jeder Regel ist sichtbar (jetzt aktiv, deaktiviert, fehlerhaft)\nAdmin-Tab: Editor in einklappbaren Abschnitten (Allgemein, Bedingung, Aktivzeitraum, Vorschau) mit Kurztext und einzeiliger Übersicht der Regelfenster; offen/geschlossen wird für die Browsersitzung gemerkt\nAdmin-Tab: Zeitleiste aller Regeln mit Kurztext im eingeklappten Zustand, Fehler an der betroffenen Regel, feste Speicherleiste mit Hinweis auf ungespeicherte Änderungen und Strg+S, Liste und Editor als zwei Seiten auf schmalen Bildschirmen (#15)",
@@ -80,19 +93,6 @@
         "pl": "Konserwacja: pliki tłumaczeń w krótkim formacie, zaktualizowane narzędzia programistyczne",
         "uk": "Обслуговування: файли перекладів у короткому форматі, оновлені інструменти розробки",
         "zh-cn": "维护：翻译文件采用简短格式，更新开发工具"
-      },
-      "0.5.6": {
-        "en": "Object names in all ioBroker languages; configuration tabs fit narrow screens",
-        "de": "Objektnamen in allen ioBroker-Sprachen; Konfigurationsreiter passen auf schmale Bildschirme",
-        "ru": "Названия объектов на всех языках ioBroker; вкладки настроек подходят для узких экранов",
-        "pt": "Nomes de objetos em todos os idiomas do ioBroker; separadores adaptados a ecrãs estreitos",
-        "nl": "Objectnamen in alle ioBroker-talen; configuratietabbladen passen op smalle schermen",
-        "fr": "Noms d'objets dans toutes les langues ioBroker ; onglets adaptés aux écrans étroits",
-        "it": "Nomi degli oggetti in tutte le lingue ioBroker; schede adatte agli schermi stretti",
-        "es": "Nombres de objetos en todos los idiomas de ioBroker; pestañas aptas para pantallas estrechas",
-        "pl": "Nazwy obiektów we wszystkich językach ioBroker; karty dopasowane do wąskich ekranów",
-        "uk": "Назви об’єктів усіма мовами ioBroker; вкладки налаштувань пасують вузьким екранам",
-        "zh-cn": "对象名称支持所有 ioBroker 语言；配置标签页适配窄屏"
       }
     },
     "titleLang": {

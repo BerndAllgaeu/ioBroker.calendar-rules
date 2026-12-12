@@ -128,7 +128,7 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.2 (2026-12-12)
 - Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)
 - Admin tab: invalid input shows an error and keeps the stored value; summary line, hit list and gap display use the same compact format (#17)
 
@@ -151,9 +151,6 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 - Calendar downloads are limited to 20 MB; only `http`, `https` and `webcal` addresses; warning if credentials are sent over `http`
 - An event that cannot be expanded (e.g. repeating every minute) is skipped instead of blocking the calendar
 - "Keep past events" accepts 0
-
-### 0.5.8 (2026-12-08)
-- The calendar address is stored encrypted and shown only on request ("Show stored address"); existing addresses are moved on the first start
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
