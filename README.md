@@ -129,7 +129,7 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- Admin tab: clearer layout with a rule list next to the editor (state per rule: active now, disabled, invalid), editor in sections (general incl. ID, condition, time window, output), collapsible timeline with cards for "what applies", errors shown at the affected rule, fixed save bar with unsaved-changes hint and Ctrl+S, list and editor as two pages on narrow screens, collapsible sections with a short summary and a one-line overview of the rule's windows, opened/closed state remembered for the browser session (#15)
+- Admin tab: clearer layout with a rule list next to the editor (state per rule: active now, disabled, invalid), editor in sections (general incl. ID, condition, time window, output with preview), collapsible timeline with cards for "what applies", errors shown at the affected rule, fixed save bar with unsaved-changes hint and Ctrl+S, list and editor as two pages on narrow screens, collapsible sections with a short summary and a one-line overview of the rule's windows, opened/closed state remembered for the browser session (#15)
 
 ### 0.6.0 (2026-12-11)
 - Add a timeline and point-in-time explanation across all rules, including unsaved edits and gaps

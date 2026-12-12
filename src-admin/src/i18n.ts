@@ -129,7 +129,6 @@ const T: Record<string, Record<string, string>> = {
             'All-day, not cancelled; lead 360 min, anchors 14:00 / 10:00',
         Allgemein: 'General',
         Zeitfenster: 'Time window',
-        Ausgabe: 'Output',
         'Regel löschen?': 'Delete rule?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Technical name of the objects (rules.<ID>); changing it renames the objects',
@@ -139,6 +138,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Windows with a smaller gap are joined',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'The title is published as an object and may contain names',
+        'Ausgabe und Vorschau': 'Output and preview',
     },
     es: {
         Zeitleiste: 'Cronología',
@@ -269,7 +269,6 @@ const T: Record<string, Record<string, string>> = {
             'Todo el día, no cancelado; antelación 360 min, anclas 14:00 / 10:00',
         Allgemein: 'General',
         Zeitfenster: 'Ventana de tiempo',
-        Ausgabe: 'Salida',
         'Regel löschen?': '¿Eliminar la regla?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nombre técnico de los objetos (rules.<ID>); cambiarlo renombra los objetos',
@@ -279,6 +278,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Las ventanas con un hueco menor se unen',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'El título se publica como objeto y puede contener nombres',
+        'Ausgabe und Vorschau': 'Salida y vista previa',
     },
     fr: {
         Zeitleiste: 'Chronologie',
@@ -409,7 +409,6 @@ const T: Record<string, Record<string, string>> = {
             'Journée entière, non annulé ; avance 360 min, ancres 14:00 / 10:00',
         Allgemein: 'Général',
         Zeitfenster: 'Fenêtre horaire',
-        Ausgabe: 'Sortie',
         'Regel löschen?': 'Supprimer la règle ?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nom technique des objets (rules.<ID>) ; le modifier renomme les objets',
@@ -419,6 +418,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Les fenêtres avec un écart plus petit sont réunies',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Le titre est publié comme objet et peut contenir des noms',
+        'Ausgabe und Vorschau': 'Sortie et aperçu',
     },
     it: {
         Zeitleiste: 'Cronologia',
@@ -550,7 +550,6 @@ const T: Record<string, Record<string, string>> = {
             'Tutto il giorno, non annullato; anticipo 360 min, ancore 14:00 / 10:00',
         Allgemein: 'Generale',
         Zeitfenster: 'Finestra temporale',
-        Ausgabe: 'Uscita',
         'Regel löschen?': 'Eliminare la regola?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nome tecnico degli oggetti (rules.<ID>); modificarlo rinomina gli oggetti',
@@ -560,6 +559,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Le finestre con un intervallo minore vengono unite',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Il titolo viene pubblicato come oggetto e può contenere nomi',
+        'Ausgabe und Vorschau': 'Uscita e anteprima',
     },
     nl: {
         Zeitleiste: 'Tijdlijn',
@@ -690,7 +690,6 @@ const T: Record<string, Record<string, string>> = {
             'Hele dag, niet geannuleerd; voorloop 360 min, ankers 14:00 / 10:00',
         Allgemein: 'Algemeen',
         Zeitfenster: 'Tijdvenster',
-        Ausgabe: 'Uitvoer',
         'Regel löschen?': 'Regel verwijderen?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Technische naam van de objecten (rules.<ID>); wijzigen hernoemt de objecten',
@@ -700,6 +699,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Vensters met een kleinere tussenruimte worden samengevoegd',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'De titel wordt als object gepubliceerd en kan namen bevatten',
+        'Ausgabe und Vorschau': 'Uitvoer en voorbeeld',
     },
     pl: {
         Zeitleiste: 'Oś czasu',
@@ -830,7 +830,6 @@ const T: Record<string, Record<string, string>> = {
             'Całodniowe, nieodwołane; wyprzedzenie 360 min, kotwice 14:00 / 10:00',
         Allgemein: 'Ogólne',
         Zeitfenster: 'Okno czasowe',
-        Ausgabe: 'Wyjście',
         'Regel löschen?': 'Usunąć regułę?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Techniczna nazwa obiektów (rules.<ID>); zmiana zmienia nazwy obiektów',
@@ -840,6 +839,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Okna z mniejszą przerwą są łączone',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Tytuł jest publikowany jako obiekt i może zawierać nazwiska',
+        'Ausgabe und Vorschau': 'Wyjście i podgląd',
     },
     pt: {
         Zeitleiste: 'Linha do tempo',
@@ -970,7 +970,6 @@ const T: Record<string, Record<string, string>> = {
             'Dia inteiro, não cancelado; antecedência 360 min, âncoras 14:00 / 10:00',
         Allgemein: 'Geral',
         Zeitfenster: 'Janela de tempo',
-        Ausgabe: 'Saída',
         'Regel löschen?': 'Excluir a regra?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nome técnico dos objetos (rules.<ID>); alterá-lo renomeia os objetos',
@@ -980,6 +979,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Janelas com intervalo menor são unidas',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'O título é publicado como objeto e pode conter nomes',
+        'Ausgabe und Vorschau': 'Saída e pré-visualização',
     },
     ru: {
         Zeitleiste: 'Шкала времени',
@@ -1110,7 +1110,6 @@ const T: Record<string, Record<string, string>> = {
             'Весь день, не отменено; упреждение 360 мин, якоря 14:00 / 10:00',
         Allgemein: 'Общие',
         Zeitfenster: 'Временное окно',
-        Ausgabe: 'Вывод',
         'Regel löschen?': 'Удалить правило?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Техническое имя объектов (rules.<ID>); изменение переименовывает объекты',
@@ -1120,6 +1119,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': 'Окна с меньшим промежутком объединяются',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Заголовок публикуется как объект и может содержать имена',
+        'Ausgabe und Vorschau': 'Вывод и предпросмотр',
     },
     uk: {
         Zeitleiste: 'Шкала часу',
@@ -1249,7 +1249,6 @@ const T: Record<string, Record<string, string>> = {
             'Увесь день, не скасовано; випередження 360 хв, якорі 14:00 / 10:00',
         Allgemein: 'Загальні',
         Zeitfenster: 'Часове вікно',
-        Ausgabe: 'Виведення',
         'Regel löschen?': 'Видалити правило?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             "Технічна назва об'єктів (rules.<ID>); зміна перейменовує об'єкти",
@@ -1259,6 +1258,7 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': "Вікна з меншим проміжком об'єднуються",
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             "Заголовок публікується як об'єкт і може містити імена",
+        'Ausgabe und Vorschau': 'Виведення та попередній перегляд',
     },
     'zh-cn': {
         Zeitleiste: '时间线',
@@ -1387,7 +1387,6 @@ const T: Record<string, Record<string, string>> = {
             '全天且未取消；提前 360 分钟，锚点 14:00 / 10:00',
         Allgemein: '常规',
         Zeitfenster: '时间窗口',
-        Ausgabe: '输出',
         'Regel löschen?': '删除规则？',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             '对象的技术名称 (rules.<ID>)；修改会重命名对象',
@@ -1396,6 +1395,7 @@ const T: Record<string, Record<string, string>> = {
         'Uhrzeit für ganztägige Termine': '全天日程的时刻',
         'Fenster mit kleinerer Lücke werden verbunden': '间隔更小的窗口会被合并',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten': '标题将作为对象发布，可能包含姓名',
+        'Ausgabe und Vorschau': '输出与预览',
     },
 };
 

@@ -600,6 +600,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                 send={this.sendTimeline}
             />
         );
+        const count =
+            this.state.preview?.forId === e.row.id ? ` · ${this.state.preview.count ?? 0} ${t('Treffer')}` : '';
         const columns = { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' };
         const templates = (
             <Stack
@@ -896,9 +898,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         </Collapsible>
                         <Collapsible
                             id="output"
-                            title={t('Ausgabe')}
-                            defaultOpen={false}
-                            summary={`${t('Titel ausgeben')}: ${e.row.outputTitle ? t('ja') : t('nein')}`}
+                            title={t('Ausgabe und Vorschau')}
+                            defaultOpen
+                            summary={`${t('Titel ausgeben')}: ${e.row.outputTitle ? t('ja') : t('nein')}${count}`}
                         >
                             <FormControlLabel
                                 control={
@@ -920,10 +922,20 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     </>
                                 }
                             />
+                            {this.renderPreview()}
                         </Collapsible>
                     </>
                 )}
-                {this.renderPreview()}
+                {gap && (
+                    <Collapsible
+                        id="output"
+                        title={t('Ausgabe und Vorschau')}
+                        defaultOpen
+                        summary={count.replace(/^ · /, '')}
+                    >
+                        {this.renderPreview()}
+                    </Collapsible>
+                )}
             </Paper>
         );
     }
@@ -994,7 +1006,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             return null;
         }
         return (
-            <Box sx={{ mt: 3 }}>
+            <Box sx={{ mt: 2 }}>
                 {p.sentence && (
                     <Alert
                         severity="info"
