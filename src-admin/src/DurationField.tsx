@@ -22,10 +22,11 @@ export default function DurationField({
 }): React.JSX.Element {
     // Eingabeentwurf nur solange das Feld bearbeitet wird; sonst gilt die normalisierte Anzeige des Modells
     const [draft, setDraft] = React.useState<string | null>(null);
+    const current = Number(value) || 0;
     const parsed = draft === null ? null : parseDuration(draft);
     const invalid = draft !== null && parsed === null;
     // ändert sich der Wert von außen (z. B. Vorlage), gilt wieder die Anzeige des Modells
-    const shown = draft !== null && (invalid || parsed === value) ? draft : formatDuration(value);
+    const shown = draft !== null && (invalid || parsed === current) ? draft : formatDuration(current);
     const hint = t('ohne Einheit = Minuten');
     return (
         <TextField
@@ -38,7 +39,7 @@ export default function DurationField({
                 const text = ev.target.value;
                 setDraft(text);
                 const minutes = parseDuration(text);
-                if (minutes !== null && minutes !== value) {
+                if (minutes !== null && minutes !== current) {
                     onChange(minutes);
                 }
             }}
