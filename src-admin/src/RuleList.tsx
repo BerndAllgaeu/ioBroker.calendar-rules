@@ -47,7 +47,7 @@ export default function RuleList({ rules, sel, t, onSelect, onAdd }: Props): Rea
                                 borderLeft: 3,
                                 borderLeftColor: 'transparent',
                                 // gewählte Regel: dezente Fläche und Rand statt Vollfarbe, damit der Zweittext lesbar bleibt
-                                '&.Mui-selected, &.Mui-selected:hover': {
+                                '&&.Mui-selected, &&.Mui-selected:hover': {
                                     bgcolor: 'action.selected',
                                     borderLeftColor: 'primary.main',
                                     color: 'text.primary',

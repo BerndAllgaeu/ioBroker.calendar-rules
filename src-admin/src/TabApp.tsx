@@ -1,5 +1,9 @@
 import React from 'react';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
     Alert,
     Box,
     Button,
@@ -33,6 +37,7 @@ import {
 } from '@iobroker/gui-components';
 import ConditionEditor from './ConditionEditor';
 import RuleList from './RuleList';
+import Section from './Section';
 import Timeline, { type TimelineReply } from './Timeline';
 import { makeT } from './i18n';
 import { emptyRule, newLeaf, TEMPLATES, type Cond, type RuleRow } from './model';
@@ -402,293 +407,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 onAdd={() => this.addRule()}
                             />
                             <Box sx={{ minWidth: 0 }}>
-                                {e && (
-                                    <Paper sx={{ p: { xs: 1, sm: 2 } }}>
-                                        <Stack
-                                            direction="row"
-                                            spacing={2}
-                                            useFlexGap
-                                            sx={{ flexWrap: 'wrap', alignItems: 'center' }}
-                                        >
-                                            <FormControlLabel
-                                                control={
-                                                    <Checkbox
-                                                        checked={e.row.enabled !== false}
-                                                        onChange={ev => setRow({ enabled: ev.target.checked })}
-                                                    />
-                                                }
-                                                label={t('Aktiv')}
-                                            />
-                                            <TextField
-                                                size="small"
-                                                label={t('ID')}
-                                                value={e.row.id}
-                                                sx={{ width: { xs: '100%', sm: 'auto' } }}
-                                                onChange={ev => setRow({ id: ev.target.value })}
-                                            />
-                                            <TextField
-                                                size="small"
-                                                label={t('Name')}
-                                                value={e.row.name}
-                                                sx={{ width: { xs: '100%', sm: 'auto' } }}
-                                                onChange={ev => setRow({ name: ev.target.value })}
-                                            />
-                                            <TextField
-                                                select
-                                                size="small"
-                                                label={t('Regelart')}
-                                                value={e.row.type === 'gap' ? 'gap' : 'window'}
-                                                sx={{ minWidth: { xs: '100%', sm: 200 } }}
-                                                onChange={ev => setRow({ type: ev.target.value as RuleRow['type'] })}
-                                            >
-                                                <MenuItem value="window">{t('Termine')}</MenuItem>
-                                                <MenuItem value="gap">{t('Freie Zeiten (Lücken)')}</MenuItem>
-                                            </TextField>
-                                            {e.row.type !== 'gap' && (
-                                                <FormControlLabel
-                                                    control={
-                                                        <Checkbox
-                                                            checked={!!e.row.outputTitle}
-                                                            onChange={ev => setRow({ outputTitle: ev.target.checked })}
-                                                        />
-                                                    }
-                                                    label={t('Titel ausgeben')}
-                                                />
-                                            )}
-                                            <Button
-                                                color="error"
-                                                onClick={() =>
-                                                    this.setState(
-                                                        {
-                                                            rules: this.state.rules.filter(
-                                                                (_, i) => i !== this.state.sel,
-                                                            ),
-                                                            sel: 0,
-                                                            dirty: true,
-                                                        },
-                                                        () => this.schedulePreview(),
-                                                    )
-                                                }
-                                            >
-                                                {t('Regel löschen')}
-                                            </Button>
-                                        </Stack>
-                                        {e.row.type === 'gap' ? (
-                                            <Box
-                                                sx={{
-                                                    mt: 2,
-                                                    display: 'grid',
-                                                    gap: 2,
-                                                    gridTemplateColumns: {
-                                                        xs: '1fr',
-                                                        sm: '1fr 1fr',
-                                                        md: 'repeat(3, 1fr)',
-                                                    },
-                                                }}
-                                            >
-                                                <TextField
-                                                    select
-                                                    size="small"
-                                                    label={t('Quellregel')}
-                                                    value={
-                                                        sources.some(r => r.row.id === e.row.source) ? e.row.source : ''
-                                                    }
-                                                    onChange={ev => setRow({ source: ev.target.value })}
-                                                >
-                                                    {sources.map((r, i) => (
-                                                        <MenuItem
-                                                            key={i}
-                                                            value={r.row.id}
-                                                        >
-                                                            {r.row.name || r.row.id}
-                                                        </MenuItem>
-                                                    ))}
-                                                </TextField>
-                                                <TextField
-                                                    size="small"
-                                                    type="number"
-                                                    label={t('Mindestlänge (min)')}
-                                                    value={e.row.minLengthMin}
-                                                    onChange={ev => setRow({ minLengthMin: Number(ev.target.value) })}
-                                                />
-                                            </Box>
-                                        ) : (
-                                            <>
-                                                <Box
-                                                    sx={{
-                                                        mt: 2,
-                                                        display: 'grid',
-                                                        gap: 2,
-                                                        gridTemplateColumns: {
-                                                            xs: '1fr',
-                                                            sm: '1fr 1fr',
-                                                            md: 'repeat(3, 1fr)',
-                                                        },
-                                                    }}
-                                                >
-                                                    <TextField
-                                                        size="small"
-                                                        type="number"
-                                                        label={t('Vorlauf (min)')}
-                                                        value={e.row.leadMin}
-                                                        onChange={ev => setRow({ leadMin: Number(ev.target.value) })}
-                                                    />
-                                                    <TextField
-                                                        size="small"
-                                                        type="number"
-                                                        label={t('Nachlauf (min)')}
-                                                        value={e.row.trailMin}
-                                                        onChange={ev => setRow({ trailMin: Number(ev.target.value) })}
-                                                    />
-                                                    <TextField
-                                                        size="small"
-                                                        label={t('Anker Beginn (HH:MM)')}
-                                                        value={e.row.anchorStart}
-                                                        onChange={ev => setRow({ anchorStart: ev.target.value })}
-                                                    />
-                                                    <TextField
-                                                        size="small"
-                                                        label={t('Anker Ende (HH:MM)')}
-                                                        value={e.row.anchorEnd}
-                                                        onChange={ev => setRow({ anchorEnd: ev.target.value })}
-                                                    />
-                                                    <TextField
-                                                        size="small"
-                                                        type="number"
-                                                        label={t('Zusammenfassen bis Lücke (min)')}
-                                                        value={e.row.mergeGapMin}
-                                                        onChange={ev =>
-                                                            setRow({ mergeGapMin: Number(ev.target.value) })
-                                                        }
-                                                    />
-                                                </Box>
-                                                <Typography
-                                                    variant="h6"
-                                                    sx={{ mt: 3 }}
-                                                >
-                                                    {t('Bedingung')}
-                                                </Typography>
-                                                <Tabs
-                                                    value={e.mode}
-                                                    onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
-                                                    sx={{ mb: 1 }}
-                                                >
-                                                    <Tab
-                                                        value="builder"
-                                                        label={t('Baukasten')}
-                                                    />
-                                                    <Tab
-                                                        value="text"
-                                                        label={t('Text')}
-                                                    />
-                                                </Tabs>
-                                                {e.mode === 'builder' ? (
-                                                    e.cond ? (
-                                                        <>
-                                                            <ConditionEditor
-                                                                cond={e.cond}
-                                                                t={t}
-                                                                onChange={c => this.update(x => ({ ...x, cond: c }))}
-                                                                onRemove={() =>
-                                                                    this.update(x => ({ ...x, cond: undefined }))
-                                                                }
-                                                            />
-                                                            {!('items' in e.cond) && (
-                                                                <Button
-                                                                    size="small"
-                                                                    onClick={() =>
-                                                                        this.update(x => ({
-                                                                            ...x,
-                                                                            cond: {
-                                                                                op: 'and',
-                                                                                items: [x.cond!, newLeaf()],
-                                                                            },
-                                                                        }))
-                                                                    }
-                                                                >
-                                                                    + {t('UND')}
-                                                                </Button>
-                                                            )}
-                                                        </>
-                                                    ) : (
-                                                        <Stack
-                                                            direction="row"
-                                                            spacing={2}
-                                                            useFlexGap
-                                                            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-                                                        >
-                                                            <Typography color="text.secondary">
-                                                                {t('Alle Termine (keine Bedingung)')}
-                                                            </Typography>
-                                                            <Button
-                                                                size="small"
-                                                                onClick={() =>
-                                                                    this.update(x => ({ ...x, cond: newLeaf() }))
-                                                                }
-                                                            >
-                                                                + {t('Bedingung hinzufügen')}
-                                                            </Button>
-                                                        </Stack>
-                                                    )
-                                                ) : (
-                                                    <TextField
-                                                        fullWidth
-                                                        multiline
-                                                        minRows={3}
-                                                        value={e.text}
-                                                        onChange={ev => void this.onText(ev.target.value)}
-                                                        error={!!e.textError}
-                                                        helperText={
-                                                            e.textError ||
-                                                            `${t('z. B.')} ${this.lang === 'de' ? 'titel enthält "Eigen" und nicht ganztägig' : 'title contains "Eigen" and not all-day'}`
-                                                        }
-                                                    />
-                                                )}
-                                            </>
-                                        )}
-                                        <Stack
-                                            direction="row"
-                                            spacing={2}
-                                            useFlexGap
-                                            sx={{ mt: 2, alignItems: 'center', flexWrap: 'wrap' }}
-                                        >
-                                            <Select
-                                                size="small"
-                                                displayEmpty
-                                                value=""
-                                                onChange={ev => this.applyTemplate(ev.target.value)}
-                                                renderValue={() => t('Vorlage übernehmen …')}
-                                                sx={{ minWidth: { xs: '100%', sm: 280 } }}
-                                            >
-                                                {TEMPLATES.map(x => (
-                                                    <MenuItem
-                                                        key={x.id}
-                                                        value={x.id}
-                                                    >
-                                                        <Box>
-                                                            <Typography variant="body2">{t(x.name)}</Typography>
-                                                            <Typography
-                                                                variant="caption"
-                                                                color="text.secondary"
-                                                            >
-                                                                {t(x.desc)}
-                                                            </Typography>
-                                                        </Box>
-                                                    </MenuItem>
-                                                ))}
-                                            </Select>
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                            >
-                                                {e.row.type === 'gap'
-                                                    ? ''
-                                                    : t('ersetzt die Bedingung (und ggf. Vorlauf/Anker)')}
-                                            </Typography>
-                                        </Stack>
-                                        {this.renderPreview()}
-                                    </Paper>
-                                )}
+                                {e && this.renderEditor(e, sources, setRow)}
                                 <Box sx={{ mt: 2 }}>
                                     <Timeline
                                         rules={this.state.rules.map(rule => this.ruleForAdapter(rule))}
@@ -702,6 +421,325 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                     </Box>
                 </ThemeProvider>
             </StyledEngineProvider>
+        );
+    }
+
+    private deleteRule(): void {
+        const e = this.cur();
+        if (!e || !window.confirm(`${this.t('Regel löschen?')}\n\n${e.row.name || e.row.id}`)) {
+            return;
+        }
+        this.setState(
+            prev => ({ rules: prev.rules.filter((_, i) => i !== prev.sel), sel: 0, dirty: true }),
+            () => this.schedulePreview(),
+        );
+    }
+
+    /** Editor der gewählten Regel in Abschnitten: Allgemein, Bedingung bzw. Freie Zeiten, Zeitfenster, Ausgabe, Vorschau */
+    private renderEditor(
+        e: Editable,
+        sources: Editable[],
+        setRow: (patch: Partial<RuleRow>) => void,
+    ): React.JSX.Element {
+        const { t } = this;
+        const gap = e.row.type === 'gap';
+        const columns = { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' };
+        const templates = (
+            <Stack
+                direction="row"
+                spacing={2}
+                useFlexGap
+                sx={{ mt: 2, alignItems: 'center', flexWrap: 'wrap' }}
+            >
+                <Select
+                    size="small"
+                    displayEmpty
+                    value=""
+                    onChange={ev => this.applyTemplate(ev.target.value)}
+                    renderValue={() => t('Vorlage übernehmen …')}
+                    inputProps={{ 'aria-label': t('Vorlage') }}
+                    sx={{ minWidth: { xs: '100%', sm: 280 } }}
+                >
+                    {TEMPLATES.map(x => (
+                        <MenuItem
+                            key={x.id}
+                            value={x.id}
+                        >
+                            <Box>
+                                <Typography variant="body2">{t(x.name)}</Typography>
+                                <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                >
+                                    {t(x.desc)}
+                                </Typography>
+                            </Box>
+                        </MenuItem>
+                    ))}
+                </Select>
+                {!gap && (
+                    <Typography
+                        variant="caption"
+                        color="text.secondary"
+                    >
+                        {t('ersetzt die Bedingung (und ggf. Vorlauf/Anker)')}
+                    </Typography>
+                )}
+            </Stack>
+        );
+        return (
+            <Paper sx={{ p: { xs: 1, sm: 2 } }}>
+                <Stack
+                    direction="row"
+                    spacing={2}
+                    useFlexGap
+                    sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
+                >
+                    <Typography
+                        variant="h6"
+                        component="h2"
+                        sx={{ minWidth: 0 }}
+                    >
+                        {e.row.name || e.row.id}
+                    </Typography>
+                    <Stack
+                        direction="row"
+                        spacing={2}
+                        useFlexGap
+                        sx={{ alignItems: 'center' }}
+                    >
+                        <FormControlLabel
+                            control={
+                                <Checkbox
+                                    checked={e.row.enabled !== false}
+                                    onChange={ev => setRow({ enabled: ev.target.checked })}
+                                />
+                            }
+                            label={t('Aktiv')}
+                        />
+                        <Button
+                            color="error"
+                            variant="outlined"
+                            size="small"
+                            onClick={() => this.deleteRule()}
+                        >
+                            {t('Regel löschen')}
+                        </Button>
+                    </Stack>
+                </Stack>
+                <Section title={t('Allgemein')}>
+                    <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: columns }}>
+                        <TextField
+                            size="small"
+                            label={t('Name')}
+                            value={e.row.name}
+                            onChange={ev => setRow({ name: ev.target.value })}
+                        />
+                        <TextField
+                            select
+                            size="small"
+                            label={t('Regelart')}
+                            value={gap ? 'gap' : 'window'}
+                            onChange={ev => setRow({ type: ev.target.value as RuleRow['type'] })}
+                        >
+                            <MenuItem value="window">{t('Termine')}</MenuItem>
+                            <MenuItem value="gap">{t('Freie Zeiten (Lücken)')}</MenuItem>
+                        </TextField>
+                    </Box>
+                    <Accordion
+                        disableGutters
+                        variant="outlined"
+                        sx={{ mt: 2 }}
+                    >
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>{t('Erweitert')}</AccordionSummary>
+                        <AccordionDetails>
+                            <TextField
+                                size="small"
+                                label={t('ID')}
+                                value={e.row.id}
+                                helperText={t(
+                                    'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um',
+                                )}
+                                onChange={ev => setRow({ id: ev.target.value })}
+                                sx={{ width: { xs: '100%', sm: 360 } }}
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                </Section>
+                {gap ? (
+                    <Section title={t('Freie Zeiten (Lücken)')}>
+                        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: columns }}>
+                            <TextField
+                                select
+                                size="small"
+                                label={t('Quellregel')}
+                                value={sources.some(r => r.row.id === e.row.source) ? e.row.source : ''}
+                                onChange={ev => setRow({ source: ev.target.value })}
+                            >
+                                {sources.map((r, i) => (
+                                    <MenuItem
+                                        key={i}
+                                        value={r.row.id}
+                                    >
+                                        {r.row.name || r.row.id}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                            <TextField
+                                size="small"
+                                type="number"
+                                label={t('Mindestlänge (min)')}
+                                value={e.row.minLengthMin}
+                                onChange={ev => setRow({ minLengthMin: Number(ev.target.value) })}
+                            />
+                        </Box>
+                        {templates}
+                    </Section>
+                ) : (
+                    <>
+                        <Section title={t('Bedingung')}>
+                            <Tabs
+                                value={e.mode}
+                                onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
+                                sx={{ mb: 1 }}
+                            >
+                                <Tab
+                                    value="builder"
+                                    label={t('Baukasten')}
+                                />
+                                <Tab
+                                    value="text"
+                                    label={t('Text')}
+                                />
+                            </Tabs>
+                            {e.mode === 'builder' ? (
+                                e.cond ? (
+                                    <>
+                                        <ConditionEditor
+                                            cond={e.cond}
+                                            t={t}
+                                            onChange={c => this.update(x => ({ ...x, cond: c }))}
+                                            onRemove={() => this.update(x => ({ ...x, cond: undefined }))}
+                                        />
+                                        {!('items' in e.cond) && (
+                                            <Button
+                                                size="small"
+                                                onClick={() =>
+                                                    this.update(x => ({
+                                                        ...x,
+                                                        cond: {
+                                                            op: 'and',
+                                                            items: [x.cond!, newLeaf()],
+                                                        },
+                                                    }))
+                                                }
+                                            >
+                                                + {t('UND')}
+                                            </Button>
+                                        )}
+                                    </>
+                                ) : (
+                                    <Stack
+                                        direction="row"
+                                        spacing={2}
+                                        useFlexGap
+                                        sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                    >
+                                        <Typography color="text.secondary">
+                                            {t('Alle Termine (keine Bedingung)')}
+                                        </Typography>
+                                        <Button
+                                            size="small"
+                                            onClick={() => this.update(x => ({ ...x, cond: newLeaf() }))}
+                                        >
+                                            + {t('Bedingung hinzufügen')}
+                                        </Button>
+                                    </Stack>
+                                )
+                            ) : (
+                                <TextField
+                                    fullWidth
+                                    multiline
+                                    minRows={3}
+                                    value={e.text}
+                                    onChange={ev => void this.onText(ev.target.value)}
+                                    error={!!e.textError}
+                                    helperText={
+                                        e.textError ||
+                                        `${t('z. B.')} ${this.lang === 'de' ? 'titel enthält "Eigen" und nicht ganztägig' : 'title contains "Eigen" and not all-day'}`
+                                    }
+                                />
+                            )}
+                            {templates}
+                        </Section>
+                        <Section title={t('Zeitfenster')}>
+                            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: columns }}>
+                                <TextField
+                                    size="small"
+                                    type="number"
+                                    label={t('Vorlauf (min)')}
+                                    helperText={t('Das Fenster beginnt früher')}
+                                    value={e.row.leadMin}
+                                    onChange={ev => setRow({ leadMin: Number(ev.target.value) })}
+                                />
+                                <TextField
+                                    size="small"
+                                    type="number"
+                                    label={t('Nachlauf (min)')}
+                                    helperText={t('Das Fenster endet später')}
+                                    value={e.row.trailMin}
+                                    onChange={ev => setRow({ trailMin: Number(ev.target.value) })}
+                                />
+                                <TextField
+                                    size="small"
+                                    type="number"
+                                    label={t('Zusammenfassen bis Lücke (min)')}
+                                    helperText={t('Fenster mit kleinerer Lücke werden verbunden')}
+                                    value={e.row.mergeGapMin}
+                                    onChange={ev => setRow({ mergeGapMin: Number(ev.target.value) })}
+                                />
+                                <TextField
+                                    size="small"
+                                    label={t('Anker Beginn (HH:MM)')}
+                                    helperText={t('Uhrzeit für ganztägige Termine')}
+                                    value={e.row.anchorStart}
+                                    onChange={ev => setRow({ anchorStart: ev.target.value })}
+                                />
+                                <TextField
+                                    size="small"
+                                    label={t('Anker Ende (HH:MM)')}
+                                    helperText={t('Uhrzeit für ganztägige Termine')}
+                                    value={e.row.anchorEnd}
+                                    onChange={ev => setRow({ anchorEnd: ev.target.value })}
+                                />
+                            </Box>
+                        </Section>
+                        <Section title={t('Ausgabe')}>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={!!e.row.outputTitle}
+                                        onChange={ev => setRow({ outputTitle: ev.target.checked })}
+                                    />
+                                }
+                                label={
+                                    <>
+                                        {t('Titel ausgeben')}
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            component="div"
+                                        >
+                                            {t('Der Titel wird als Objekt veröffentlicht und kann Namen enthalten')}
+                                        </Typography>
+                                    </>
+                                }
+                            />
+                        </Section>
+                    </>
+                )}
+                {this.renderPreview()}
+            </Paper>
         );
     }
 
