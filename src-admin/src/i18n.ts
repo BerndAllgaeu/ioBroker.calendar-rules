@@ -1,7 +1,7 @@
 /** Deutsch ist die Quellsprache (Schlüssel); alle anderen ioBroker-Sprachen stehen hier, Rückfall ist Englisch. */
 const T: Record<string, Record<string, string>> = {
     en: {
-        Zeitleiste: 'Timeline',
+        'Zeitleiste aller Regeln': 'Timeline of all rules',
         Beginn: 'Start',
         Zeitraum: 'Range',
         Tage: 'days',
@@ -128,7 +128,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'All-day, not cancelled; lead 360 min, anchors 14:00 / 10:00',
         Allgemein: 'General',
-        Zeitfenster: 'Time window',
+        Aktivzeitraum: 'Active period',
         'Regel löschen?': 'Delete rule?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Technical name of the objects (rules.<ID>); changing it renames the objects',
@@ -141,7 +141,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Preview',
     },
     es: {
-        Zeitleiste: 'Cronología',
+        'Zeitleiste aller Regeln': 'Cronología de todas las reglas',
         Beginn: 'Inicio',
         Zeitraum: 'Intervalo',
         Tage: 'días',
@@ -268,7 +268,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Todo el día, no cancelado; antelación 360 min, anclas 14:00 / 10:00',
         Allgemein: 'General',
-        Zeitfenster: 'Ventana de tiempo',
+        Aktivzeitraum: 'Período activo',
         'Regel löschen?': '¿Eliminar la regla?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nombre técnico de los objetos (rules.<ID>); cambiarlo renombra los objetos',
@@ -281,7 +281,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Vista previa',
     },
     fr: {
-        Zeitleiste: 'Chronologie',
+        'Zeitleiste aller Regeln': 'Chronologie de toutes les règles',
         Beginn: 'Début',
         Zeitraum: 'Période',
         Tage: 'jours',
@@ -408,7 +408,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Journée entière, non annulé ; avance 360 min, ancres 14:00 / 10:00',
         Allgemein: 'Général',
-        Zeitfenster: 'Fenêtre horaire',
+        Aktivzeitraum: 'Période active',
         'Regel löschen?': 'Supprimer la règle ?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nom technique des objets (rules.<ID>) ; le modifier renomme les objets',
@@ -421,7 +421,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Aperçu',
     },
     it: {
-        Zeitleiste: 'Cronologia',
+        'Zeitleiste aller Regeln': 'Cronologia di tutte le regole',
         Beginn: 'Inizio',
         Zeitraum: 'Intervallo',
         Tage: 'giorni',
@@ -549,7 +549,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Tutto il giorno, non annullato; anticipo 360 min, ancore 14:00 / 10:00',
         Allgemein: 'Generale',
-        Zeitfenster: 'Finestra temporale',
+        Aktivzeitraum: 'Periodo attivo',
         'Regel löschen?': 'Eliminare la regola?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nome tecnico degli oggetti (rules.<ID>); modificarlo rinomina gli oggetti',
@@ -562,7 +562,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Anteprima',
     },
     nl: {
-        Zeitleiste: 'Tijdlijn',
+        'Zeitleiste aller Regeln': 'Tijdlijn van alle regels',
         Beginn: 'Begin',
         Zeitraum: 'Periode',
         Tage: 'dagen',
@@ -689,7 +689,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Hele dag, niet geannuleerd; voorloop 360 min, ankers 14:00 / 10:00',
         Allgemein: 'Algemeen',
-        Zeitfenster: 'Tijdvenster',
+        Aktivzeitraum: 'Actieve periode',
         'Regel löschen?': 'Regel verwijderen?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Technische naam van de objecten (rules.<ID>); wijzigen hernoemt de objecten',
@@ -702,7 +702,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Voorbeeld',
     },
     pl: {
-        Zeitleiste: 'Oś czasu',
+        'Zeitleiste aller Regeln': 'Oś czasu wszystkich reguł',
         Beginn: 'Początek',
         Zeitraum: 'Okres',
         Tage: 'dni',
@@ -829,7 +829,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Całodniowe, nieodwołane; wyprzedzenie 360 min, kotwice 14:00 / 10:00',
         Allgemein: 'Ogólne',
-        Zeitfenster: 'Okno czasowe',
+        Aktivzeitraum: 'Okres aktywności',
         'Regel löschen?': 'Usunąć regułę?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Techniczna nazwa obiektów (rules.<ID>); zmiana zmienia nazwy obiektów',
@@ -842,7 +842,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Podgląd',
     },
     pt: {
-        Zeitleiste: 'Linha do tempo',
+        'Zeitleiste aller Regeln': 'Linha do tempo de todas as regras',
         Beginn: 'Início',
         Zeitraum: 'Período',
         Tage: 'dias',
@@ -969,7 +969,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Dia inteiro, não cancelado; antecedência 360 min, âncoras 14:00 / 10:00',
         Allgemein: 'Geral',
-        Zeitfenster: 'Janela de tempo',
+        Aktivzeitraum: 'Período ativo',
         'Regel löschen?': 'Excluir a regra?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Nome técnico dos objetos (rules.<ID>); alterá-lo renomeia os objetos',
@@ -982,7 +982,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Pré-visualização',
     },
     ru: {
-        Zeitleiste: 'Шкала времени',
+        'Zeitleiste aller Regeln': 'Хронология всех правил',
         Beginn: 'Начало',
         Zeitraum: 'Период',
         Tage: 'дней',
@@ -1109,7 +1109,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Весь день, не отменено; упреждение 360 мин, якоря 14:00 / 10:00',
         Allgemein: 'Общие',
-        Zeitfenster: 'Временное окно',
+        Aktivzeitraum: 'Период активности',
         'Regel löschen?': 'Удалить правило?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             'Техническое имя объектов (rules.<ID>); изменение переименовывает объекты',
@@ -1122,7 +1122,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Предпросмотр',
     },
     uk: {
-        Zeitleiste: 'Шкала часу',
+        'Zeitleiste aller Regeln': 'Хронологія всіх правил',
         Beginn: 'Початок',
         Zeitraum: 'Період',
         Tage: 'днів',
@@ -1248,7 +1248,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Увесь день, не скасовано; випередження 360 хв, якорі 14:00 / 10:00',
         Allgemein: 'Загальні',
-        Zeitfenster: 'Часове вікно',
+        Aktivzeitraum: 'Період активності',
         'Regel löschen?': 'Видалити правило?',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             "Технічна назва об'єктів (rules.<ID>); зміна перейменовує об'єкти",
@@ -1261,7 +1261,7 @@ const T: Record<string, Record<string, string>> = {
         Vorschau: 'Попередній перегляд',
     },
     'zh-cn': {
-        Zeitleiste: '时间线',
+        'Zeitleiste aller Regeln': '所有规则的时间线',
         Beginn: '开始',
         Zeitraum: '时间范围',
         Tage: '天',
@@ -1386,7 +1386,7 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             '全天且未取消；提前 360 分钟，锚点 14:00 / 10:00',
         Allgemein: '常规',
-        Zeitfenster: '时间窗口',
+        Aktivzeitraum: '活动时段',
         'Regel löschen?': '删除规则？',
         'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
             '对象的技术名称 (rules.<ID>)；修改会重命名对象',

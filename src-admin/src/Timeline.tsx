@@ -250,7 +250,7 @@ export default function Timeline({ rules, lang, t, send, onReply }: Props): Reac
     return (
         <Collapsible
             id="timeline"
-            title={t('Zeitleiste')}
+            title={t('Zeitleiste aller Regeln')}
             defaultOpen
         >
             <Stack

@@ -877,7 +877,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         </Collapsible>
                         <Collapsible
                             id="window"
-                            title={t('Zeitfenster')}
+                            title={t('Aktivzeitraum')}
                             defaultOpen={false}
                             summary={windowSummary}
                             extra={mini}
