@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, Box, Button, Chip, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { Collapsible } from './Section';
+import { formatDuration } from './duration';
 import type { RuleRow } from './model';
 
 export interface Part {
@@ -459,8 +460,9 @@ export default function Timeline({ rules, lang, t, send, onReply }: Props): Reac
                                 {line(`${t('Quellregel')}: ${t('Vorheriges Fenster')}`, rule.before)}
                                 {line(`${t('Quellregel')}: ${t('Nächstes Fenster')}`, rule.after)}
                                 <Typography variant="body2">
-                                    {t('Lückenlänge')}: {rule.gapLengthMin == null ? '…' : `${rule.gapLengthMin} min`} /{' '}
-                                    {t('Mindestlänge (min)')}: {rule.minLengthMin}
+                                    {t('Lückenlänge')}:{' '}
+                                    {rule.gapLengthMin == null ? '…' : formatDuration(rule.gapLengthMin)} /{' '}
+                                    {t('Mindestlänge')}: {formatDuration(rule.minLengthMin ?? 0)}
                                 </Typography>
                             </>
                         )}

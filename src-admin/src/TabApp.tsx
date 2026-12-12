@@ -32,6 +32,8 @@ import {
     type GenericAppSettings,
     type GenericAppState,
 } from '@iobroker/gui-components';
+import DurationField from './DurationField';
+import { formatDuration } from './duration';
 import ConditionEditor from './ConditionEditor';
 import RuleList from './RuleList';
 import MiniTimeline from './MiniTimeline';
@@ -585,9 +587,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             e.mode === 'text' ? e.text : this.state.preview?.forId === e.row.id ? this.state.preview.condText : '';
         const condSummary = condText?.trim() || t('Alle Termine (keine Bedingung)');
         const windowSummary = [
-            `${t('Vorlauf')} ${e.row.leadMin} min`,
-            `${t('Nachlauf')} ${e.row.trailMin} min`,
-            Number(e.row.mergeGapMin) > 0 ? `${t('Zusammengefasst')} ≤ ${e.row.mergeGapMin} min` : '',
+            `${t('Vorlauf')} ${formatDuration(e.row.leadMin)}`,
+            `${t('Nachlauf')} ${formatDuration(e.row.trailMin)}`,
+            Number(e.row.mergeGapMin) > 0 ? `${t('Zusammengefasst')} ≤ ${formatDuration(e.row.mergeGapMin)}` : '',
             e.row.anchorStart || e.row.anchorEnd ? `${e.row.anchorStart || '…'}–${e.row.anchorEnd || '…'}` : '',
         ]
             .filter(Boolean)
@@ -782,12 +784,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     </MenuItem>
                                 ))}
                             </TextField>
-                            <TextField
-                                size="small"
-                                type="number"
-                                label={t('Mindestlänge (min)')}
+                            <DurationField
+                                label={t('Mindestlänge')}
                                 value={e.row.minLengthMin}
-                                onChange={ev => setRow({ minLengthMin: Number(ev.target.value) })}
+                                onChange={minutes => setRow({ minLengthMin: minutes })}
+                                t={t}
                             />
                         </Box>
                         {templates}
@@ -884,29 +885,28 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             forceOpen={windowError}
                         >
                             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: columns }}>
-                                <TextField
-                                    size="small"
-                                    type="number"
-                                    label={t('Vorlauf (min)')}
+                                <DurationField
+                                    label={t('Vorlauf')}
                                     helperText={t('Das Fenster beginnt früher')}
                                     value={e.row.leadMin}
-                                    onChange={ev => setRow({ leadMin: Number(ev.target.value) })}
+                                    allowNegative
+                                    onChange={minutes => setRow({ leadMin: minutes })}
+                                    t={t}
                                 />
-                                <TextField
-                                    size="small"
-                                    type="number"
-                                    label={t('Nachlauf (min)')}
+                                <DurationField
+                                    label={t('Nachlauf')}
                                     helperText={t('Das Fenster endet später')}
                                     value={e.row.trailMin}
-                                    onChange={ev => setRow({ trailMin: Number(ev.target.value) })}
+                                    allowNegative
+                                    onChange={minutes => setRow({ trailMin: minutes })}
+                                    t={t}
                                 />
-                                <TextField
-                                    size="small"
-                                    type="number"
-                                    label={t('Zusammenfassen bis Lücke (min)')}
+                                <DurationField
+                                    label={t('Zusammenfassen bis Lücke')}
                                     helperText={t('Fenster mit kleinerer Lücke werden verbunden')}
                                     value={e.row.mergeGapMin}
-                                    onChange={ev => setRow({ mergeGapMin: Number(ev.target.value) })}
+                                    onChange={minutes => setRow({ mergeGapMin: minutes })}
+                                    t={t}
                                 />
                                 <TextField
                                     size="small"
@@ -980,8 +980,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     [t('Fenster bis'), fmt(h.end)],
                                     [t('Termin von'), fmt(h.eventStart)],
                                     [t('Termin bis'), fmt(h.eventEnd)],
-                                    [`${t('Vorlauf')} (min)`, h.leadMin],
-                                    [`${t('Nachlauf')} (min)`, h.trailMin],
+                                    [t('Vorlauf'), formatDuration(h.leadMin)],
+                                    [t('Nachlauf'), formatDuration(h.trailMin)],
                                 ].map(([label, value]) => (
                                     <Stack
                                         key={label}
@@ -1046,8 +1046,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     <TableCell>{t('Fenster bis')}</TableCell>
                                     <TableCell>{t('Termin von')}</TableCell>
                                     <TableCell>{t('Termin bis')}</TableCell>
-                                    <TableCell align="right">{t('Vorlauf')} (min)</TableCell>
-                                    <TableCell align="right">{t('Nachlauf')} (min)</TableCell>
+                                    <TableCell align="right">{t('Vorlauf')}</TableCell>
+                                    <TableCell align="right">{t('Nachlauf')}</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -1078,8 +1078,8 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                                 <TableCell>{fmt(h.end)}</TableCell>
                                                 <TableCell>{fmt(h.eventStart)}</TableCell>
                                                 <TableCell>{fmt(h.eventEnd)}</TableCell>
-                                                <TableCell align="right">{h.leadMin}</TableCell>
-                                                <TableCell align="right">{h.trailMin}</TableCell>
+                                                <TableCell align="right">{formatDuration(h.leadMin)}</TableCell>
+                                                <TableCell align="right">{formatDuration(h.trailMin)}</TableCell>
                                             </TableRow>
                                         </React.Fragment>
                                     );
