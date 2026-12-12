@@ -2,6 +2,7 @@
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
 
 /** Einheitenkürzel und -wörter aller Adaptersprachen; "m" ist immer Minuten (wie in Jira) */
 const UNITS: Record<string, number> = {
@@ -25,6 +26,12 @@ const UNITS: Record<string, number> = {
     tage: MINUTES_PER_DAY,
     day: MINUTES_PER_DAY,
     days: MINUTES_PER_DAY,
+    w: MINUTES_PER_WEEK,
+    wo: MINUTES_PER_WEEK,
+    woche: MINUTES_PER_WEEK,
+    wochen: MINUTES_PER_WEEK,
+    week: MINUTES_PER_WEEK,
+    weeks: MINUTES_PER_WEEK,
 };
 
 /** Ein Teil der Eingabe: Zahl (Komma oder Punkt als Dezimaltrenner) und optionale Einheit */
@@ -33,7 +40,7 @@ const PART = /^(\d+(?:[.,]\d+)?)\s*([a-zäöü]*)\s*/i;
 /**
  * Liest eine Zeitspanne und liefert ganze Minuten, bei ungültiger Eingabe `null`.
  * Eine Zahl ohne Einheit sind Minuten; mehrere Teile werden addiert ("1d 2h 30m").
- * Leere Eingabe ist 0. Ein Tag sind 24 Stunden, Bruchteile von Minuten werden gerundet.
+ * Leere Eingabe ist 0. Ein Tag sind 24 Stunden, eine Woche 7 Tage, Bruchteile von Minuten werden gerundet.
  * Ein führendes "-" macht die ganze Spanne negativ (z. B. "-30m"); nur mit `allowNegative`, sonst ungültig.
  */
 export function parseDuration(input: string, allowNegative = false): number | null {
@@ -65,12 +72,13 @@ export function parseDuration(input: string, allowNegative = false): number | nu
     return Number.isSafeInteger(minutes) ? minutes : null;
 }
 
-/** Stellt Minuten in der besten Einheit dar: 90 -> "1h 30m", 1440 -> "1d", 0 -> "0m", -30 -> "-30m" */
+/** Stellt Minuten in der besten Einheit dar: 90 -> "1h 30m", 1440 -> "1d", 10080 -> "1w", 0 -> "0m", -30 -> "-30m" */
 export function formatDuration(minutes: number): string {
     const value = Math.round(Number(minutes) || 0);
     const total = Math.abs(value);
     const parts = [
-        [Math.floor(total / MINUTES_PER_DAY), 'd'],
+        [Math.floor(total / MINUTES_PER_WEEK), 'w'],
+        [Math.floor((total % MINUTES_PER_WEEK) / MINUTES_PER_DAY), 'd'],
         [Math.floor((total % MINUTES_PER_DAY) / MINUTES_PER_HOUR), 'h'],
         [total % MINUTES_PER_HOUR, 'm'],
     ] as const;

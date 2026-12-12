@@ -19,6 +19,11 @@ test('Einheiten und Kombinationen werden addiert', () => {
     assert.equal(parseDuration('1 Tag 1 Stunde'), 1500);
     assert.equal(parseDuration('3 days'), 4320);
     assert.equal(parseDuration('1H 5M'), 65);
+    assert.equal(parseDuration('1w'), 10080);
+    assert.equal(parseDuration('2 Wochen'), 20160);
+    assert.equal(parseDuration('1 Woche 2 Tage'), 12960);
+    assert.equal(parseDuration('1 week 1d 1h'), 11580);
+    assert.equal(parseDuration('0,5w'), 5040);
 });
 
 test('Dezimalkomma und Dezimalpunkt', () => {
@@ -60,11 +65,15 @@ test('Formatierung in der besten Einheit', () => {
     assert.equal(formatDuration(1440), '1d');
     assert.equal(formatDuration(1500), '1d 1h');
     assert.equal(formatDuration(1501), '1d 1h 1m');
+    assert.equal(formatDuration(10080), '1w');
+    assert.equal(formatDuration(11520), '1w 1d');
+    assert.equal(formatDuration(20160 + 90), '2w 1h 30m');
+    assert.equal(formatDuration(-10080), '-1w');
     assert.equal(formatDuration(Number.NaN), '0m');
 });
 
 test('Formatieren und wieder Lesen ergibt denselben Wert', () => {
-    for (const minutes of [0, 1, 59, 60, 61, 90, 1439, 1440, 1441, 10080, 123456]) {
+    for (const minutes of [0, 1, 59, 60, 61, 90, 1439, 1440, 1441, 10079, 10080, 10081, 123456]) {
         assert.equal(parseDuration(formatDuration(minutes)), minutes);
     }
 });
