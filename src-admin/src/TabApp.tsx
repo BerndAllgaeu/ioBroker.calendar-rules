@@ -96,6 +96,8 @@ interface State extends GenericAppState {
     preview: Preview | null;
     /** letzte Antwort der Zeitleiste: Fehler und "jetzt aktiv" je Regel für die Liste */
     timeline: TimelineReply | null;
+    /** schmale Ansicht: Editor statt Regelliste zeigen */
+    detail: boolean;
 }
 
 /** leer = offene Lücke (kein bekannter Beginn bzw. kein Ende) */
@@ -322,6 +324,16 @@ class TabApp extends GenericApp<GenericAppProps, State> {
 
     private t = (s: string): string => makeT(this.lang)(s);
 
+    /** Regel wählen; auf schmalen Bildschirmen wechselt die Ansicht zum Editor und der Fokus folgt */
+    private select(i: number): void {
+        this.setState({ sel: i, detail: true }, () => {
+            this.schedulePreview();
+            if (!window.matchMedia('(min-width: 900px)').matches) {
+                document.getElementById('rule-editor-title')?.focus();
+            }
+        });
+    }
+
     private addRule(): void {
         const n = this.state.rules.length;
         const e: Editable = {
@@ -331,7 +343,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             textError: '',
             mode: 'builder',
         };
-        this.setState({ rules: [...this.state.rules, e], sel: n, dirty: true }, () => this.schedulePreview());
+        this.setState({ rules: [...this.state.rules, e], sel: n, dirty: true, detail: true }, () =>
+            this.schedulePreview(),
+        );
     }
 
     private applyTemplate(id: string): void {
@@ -500,11 +514,23 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 })}
                                 sel={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))}
                                 t={t}
-                                onSelect={i => this.setState({ sel: i }, () => this.schedulePreview())}
+                                onSelect={i => this.select(i)}
                                 onAdd={() => this.addRule()}
+                                hidden={this.state.detail}
                             />
                             <Box sx={{ minWidth: 0 }}>
-                                {e && this.renderEditor(e, sources, setRow)}
+                                {/* schmal: Zurück zur Liste (auf breiten Bildschirmen steht die Liste immer daneben) */}
+                                {e && this.state.detail && (
+                                    <Button
+                                        sx={{ display: { md: 'none' }, mb: 1 }}
+                                        onClick={() => this.setState({ detail: false })}
+                                    >
+                                        ← {t('Regeln')}
+                                    </Button>
+                                )}
+                                <Box sx={{ display: { xs: this.state.detail ? 'block' : 'none', md: 'block' } }}>
+                                    {e && this.renderEditor(e, sources, setRow)}
+                                </Box>
                                 <Box sx={{ mt: 2 }}>
                                     <Timeline
                                         rules={this.state.rules.map(rule => this.ruleForAdapter(rule))}
@@ -528,7 +554,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             return;
         }
         this.setState(
-            prev => ({ rules: prev.rules.filter((_, i) => i !== prev.sel), sel: 0, dirty: true }),
+            prev => ({ rules: prev.rules.filter((_, i) => i !== prev.sel), sel: 0, dirty: true, detail: false }),
             () => this.schedulePreview(),
         );
     }
@@ -605,9 +631,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                     sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
                 >
                     <Typography
+                        id="rule-editor-title"
+                        tabIndex={-1}
                         variant="h6"
                         component="h2"
-                        sx={{ minWidth: 0 }}
+                        sx={{ minWidth: 0, outline: 'none' }}
                     >
                         {e.row.name || e.row.id}
                     </Typography>

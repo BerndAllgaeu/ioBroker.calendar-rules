@@ -57,7 +57,7 @@ Connection and general settings use the standard jsonConfig dialog. Rules are ed
 - a live preview of the matching time windows, computed by the running instance from unsaved rules,
 - a timeline of all rules with a point-in-time explanation.
 
-The tab works per instance and adapts to narrow screens.
+The tab works per instance and adapts to narrow screens: rule list and editor sit side by side, on narrow screens they become two pages.
 
 ## Objects
 
@@ -128,6 +128,9 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Admin tab: clearer layout with a rule list next to the editor (state per rule: active now, disabled, invalid), editor in sections (general, condition, time window, output), collapsible timeline with cards for "what applies", errors shown at the affected rule, fixed save bar with unsaved-changes hint and Ctrl+S, list and editor as two pages on narrow screens (#15)
+
 ### 0.6.0 (2026-12-11)
 - Add a timeline and point-in-time explanation across all rules, including unsaved edits and gaps
 - New rule type "gap": active in longer free periods between the windows of another rule

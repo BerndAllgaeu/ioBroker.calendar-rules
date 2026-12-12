@@ -9,15 +9,23 @@ interface Props {
     onSelect: (index: number) => void;
     onAdd: () => void;
     /** Zustand der Regel i: fehlerhaft bzw. gerade aktiv (aus der Zeitleiste) */
+    /** schmal: Liste ausblenden, solange der Editor gezeigt wird */
+    hidden?: boolean;
     status: (index: number) => { error: boolean; active: boolean };
 }
 
 /** Regelliste (Master): Name, Regelart und Zustand je Regel, ohne die Regel öffnen zu müssen. */
-export default function RuleList({ rules, sel, t, onSelect, onAdd, status }: Props): React.JSX.Element {
+export default function RuleList({ rules, sel, t, onSelect, onAdd, status, hidden }: Props): React.JSX.Element {
     return (
         <Paper
             variant="outlined"
-            sx={{ p: 1, position: { md: 'sticky' }, top: { md: 8 }, minWidth: 0 }}
+            sx={{
+                p: 1,
+                position: { md: 'sticky' },
+                top: { md: 64 },
+                minWidth: 0,
+                display: { xs: hidden ? 'none' : 'block', md: 'block' },
+            }}
         >
             <Stack
                 direction="row"
@@ -34,7 +42,7 @@ export default function RuleList({ rules, sel, t, onSelect, onAdd, status }: Pro
             <List
                 dense
                 aria-label={t('Regeln')}
-                sx={{ maxHeight: { xs: 220, md: 'calc(100vh - 160px)' }, overflow: 'auto' }}
+                sx={{ maxHeight: { md: 'calc(100vh - 160px)' }, overflow: 'auto' }}
             >
                 {rules.map((rule, i) => {
                     const disabled = rule.enabled === false;
