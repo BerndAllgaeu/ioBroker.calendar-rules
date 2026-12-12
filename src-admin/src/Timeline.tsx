@@ -1,34 +1,21 @@
 import React from 'react';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
-    Alert,
-    Box,
-    Button,
-    Chip,
-    MenuItem,
-    Paper,
-    Stack,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Chip, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Collapsible } from './Section';
 import type { RuleRow } from './model';
 
-interface Part {
+export interface Part {
     start: number;
     end: number;
     eventStart: number;
     eventEnd: number;
     title: string;
 }
-interface Window {
+export interface Window {
     start: number | null;
     end: number | null;
     parts: Part[];
 }
-interface TimelineRule {
+export interface TimelineRule {
     id: string;
     name: string;
     type: 'window' | 'gap';
@@ -68,7 +55,7 @@ const localInput = (timestamp: number): string => {
     return new Date(timestamp - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
 /** Kurze Zeitangaben in der Sprache der Oberfläche: Wochentag, Datum, Uhrzeit (Jahr nur, wenn es nicht das laufende ist) */
-function makeFormat(lang: string): {
+export function makeFormat(lang: string): {
     display: (timestamp: number | null | undefined) => string;
     interval: (window: Window | undefined) => string;
     length: (window: Window | undefined) => string;
@@ -261,243 +248,232 @@ export default function Timeline({ rules, lang, t, send, onReply }: Props): Reac
         </Typography>
     );
     return (
-        <Accordion
-            defaultExpanded
-            disableGutters
-            variant="outlined"
+        <Collapsible
+            id="timeline"
+            title={t('Zeitleiste')}
+            defaultOpen
         >
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography
-                    variant="h6"
-                    component="h2"
+            <Stack
+                direction="row"
+                spacing={1}
+                useFlexGap
+                sx={{ mb: 2, flexWrap: 'wrap', alignItems: 'center' }}
+            >
+                <TextField
+                    size="small"
+                    type="datetime-local"
+                    label={t('Beginn')}
+                    value={localInput(start)}
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
+                    slotProps={{ inputLabel: { shrink: true } }}
+                    onChange={event => {
+                        const value = new Date(event.target.value).getTime();
+                        if (Number.isFinite(value)) {
+                            setStart(value);
+                        }
+                    }}
+                />
+                <TextField
+                    select
+                    size="small"
+                    label={t('Zeitraum')}
+                    value={days}
+                    sx={{ minWidth: 140, width: { xs: '100%', sm: 'auto' } }}
+                    onChange={event => setDays(Number(event.target.value))}
                 >
-                    {t('Zeitleiste')}
-                </Typography>
-            </AccordionSummary>
-            <AccordionDetails>
+                    <MenuItem value={14}>14 {t('Tage')}</MenuItem>
+                    <MenuItem value={90}>90 {t('Tage')}</MenuItem>
+                    <MenuItem value={365}>365 {t('Tage')}</MenuItem>
+                </TextField>
+                <TextField
+                    size="small"
+                    type="datetime-local"
+                    label={t('Zeitpunkt')}
+                    value={localInput(at)}
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
+                    slotProps={{ inputLabel: { shrink: true } }}
+                    onChange={event => {
+                        const value = new Date(event.target.value).getTime();
+                        if (Number.isFinite(value)) {
+                            setAt(value);
+                        }
+                    }}
+                />
+                <Button onClick={() => setAt(Date.now())}>{t('Jetzt')}</Button>
+            </Stack>
+            {(failure || reply?.error) && <Alert severity="error">{reply?.error || t('Fehler')}</Alert>}
+            {reply?.errors && reply.errors.length > 0 && <Alert severity="error">{reply.errors.join(' · ')}</Alert>}
+            {reply && !reply.hasData && <Alert severity="warning">{t('Keine Kalenderdaten verfügbar')}</Alert>}
+            <Typography
+                variant="body2"
+                color="text.secondary"
+            >
+                {t('Nur geladene Kalenderdaten werden berücksichtigt.')}
+            </Typography>
+            {/* Legende mit Farbfeldern und Beschriftung (Muster/Rand, nicht Farbe allein) */}
+            <Stack
+                direction="row"
+                spacing={2}
+                useFlexGap
+                sx={{ mt: 1, flexWrap: 'wrap' }}
+            >
+                {swatch({ bgcolor: 'primary.light' }, `${t('Vorlauf')} / ${t('Nachlauf')}`)}
+                {swatch({ bgcolor: 'primary.dark' }, t('Termin'))}
+                {swatch(
+                    { bgcolor: 'primary.light', border: '2px solid', borderColor: 'text.primary' },
+                    t('Zusammengefasst'),
+                )}
+                {swatch({ borderLeft: '2px dashed', borderColor: 'error.main' }, t('Jetzt'))}
+            </Stack>
+            <Box sx={{ mt: 1 }}>
                 <Stack
                     direction="row"
-                    spacing={1}
-                    useFlexGap
-                    sx={{ mb: 2, flexWrap: 'wrap', alignItems: 'center' }}
+                    sx={{ justifyContent: 'space-between' }}
                 >
-                    <TextField
-                        size="small"
-                        type="datetime-local"
-                        label={t('Beginn')}
-                        value={localInput(start)}
-                        sx={{ width: { xs: '100%', sm: 'auto' } }}
-                        slotProps={{ inputLabel: { shrink: true } }}
-                        onChange={event => {
-                            const value = new Date(event.target.value).getTime();
-                            if (Number.isFinite(value)) {
-                                setStart(value);
-                            }
-                        }}
-                    />
-                    <TextField
-                        select
-                        size="small"
-                        label={t('Zeitraum')}
-                        value={days}
-                        sx={{ minWidth: 140, width: { xs: '100%', sm: 'auto' } }}
-                        onChange={event => setDays(Number(event.target.value))}
-                    >
-                        <MenuItem value={14}>14 {t('Tage')}</MenuItem>
-                        <MenuItem value={90}>90 {t('Tage')}</MenuItem>
-                        <MenuItem value={365}>365 {t('Tage')}</MenuItem>
-                    </TextField>
-                    <TextField
-                        size="small"
-                        type="datetime-local"
-                        label={t('Zeitpunkt')}
-                        value={localInput(at)}
-                        sx={{ width: { xs: '100%', sm: 'auto' } }}
-                        slotProps={{ inputLabel: { shrink: true } }}
-                        onChange={event => {
-                            const value = new Date(event.target.value).getTime();
-                            if (Number.isFinite(value)) {
-                                setAt(value);
-                            }
-                        }}
-                    />
-                    <Button onClick={() => setAt(Date.now())}>{t('Jetzt')}</Button>
+                    <Typography variant="caption">{display(start)}</Typography>
+                    <Typography variant="caption">{display(end)}</Typography>
                 </Stack>
-                {(failure || reply?.error) && <Alert severity="error">{reply?.error || t('Fehler')}</Alert>}
-                {reply?.errors && reply.errors.length > 0 && <Alert severity="error">{reply.errors.join(' · ')}</Alert>}
-                {reply && !reply.hasData && <Alert severity="warning">{t('Keine Kalenderdaten verfügbar')}</Alert>}
-                <Typography
-                    variant="body2"
-                    color="text.secondary"
-                >
-                    {t('Nur geladene Kalenderdaten werden berücksichtigt.')}
-                </Typography>
-                {/* Legende mit Farbfeldern und Beschriftung (Muster/Rand, nicht Farbe allein) */}
-                <Stack
-                    direction="row"
-                    spacing={2}
-                    useFlexGap
-                    sx={{ mt: 1, flexWrap: 'wrap' }}
-                >
-                    {swatch({ bgcolor: 'primary.light' }, `${t('Vorlauf')} / ${t('Nachlauf')}`)}
-                    {swatch({ bgcolor: 'primary.dark' }, t('Termin'))}
-                    {swatch(
-                        { bgcolor: 'primary.light', border: '2px solid', borderColor: 'text.primary' },
-                        t('Zusammengefasst'),
-                    )}
-                    {swatch({ borderLeft: '2px dashed', borderColor: 'error.main' }, t('Jetzt'))}
-                </Stack>
-                <Box sx={{ mt: 1 }}>
-                    <Stack
-                        direction="row"
-                        sx={{ justifyContent: 'space-between' }}
+                <Typography variant="body2">{t('Termine')}</Typography>
+                {axis(
+                    reply?.events.map((event, index) => bar(event.start, event.end, 'text.secondary', index)),
+                    t('Termine'),
+                )}
+                {reply?.rules.map(rule => (
+                    <React.Fragment key={rule.id}>
+                        <Typography
+                            variant="body2"
+                            sx={{ mt: 1, overflowWrap: 'anywhere' }}
+                        >
+                            {rule.name || rule.id}
+                        </Typography>
+                        {axis(
+                            rule.windows.flatMap((window, index) => {
+                                const bars = [
+                                    bar(
+                                        window.start ?? start,
+                                        window.end ?? end,
+                                        rule.type === 'gap' ? 'success.main' : 'primary.light',
+                                        `w${index}`,
+                                        interval(window),
+                                        window.parts.length > 1 ? '2px solid' : undefined,
+                                    ),
+                                ];
+                                if (rule.type !== 'gap') {
+                                    window.parts.forEach((part, partIndex) =>
+                                        bars.push(
+                                            bar(
+                                                Math.max(part.start, part.eventStart),
+                                                Math.min(part.end, part.eventEnd),
+                                                'primary.dark',
+                                                `${index}-${partIndex}`,
+                                                part.title || interval(window),
+                                            ),
+                                        ),
+                                    );
+                                }
+                                return bars;
+                            }),
+                            rule.name,
+                        )}
+                    </React.Fragment>
+                ))}
+            </Box>
+            <Typography
+                variant="h6"
+                component="h3"
+                sx={{ mt: 3, mb: 1 }}
+            >
+                {t('Was gilt?')} {display(at)}
+            </Typography>
+            <Box
+                sx={{
+                    display: 'grid',
+                    gap: 1.5,
+                    gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fill, minmax(340px, 1fr))' },
+                }}
+            >
+                {reply?.rules.map(rule => (
+                    <Paper
+                        key={rule.id}
+                        variant="outlined"
+                        sx={{ p: 1.5, minWidth: 0 }}
                     >
-                        <Typography variant="caption">{display(start)}</Typography>
-                        <Typography variant="caption">{display(end)}</Typography>
-                    </Stack>
-                    <Typography variant="body2">{t('Termine')}</Typography>
-                    {axis(
-                        reply?.events.map((event, index) => bar(event.start, event.end, 'text.secondary', index)),
-                        t('Termine'),
-                    )}
-                    {reply?.rules.map(rule => (
-                        <React.Fragment key={rule.id}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}
+                        >
                             <Typography
-                                variant="body2"
-                                sx={{ mt: 1, overflowWrap: 'anywhere' }}
+                                variant="subtitle2"
+                                sx={{ flexGrow: 1, minWidth: 0 }}
                             >
                                 {rule.name || rule.id}
                             </Typography>
-                            {axis(
-                                rule.windows.flatMap((window, index) => {
-                                    const bars = [
-                                        bar(
-                                            window.start ?? start,
-                                            window.end ?? end,
-                                            rule.type === 'gap' ? 'success.main' : 'primary.light',
-                                            `w${index}`,
-                                            interval(window),
-                                            window.parts.length > 1 ? '2px solid' : undefined,
-                                        ),
-                                    ];
-                                    if (rule.type !== 'gap') {
-                                        window.parts.forEach((part, partIndex) =>
-                                            bars.push(
-                                                bar(
-                                                    Math.max(part.start, part.eventStart),
-                                                    Math.min(part.end, part.eventEnd),
-                                                    'primary.dark',
-                                                    `${index}-${partIndex}`,
-                                                    part.title || interval(window),
-                                                ),
-                                            ),
-                                        );
-                                    }
-                                    return bars;
-                                }),
-                                rule.name,
-                            )}
-                        </React.Fragment>
-                    ))}
-                </Box>
-                <Typography
-                    variant="h6"
-                    component="h3"
-                    sx={{ mt: 3, mb: 1 }}
-                >
-                    {t('Was gilt?')} {display(at)}
-                </Typography>
-                <Box
-                    sx={{
-                        display: 'grid',
-                        gap: 1.5,
-                        gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fill, minmax(340px, 1fr))' },
-                    }}
-                >
-                    {reply?.rules.map(rule => (
-                        <Paper
-                            key={rule.id}
-                            variant="outlined"
-                            sx={{ p: 1.5, minWidth: 0 }}
-                        >
-                            <Stack
-                                direction="row"
-                                spacing={1}
-                                useFlexGap
-                                sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}
+                            <Chip
+                                size="small"
+                                color={rule.active && !rule.disabled ? 'success' : 'default'}
+                                variant={rule.active && !rule.disabled ? 'filled' : 'outlined'}
+                                label={status(rule)}
+                            />
+                        </Stack>
+                        {rule.current && line(t('Fenster'), rule.current)}
+                        {rule.current?.parts.map((part, index) => (
+                            <Typography
+                                key={index}
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ pl: 1 }}
                             >
-                                <Typography
-                                    variant="subtitle2"
-                                    sx={{ flexGrow: 1, minWidth: 0 }}
-                                >
-                                    {rule.name || rule.id}
+                                {part.title ? `${part.title}: ` : ''}
+                                {display(part.eventStart)} – {display(part.eventEnd)}
+                            </Typography>
+                        ))}
+                        {!rule.active && !rule.disabled && (
+                            <>
+                                {line(t('Vorheriges Fenster'), rule.previous)}
+                                {line(t('Nächstes Fenster'), rule.next)}
+                            </>
+                        )}
+                        {rule.type === 'gap' && !rule.disabled && (
+                            <>
+                                <Typography variant="body2">
+                                    {t('Quellregel')}: {rule.source}
                                 </Typography>
-                                <Chip
-                                    size="small"
-                                    color={rule.active && !rule.disabled ? 'success' : 'default'}
-                                    variant={rule.active && !rule.disabled ? 'filled' : 'outlined'}
-                                    label={status(rule)}
-                                />
-                            </Stack>
-                            {rule.current && line(t('Fenster'), rule.current)}
-                            {rule.current?.parts.map((part, index) => (
-                                <Typography
-                                    key={index}
-                                    variant="body2"
-                                    color="text.secondary"
-                                    sx={{ pl: 1 }}
-                                >
-                                    {part.title ? `${part.title}: ` : ''}
-                                    {display(part.eventStart)} – {display(part.eventEnd)}
+                                {line(`${t('Quellregel')}: ${t('Vorheriges Fenster')}`, rule.before)}
+                                {line(`${t('Quellregel')}: ${t('Nächstes Fenster')}`, rule.after)}
+                                <Typography variant="body2">
+                                    {t('Lückenlänge')}: {rule.gapLengthMin == null ? '…' : `${rule.gapLengthMin} min`} /{' '}
+                                    {t('Mindestlänge (min)')}: {rule.minLengthMin}
                                 </Typography>
-                            ))}
-                            {!rule.active && !rule.disabled && (
-                                <>
-                                    {line(t('Vorheriges Fenster'), rule.previous)}
-                                    {line(t('Nächstes Fenster'), rule.next)}
-                                </>
-                            )}
-                            {rule.type === 'gap' && !rule.disabled && (
-                                <>
-                                    <Typography variant="body2">
-                                        {t('Quellregel')}: {rule.source}
+                            </>
+                        )}
+                        {!rule.active && (
+                            <>
+                                {/* nur die ersten Gründe; der Rest steht in der Vorschau der Regel */}
+                                {rule.misses.slice(0, 3).map((miss, index) => (
+                                    <Typography
+                                        key={index}
+                                        variant="body2"
+                                        color="text.secondary"
+                                    >
+                                        {miss.title ? `${miss.title}: ` : ''}
+                                        {display(miss.start)}: {miss.reasons.join(' · ')}
                                     </Typography>
-                                    {line(`${t('Quellregel')}: ${t('Vorheriges Fenster')}`, rule.before)}
-                                    {line(`${t('Quellregel')}: ${t('Nächstes Fenster')}`, rule.after)}
-                                    <Typography variant="body2">
-                                        {t('Lückenlänge')}:{' '}
-                                        {rule.gapLengthMin == null ? '…' : `${rule.gapLengthMin} min`} /{' '}
-                                        {t('Mindestlänge (min)')}: {rule.minLengthMin}
+                                ))}
+                                {rule.misses.length > 3 && (
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                    >
+                                        +{rule.misses.length - 3}
                                     </Typography>
-                                </>
-                            )}
-                            {!rule.active && (
-                                <>
-                                    {/* nur die ersten Gründe; der Rest steht in der Vorschau der Regel */}
-                                    {rule.misses.slice(0, 3).map((miss, index) => (
-                                        <Typography
-                                            key={index}
-                                            variant="body2"
-                                            color="text.secondary"
-                                        >
-                                            {miss.title ? `${miss.title}: ` : ''}
-                                            {display(miss.start)}: {miss.reasons.join(' · ')}
-                                        </Typography>
-                                    ))}
-                                    {rule.misses.length > 3 && (
-                                        <Typography
-                                            variant="body2"
-                                            color="text.secondary"
-                                        >
-                                            +{rule.misses.length - 3}
-                                        </Typography>
-                                    )}
-                                </>
-                            )}
-                        </Paper>
-                    ))}
-                </Box>
-            </AccordionDetails>
-        </Accordion>
+                                )}
+                            </>
+                        )}
+                    </Paper>
+                ))}
+            </Box>
+        </Collapsible>
     );
 }

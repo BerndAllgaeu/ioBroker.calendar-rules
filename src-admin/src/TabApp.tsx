@@ -1,9 +1,5 @@
 import React from 'react';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
     Alert,
     Box,
     Button,
@@ -37,7 +33,8 @@ import {
 } from '@iobroker/gui-components';
 import ConditionEditor from './ConditionEditor';
 import RuleList from './RuleList';
-import Section from './Section';
+import MiniTimeline from './MiniTimeline';
+import Section, { Collapsible } from './Section';
 import Timeline, { type TimelineReply } from './Timeline';
 import { makeT } from './i18n';
 import { emptyRule, newLeaf, TEMPLATES, type Cond, type RuleRow } from './model';
@@ -76,6 +73,9 @@ interface Preview {
     hits?: Hit[];
     misses?: Miss[];
     sentence?: string;
+    /** Bedingung als Text für den Kurztext im Kopf; gehört zur Regel `forId` */
+    condText?: string;
+    forId?: string;
 }
 
 /** Antworten der sendTo-Befehle des Adapters (src/lib/messages.ts) */
@@ -250,11 +250,18 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             const rule = this.ruleForAdapter(e);
             // Lücken-Regeln brauchen ihre Quelle im ungespeicherten Stand
             const rules = this.state.rules.map(x => this.ruleForAdapter(x));
+            const printed =
+                e.mode === 'builder' && e.cond && e.row.type !== 'gap'
+                    ? await this.send('printRule', { condition: e.cond, lang: this.lang })
+                    : undefined;
             const [pv, ds] = await Promise.all([
                 this.send<Preview>('previewRule', { rule, rules, days: 365, lang: this.lang }),
                 this.send('describeRule', { rule, rules, lang: this.lang }),
             ]);
-            this.setState({ preview: { ...pv, sentence: ds?.text }, alive: true });
+            this.setState({
+                preview: { ...pv, sentence: ds?.text, condText: printed?.text ?? '', forId: e.row.id },
+                alive: true,
+            });
         } catch {
             this.setState({ alive: false });
         }
@@ -568,6 +575,31 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     ): React.JSX.Element {
         const { t } = this;
         const gap = e.row.type === 'gap';
+        const errorsOfRule = (this.state.timeline?.errors ?? []).filter(
+            text => /^Rule "([^"]*)"/.exec(text)?.[1] === e.row.id,
+        );
+        const windowError = errorsOfRule.some(text => /anchor/i.test(text));
+        const condError = !!e.textError || errorsOfRule.some(text => !/anchor/i.test(text));
+        const condText =
+            e.mode === 'text' ? e.text : this.state.preview?.forId === e.row.id ? this.state.preview.condText : '';
+        const condSummary = condText?.trim() || t('Alle Termine (keine Bedingung)');
+        const windowSummary = [
+            `${t('Vorlauf')} ${e.row.leadMin} min`,
+            `${t('Nachlauf')} ${e.row.trailMin} min`,
+            Number(e.row.mergeGapMin) > 0 ? `${t('Zusammengefasst')} ≤ ${e.row.mergeGapMin} min` : '',
+            e.row.anchorStart || e.row.anchorEnd ? `${e.row.anchorStart || '…'}–${e.row.anchorEnd || '…'}` : '',
+        ]
+            .filter(Boolean)
+            .join(' · ');
+        const mini = (
+            <MiniTimeline
+                rules={this.state.rules.map(rule => this.ruleForAdapter(rule))}
+                ruleId={e.row.id}
+                lang={this.lang}
+                t={t}
+                send={this.sendTimeline}
+            />
+        );
         const columns = { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' };
         const templates = (
             <Stack
@@ -687,28 +719,30 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             <MenuItem value="gap">{t('Freie Zeiten (Lücken)')}</MenuItem>
                         </TextField>
                     </Box>
-                    <Accordion
-                        disableGutters
-                        variant="outlined"
-                        sx={{ mt: 2 }}
+                    <Collapsible
+                        id="advanced"
+                        title={t('Erweitert')}
+                        defaultOpen={false}
                     >
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>{t('Erweitert')}</AccordionSummary>
-                        <AccordionDetails>
-                            <TextField
-                                size="small"
-                                label={t('ID')}
-                                value={e.row.id}
-                                helperText={t(
-                                    'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um',
-                                )}
-                                onChange={ev => setRow({ id: ev.target.value })}
-                                sx={{ width: { xs: '100%', sm: 360 } }}
-                            />
-                        </AccordionDetails>
-                    </Accordion>
+                        <TextField
+                            size="small"
+                            label={t('ID')}
+                            value={e.row.id}
+                            helperText={t(
+                                'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um',
+                            )}
+                            onChange={ev => setRow({ id: ev.target.value })}
+                            sx={{ width: { xs: '100%', sm: 360 } }}
+                        />
+                    </Collapsible>
                 </Section>
                 {gap ? (
-                    <Section title={t('Freie Zeiten (Lücken)')}>
+                    <Collapsible
+                        id="gap"
+                        title={t('Freie Zeiten (Lücken)')}
+                        defaultOpen
+                        extra={mini}
+                    >
                         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: columns }}>
                             <TextField
                                 select
@@ -735,10 +769,16 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             />
                         </Box>
                         {templates}
-                    </Section>
+                    </Collapsible>
                 ) : (
                     <>
-                        <Section title={t('Bedingung')}>
+                        <Collapsible
+                            id="condition"
+                            title={t('Bedingung')}
+                            defaultOpen
+                            summary={condSummary}
+                            forceOpen={condError}
+                        >
                             <Tabs
                                 value={e.mode}
                                 onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
@@ -812,8 +852,15 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 />
                             )}
                             {templates}
-                        </Section>
-                        <Section title={t('Zeitfenster')}>
+                        </Collapsible>
+                        <Collapsible
+                            id="window"
+                            title={t('Zeitfenster')}
+                            defaultOpen={false}
+                            summary={windowSummary}
+                            extra={mini}
+                            forceOpen={windowError}
+                        >
                             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: columns }}>
                                 <TextField
                                     size="small"
@@ -854,8 +901,13 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     onChange={ev => setRow({ anchorEnd: ev.target.value })}
                                 />
                             </Box>
-                        </Section>
-                        <Section title={t('Ausgabe')}>
+                        </Collapsible>
+                        <Collapsible
+                            id="output"
+                            title={t('Ausgabe')}
+                            defaultOpen={false}
+                            summary={`${t('Titel ausgeben')}: ${e.row.outputTitle ? t('ja') : t('nein')}`}
+                        >
                             <FormControlLabel
                                 control={
                                     <Checkbox
@@ -876,7 +928,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     </>
                                 }
                             />
-                        </Section>
+                        </Collapsible>
                     </>
                 )}
                 {this.renderPreview()}
