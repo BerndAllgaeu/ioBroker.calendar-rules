@@ -1,20 +1,21 @@
 import React from 'react';
-import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Collapsible } from './Section';
 import type { RuleRow } from './model';
 
-interface Part {
+export interface Part {
     start: number;
     end: number;
     eventStart: number;
     eventEnd: number;
     title: string;
 }
-interface Window {
+export interface Window {
     start: number | null;
     end: number | null;
     parts: Part[];
 }
-interface TimelineRule {
+export interface TimelineRule {
     id: string;
     name: string;
     type: 'window' | 'gap';
@@ -44,6 +45,8 @@ interface Props {
     lang: string;
     t: (key: string) => string;
     send: (message: unknown) => Promise<TimelineReply>;
+    /** meldet jede Antwort nach oben (Fehler und Zustand je Regel für die Regelliste) */
+    onReply?: (reply: TimelineReply | null) => void;
 }
 
 const DAY = 86400000;
@@ -51,18 +54,61 @@ const localInput = (timestamp: number): string => {
     const date = new Date(timestamp);
     return new Date(timestamp - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
-const display = (timestamp: number | null | undefined): string =>
-    timestamp == null ? '…' : new Date(timestamp).toLocaleString();
-const interval = (window: Window | undefined): string =>
-    window ? `${display(window.start)} – ${display(window.end)}` : '…';
+/** Kurze Zeitangaben in der Sprache der Oberfläche: Wochentag, Datum, Uhrzeit (Jahr nur, wenn es nicht das laufende ist) */
+export function makeFormat(lang: string): {
+    display: (timestamp: number | null | undefined) => string;
+    interval: (window: Window | undefined) => string;
+    length: (window: Window | undefined) => string;
+} {
+    const locale = lang === 'zh-cn' ? 'zh-CN' : lang;
+    const thisYear = new Date().getFullYear();
+    const display = (timestamp: number | null | undefined): string => {
+        if (timestamp == null) {
+            return '…';
+        }
+        const date = new Date(timestamp);
+        return date.toLocaleString(locale, {
+            weekday: 'short',
+            day: '2-digit',
+            month: '2-digit',
+            ...(date.getFullYear() === thisYear ? {} : { year: 'numeric' }),
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+    };
+    const unit = (value: number, name: 'day' | 'hour' | 'minute'): string =>
+        new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value);
+    return {
+        display,
+        interval: window => (window ? `${display(window.start)} – ${display(window.end)}` : '…'),
+        // Dauer eines Fensters, z. B. "8 Tage 20 Std."; offene Fenster haben keine
+        length: window => {
+            if (!window || window.start == null || window.end == null) {
+                return '';
+            }
+            const minutes = Math.round((window.end - window.start) / 60000);
+            const parts = [
+                [Math.floor(minutes / 1440), 'day'],
+                [Math.floor((minutes % 1440) / 60), 'hour'],
+                [minutes % 60, 'minute'],
+            ] as const;
+            return parts
+                .filter(([value]) => value > 0)
+                .slice(0, 2)
+                .map(([value, name]) => unit(value, name))
+                .join(' ');
+        },
+    };
+}
 
-export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Element {
+export default function Timeline({ rules, lang, t, send, onReply }: Props): React.JSX.Element {
     const [start, setStart] = React.useState(() => Date.now() - DAY);
     const [days, setDays] = React.useState(14);
     const [at, setAt] = React.useState(() => Date.now());
     const [reply, setReply] = React.useState<TimelineReply | null>(null);
     const [failure, setFailure] = React.useState(false);
     const end = start + days * DAY;
+    const { display, interval, length } = React.useMemo(() => makeFormat(lang), [lang]);
     const rulesKey = JSON.stringify(rules);
 
     React.useEffect(() => {
@@ -72,6 +118,7 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
                 .then(result => {
                     if (!cancelled) {
                         setReply(result);
+                        onReply?.(result);
                         setFailure(false);
                     }
                 })
@@ -85,7 +132,7 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [rulesKey, start, end, at, lang, send]);
+    }, [rulesKey, start, end, at, lang, send, onReply]);
 
     const position = (time: number): number => Math.max(0, Math.min(100, ((time - start) / (end - start)) * 100));
     const bar = (
@@ -163,17 +210,70 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
             )}
         </Box>
     );
-    return (
-        <Box
-            component="section"
-            sx={{ mt: 3, mb: 3 }}
+    const swatch = (sx: object, label: string): React.JSX.Element => (
+        <Stack
+            direction="row"
+            spacing={0.5}
+            sx={{ alignItems: 'center' }}
         >
-            <Typography variant="h6">{t('Zeitleiste')}</Typography>
+            <Box
+                aria-hidden
+                sx={{ width: 16, height: 10, boxSizing: 'border-box', ...sx }}
+            />
+            <Typography
+                variant="caption"
+                color="text.secondary"
+            >
+                {label}
+            </Typography>
+        </Stack>
+    );
+    // Kurztext für den eingeklappten Kopf: Regeln, jetzt aktive, nächster Wechsel (Ende des laufenden oder Beginn des nächsten Fensters)
+    const now = Date.now();
+    const changes = (reply?.rules ?? [])
+        .filter(rule => !rule.disabled)
+        .map(rule => (rule.active ? rule.current?.end : rule.next?.start))
+        .filter((time): time is number => typeof time === 'number' && time > now);
+    const summary = reply
+        ? [
+              `${reply.rules.length} ${t('Regeln')}`,
+              `${reply.rules.filter(rule => rule.active && !rule.disabled).length} ${t('jetzt aktiv')}`,
+              changes.length ? `${t('Nächster Wechsel')}: ${display(Math.min(...changes))}` : '',
+          ]
+              .filter(Boolean)
+              .join(' · ')
+        : undefined;
+    const status = (rule: TimelineRule): string =>
+        rule.disabled
+            ? t('Deaktiviert')
+            : rule.active
+              ? `${t('Aktiv')} (${t({ lead: 'Vorlauf', event: 'Termin', trail: 'Nachlauf', none: 'Verbindungszeit' }[rule.phase])})`
+              : t('Inaktiv');
+    const line = (label: string, window: Window | undefined): React.JSX.Element => (
+        <Typography variant="body2">
+            <Typography
+                component="span"
+                variant="body2"
+                color="text.secondary"
+            >
+                {label}:{' '}
+            </Typography>
+            {interval(window)}
+            {length(window) && ` (${length(window)})`}
+        </Typography>
+    );
+    return (
+        <Collapsible
+            id="timeline"
+            title={t('Zeitleiste aller Regeln')}
+            defaultOpen
+            summary={summary}
+        >
             <Stack
                 direction="row"
                 spacing={1}
                 useFlexGap
-                sx={{ my: 2, flexWrap: 'wrap', alignItems: 'center' }}
+                sx={{ mb: 2, flexWrap: 'wrap', alignItems: 'center' }}
             >
                 <TextField
                     size="small"
@@ -226,137 +326,170 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
             >
                 {t('Nur geladene Kalenderdaten werden berücksichtigt.')}
             </Typography>
-            <Typography
-                variant="caption"
-                color="text.secondary"
+            {/* Legende mit Farbfeldern und Beschriftung (Muster/Rand, nicht Farbe allein) */}
+            <Stack
+                direction="row"
+                spacing={2}
+                useFlexGap
+                sx={{ mt: 1, flexWrap: 'wrap' }}
             >
-                {t('Vorlauf')} / {t('Nachlauf')}: ▧ &nbsp; {t('Termin')}: ■ &nbsp; {t('Zusammengefasst')}: ▣ &nbsp;{' '}
-                {t('Jetzt')}: ┊
-            </Typography>
-            <Box sx={{ overflowX: 'auto', mt: 1 }}>
-                <Box
-                    sx={{
-                        // schmal: Name über der Achse, die ganze Zeitspanne bleibt sichtbar
-                        minWidth: { xs: 0, md: 650 },
-                        display: 'grid',
-                        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '150px minmax(500px, 1fr)' },
-                        alignItems: 'center',
-                    }}
+                {swatch({ bgcolor: 'primary.light' }, `${t('Vorlauf')} / ${t('Nachlauf')}`)}
+                {swatch({ bgcolor: 'primary.dark' }, t('Termin'))}
+                {swatch(
+                    { bgcolor: 'primary.light', border: '2px solid', borderColor: 'text.primary' },
+                    t('Zusammengefasst'),
+                )}
+                {swatch({ borderLeft: '2px dashed', borderColor: 'error.main' }, t('Jetzt'))}
+            </Stack>
+            <Box sx={{ mt: 1 }}>
+                <Stack
+                    direction="row"
+                    sx={{ justifyContent: 'space-between' }}
                 >
-                    <Box sx={{ display: { xs: 'none', md: 'block' } }} />
-                    <Stack
-                        direction="row"
-                        sx={{ justifyContent: 'space-between' }}
-                    >
-                        <Typography variant="caption">{display(start)}</Typography>
-                        <Typography variant="caption">{display(end)}</Typography>
-                    </Stack>
-                    <Typography variant="body2">{t('Termine')}</Typography>
-                    {axis(
-                        reply?.events.map((event, index) => bar(event.start, event.end, 'text.secondary', index)),
-                        t('Termine'),
-                    )}
-                    {reply?.rules.map(rule => (
-                        <React.Fragment key={rule.id}>
-                            <Typography
-                                variant="body2"
-                                sx={{ pr: 1, overflowWrap: 'anywhere' }}
-                            >
-                                {rule.name || rule.id}
-                            </Typography>
-                            {axis(
-                                rule.windows.flatMap((window, index) => {
-                                    const bars = [
-                                        bar(
-                                            window.start ?? start,
-                                            window.end ?? end,
-                                            rule.type === 'gap' ? 'success.main' : 'primary.light',
-                                            `w${index}`,
-                                            interval(window),
-                                            window.parts.length > 1 ? '2px solid' : undefined,
-                                        ),
-                                    ];
-                                    if (rule.type !== 'gap') {
-                                        window.parts.forEach((part, partIndex) =>
-                                            bars.push(
-                                                bar(
-                                                    Math.max(part.start, part.eventStart),
-                                                    Math.min(part.end, part.eventEnd),
-                                                    'primary.dark',
-                                                    `${index}-${partIndex}`,
-                                                    part.title || interval(window),
-                                                ),
+                    <Typography variant="caption">{display(start)}</Typography>
+                    <Typography variant="caption">{display(end)}</Typography>
+                </Stack>
+                <Typography variant="body2">{t('Termine')}</Typography>
+                {axis(
+                    reply?.events.map((event, index) => bar(event.start, event.end, 'text.secondary', index)),
+                    t('Termine'),
+                )}
+                {reply?.rules.map(rule => (
+                    <React.Fragment key={rule.id}>
+                        <Typography
+                            variant="body2"
+                            sx={{ mt: 1, overflowWrap: 'anywhere' }}
+                        >
+                            {rule.name || rule.id}
+                        </Typography>
+                        {axis(
+                            rule.windows.flatMap((window, index) => {
+                                const bars = [
+                                    bar(
+                                        window.start ?? start,
+                                        window.end ?? end,
+                                        rule.type === 'gap' ? 'success.main' : 'primary.light',
+                                        `w${index}`,
+                                        interval(window),
+                                        window.parts.length > 1 ? '2px solid' : undefined,
+                                    ),
+                                ];
+                                if (rule.type !== 'gap') {
+                                    window.parts.forEach((part, partIndex) =>
+                                        bars.push(
+                                            bar(
+                                                Math.max(part.start, part.eventStart),
+                                                Math.min(part.end, part.eventEnd),
+                                                'primary.dark',
+                                                `${index}-${partIndex}`,
+                                                part.title || interval(window),
                                             ),
-                                        );
-                                    }
-                                    return bars;
-                                }),
-                                rule.name,
-                            )}
-                        </React.Fragment>
-                    ))}
-                </Box>
+                                        ),
+                                    );
+                                }
+                                return bars;
+                            }),
+                            rule.name,
+                        )}
+                    </React.Fragment>
+                ))}
             </Box>
             <Typography
                 variant="h6"
-                sx={{ mt: 2 }}
+                component="h3"
+                sx={{ mt: 3, mb: 1 }}
             >
                 {t('Was gilt?')} {display(at)}
             </Typography>
-            {reply?.rules.map(rule => (
-                <Box
-                    key={rule.id}
-                    sx={{ py: 1, borderBottom: 1, borderColor: 'divider' }}
-                >
-                    <Typography variant="subtitle2">
-                        {rule.name || rule.id}:{' '}
-                        {rule.disabled
-                            ? t('Deaktiviert')
-                            : rule.active
-                              ? `${t('Aktiv')} (${t({ lead: 'Vorlauf', event: 'Termin', trail: 'Nachlauf', none: 'Verbindungszeit' }[rule.phase])})`
-                              : t('Inaktiv')}
-                    </Typography>
-                    {rule.current && (
-                        <Typography variant="body2">
-                            {t('Fenster')}: {interval(rule.current)}
-                        </Typography>
-                    )}
-                    {rule.current?.parts.map((part, index) => (
-                        <Typography
-                            key={index}
-                            variant="body2"
+            <Box
+                sx={{
+                    display: 'grid',
+                    gap: 1.5,
+                    gridTemplateColumns: { xs: '1fr', md: 'repeat(auto-fill, minmax(340px, 1fr))' },
+                }}
+            >
+                {reply?.rules.map(rule => (
+                    <Paper
+                        key={rule.id}
+                        variant="outlined"
+                        sx={{ p: 1.5, minWidth: 0 }}
+                    >
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}
                         >
-                            {part.title ? `${part.title}: ` : ''}
-                            {display(part.eventStart)} – {display(part.eventEnd)}
-                        </Typography>
-                    ))}
-                    {!rule.active && !rule.disabled && (
-                        <Typography variant="body2">
-                            {t('Vorheriges Fenster')}: {interval(rule.previous)} · {t('Nächstes Fenster')}:{' '}
-                            {interval(rule.next)}
-                        </Typography>
-                    )}
-                    {rule.type === 'gap' && !rule.disabled && (
-                        <Typography variant="body2">
-                            {t('Quellregel')}: {rule.source} · {t('Vorheriges Fenster')}: {interval(rule.before)} ·{' '}
-                            {t('Nächstes Fenster')}: {interval(rule.after)} · {t('Lückenlänge')}:{' '}
-                            {rule.gapLengthMin == null ? '…' : `${rule.gapLengthMin} min`} / {t('Mindestlänge (min)')}:{' '}
-                            {rule.minLengthMin}
-                        </Typography>
-                    )}
-                    {!rule.active &&
-                        rule.misses.map((miss, index) => (
+                            <Typography
+                                variant="subtitle2"
+                                sx={{ flexGrow: 1, minWidth: 0 }}
+                            >
+                                {rule.name || rule.id}
+                            </Typography>
+                            <Chip
+                                size="small"
+                                color={rule.active && !rule.disabled ? 'success' : 'default'}
+                                variant={rule.active && !rule.disabled ? 'filled' : 'outlined'}
+                                label={status(rule)}
+                            />
+                        </Stack>
+                        {rule.current && line(t('Fenster'), rule.current)}
+                        {rule.current?.parts.map((part, index) => (
                             <Typography
                                 key={index}
                                 variant="body2"
                                 color="text.secondary"
+                                sx={{ pl: 1 }}
                             >
-                                {miss.title ? `${miss.title}: ` : ''}
-                                {display(miss.start)}: {miss.reasons.join(' · ')}
+                                {part.title ? `${part.title}: ` : ''}
+                                {display(part.eventStart)} – {display(part.eventEnd)}
                             </Typography>
                         ))}
-                </Box>
-            ))}
-        </Box>
+                        {!rule.active && !rule.disabled && (
+                            <>
+                                {line(t('Vorheriges Fenster'), rule.previous)}
+                                {line(t('Nächstes Fenster'), rule.next)}
+                            </>
+                        )}
+                        {rule.type === 'gap' && !rule.disabled && (
+                            <>
+                                <Typography variant="body2">
+                                    {t('Quellregel')}: {rule.source}
+                                </Typography>
+                                {line(`${t('Quellregel')}: ${t('Vorheriges Fenster')}`, rule.before)}
+                                {line(`${t('Quellregel')}: ${t('Nächstes Fenster')}`, rule.after)}
+                                <Typography variant="body2">
+                                    {t('Lückenlänge')}: {rule.gapLengthMin == null ? '…' : `${rule.gapLengthMin} min`} /{' '}
+                                    {t('Mindestlänge (min)')}: {rule.minLengthMin}
+                                </Typography>
+                            </>
+                        )}
+                        {!rule.active && (
+                            <>
+                                {/* nur die ersten Gründe; der Rest steht in der Vorschau der Regel */}
+                                {rule.misses.slice(0, 3).map((miss, index) => (
+                                    <Typography
+                                        key={index}
+                                        variant="body2"
+                                        color="text.secondary"
+                                    >
+                                        {miss.title ? `${miss.title}: ` : ''}
+                                        {display(miss.start)}: {miss.reasons.join(' · ')}
+                                    </Typography>
+                                ))}
+                                {rule.misses.length > 3 && (
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                    >
+                                        +{rule.misses.length - 3}
+                                    </Typography>
+                                )}
+                            </>
+                        )}
+                    </Paper>
+                ))}
+            </Box>
+        </Collapsible>
     );
 }

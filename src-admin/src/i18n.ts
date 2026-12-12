@@ -1,7 +1,7 @@
 /** Deutsch ist die Quellsprache (Schlüssel); alle anderen ioBroker-Sprachen stehen hier, Rückfall ist Englisch. */
 const T: Record<string, Record<string, string>> = {
     en: {
-        Zeitleiste: 'Timeline',
+        'Zeitleiste aller Regeln': 'Timeline of all rules',
         Beginn: 'Start',
         Zeitraum: 'Range',
         Tage: 'days',
@@ -127,9 +127,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Stay with arrival/departure time',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'All-day, not cancelled; lead 360 min, anchors 14:00 / 10:00',
+        Allgemein: 'General',
+        Aktivzeitraum: 'Active period',
+        'Regel löschen?': 'Delete rule?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Technical name of the objects (rules.<ID>); changing it renames the objects',
+        'Das Fenster beginnt früher': 'The window starts earlier',
+        'Das Fenster endet später': 'The window ends later',
+        'Uhrzeit für ganztägige Termine': 'Time of day for all-day events',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Windows with a smaller gap are joined',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'The title is published as an object and may contain names',
+        Vorschau: 'Preview',
+        'jetzt aktiv': 'active now',
+        'Nächster Wechsel': 'Next change',
     },
     es: {
-        Zeitleiste: 'Cronología',
+        'Zeitleiste aller Regeln': 'Cronología de todas las reglas',
         Beginn: 'Inicio',
         Zeitraum: 'Intervalo',
         Tage: 'días',
@@ -255,9 +269,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Estancia con hora de llegada/salida',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Todo el día, no cancelado; antelación 360 min, anclas 14:00 / 10:00',
+        Allgemein: 'General',
+        Aktivzeitraum: 'Período activo',
+        'Regel löschen?': '¿Eliminar la regla?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Nombre técnico de los objetos (rules.<ID>); cambiarlo renombra los objetos',
+        'Das Fenster beginnt früher': 'La ventana empieza antes',
+        'Das Fenster endet später': 'La ventana termina después',
+        'Uhrzeit für ganztägige Termine': 'Hora del día para eventos de todo el día',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Las ventanas con un hueco menor se unen',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'El título se publica como objeto y puede contener nombres',
+        Vorschau: 'Vista previa',
+        'jetzt aktiv': 'activas ahora',
+        'Nächster Wechsel': 'Próximo cambio',
     },
     fr: {
-        Zeitleiste: 'Chronologie',
+        'Zeitleiste aller Regeln': 'Chronologie de toutes les règles',
         Beginn: 'Début',
         Zeitraum: 'Période',
         Tage: 'jours',
@@ -383,9 +411,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': "Séjour avec heure d'arrivée/départ",
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Journée entière, non annulé ; avance 360 min, ancres 14:00 / 10:00',
+        Allgemein: 'Général',
+        Aktivzeitraum: 'Période active',
+        'Regel löschen?': 'Supprimer la règle ?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Nom technique des objets (rules.<ID>) ; le modifier renomme les objets',
+        'Das Fenster beginnt früher': 'La fenêtre commence plus tôt',
+        'Das Fenster endet später': 'La fenêtre se termine plus tard',
+        'Uhrzeit für ganztägige Termine': 'Heure pour les événements sur la journée entière',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Les fenêtres avec un écart plus petit sont réunies',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'Le titre est publié comme objet et peut contenir des noms',
+        Vorschau: 'Aperçu',
+        'jetzt aktiv': 'actives maintenant',
+        'Nächster Wechsel': 'Prochain changement',
     },
     it: {
-        Zeitleiste: 'Cronologia',
+        'Zeitleiste aller Regeln': 'Cronologia di tutte le regole',
         Beginn: 'Inizio',
         Zeitraum: 'Intervallo',
         Tage: 'giorni',
@@ -512,9 +554,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Soggiorno con orario di arrivo/partenza',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Tutto il giorno, non annullato; anticipo 360 min, ancore 14:00 / 10:00',
+        Allgemein: 'Generale',
+        Aktivzeitraum: 'Periodo attivo',
+        'Regel löschen?': 'Eliminare la regola?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Nome tecnico degli oggetti (rules.<ID>); modificarlo rinomina gli oggetti',
+        'Das Fenster beginnt früher': 'La finestra inizia prima',
+        'Das Fenster endet später': 'La finestra termina più tardi',
+        'Uhrzeit für ganztägige Termine': 'Orario per gli eventi di tutto il giorno',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Le finestre con un intervallo minore vengono unite',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'Il titolo viene pubblicato come oggetto e può contenere nomi',
+        Vorschau: 'Anteprima',
+        'jetzt aktiv': 'attive ora',
+        'Nächster Wechsel': 'Prossimo cambio',
     },
     nl: {
-        Zeitleiste: 'Tijdlijn',
+        'Zeitleiste aller Regeln': 'Tijdlijn van alle regels',
         Beginn: 'Begin',
         Zeitraum: 'Periode',
         Tage: 'dagen',
@@ -640,9 +696,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Verblijf met aankomst-/vertrektijd',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Hele dag, niet geannuleerd; voorloop 360 min, ankers 14:00 / 10:00',
+        Allgemein: 'Algemeen',
+        Aktivzeitraum: 'Actieve periode',
+        'Regel löschen?': 'Regel verwijderen?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Technische naam van de objecten (rules.<ID>); wijzigen hernoemt de objecten',
+        'Das Fenster beginnt früher': 'Het venster begint eerder',
+        'Das Fenster endet später': 'Het venster eindigt later',
+        'Uhrzeit für ganztägige Termine': 'Tijdstip voor evenementen van een hele dag',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Vensters met een kleinere tussenruimte worden samengevoegd',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'De titel wordt als object gepubliceerd en kan namen bevatten',
+        Vorschau: 'Voorbeeld',
+        'jetzt aktiv': 'nu actief',
+        'Nächster Wechsel': 'Volgende wijziging',
     },
     pl: {
-        Zeitleiste: 'Oś czasu',
+        'Zeitleiste aller Regeln': 'Oś czasu wszystkich reguł',
         Beginn: 'Początek',
         Zeitraum: 'Okres',
         Tage: 'dni',
@@ -768,9 +838,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Pobyt z godziną przyjazdu/wyjazdu',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Całodniowe, nieodwołane; wyprzedzenie 360 min, kotwice 14:00 / 10:00',
+        Allgemein: 'Ogólne',
+        Aktivzeitraum: 'Okres aktywności',
+        'Regel löschen?': 'Usunąć regułę?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Techniczna nazwa obiektów (rules.<ID>); zmiana zmienia nazwy obiektów',
+        'Das Fenster beginnt früher': 'Okno zaczyna się wcześniej',
+        'Das Fenster endet später': 'Okno kończy się później',
+        'Uhrzeit für ganztägige Termine': 'Godzina dla wydarzeń całodniowych',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Okna z mniejszą przerwą są łączone',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'Tytuł jest publikowany jako obiekt i może zawierać nazwiska',
+        Vorschau: 'Podgląd',
+        'jetzt aktiv': 'aktywne teraz',
+        'Nächster Wechsel': 'Następna zmiana',
     },
     pt: {
-        Zeitleiste: 'Linha do tempo',
+        'Zeitleiste aller Regeln': 'Linha do tempo de todas as regras',
         Beginn: 'Início',
         Zeitraum: 'Período',
         Tage: 'dias',
@@ -896,9 +980,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Estadia com hora de chegada/partida',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Dia inteiro, não cancelado; antecedência 360 min, âncoras 14:00 / 10:00',
+        Allgemein: 'Geral',
+        Aktivzeitraum: 'Período ativo',
+        'Regel löschen?': 'Excluir a regra?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Nome técnico dos objetos (rules.<ID>); alterá-lo renomeia os objetos',
+        'Das Fenster beginnt früher': 'A janela começa mais cedo',
+        'Das Fenster endet später': 'A janela termina mais tarde',
+        'Uhrzeit für ganztägige Termine': 'Hora do dia para eventos de dia inteiro',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Janelas com intervalo menor são unidas',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'O título é publicado como objeto e pode conter nomes',
+        Vorschau: 'Pré-visualização',
+        'jetzt aktiv': 'ativas agora',
+        'Nächster Wechsel': 'Próxima alteração',
     },
     ru: {
-        Zeitleiste: 'Шкала времени',
+        'Zeitleiste aller Regeln': 'Хронология всех правил',
         Beginn: 'Начало',
         Zeitraum: 'Период',
         Tage: 'дней',
@@ -1024,9 +1122,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Проживание с временем заезда/выезда',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Весь день, не отменено; упреждение 360 мин, якоря 14:00 / 10:00',
+        Allgemein: 'Общие',
+        Aktivzeitraum: 'Период активности',
+        'Regel löschen?': 'Удалить правило?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            'Техническое имя объектов (rules.<ID>); изменение переименовывает объекты',
+        'Das Fenster beginnt früher': 'Окно начинается раньше',
+        'Das Fenster endet später': 'Окно заканчивается позже',
+        'Uhrzeit für ganztägige Termine': 'Время суток для событий на весь день',
+        'Fenster mit kleinerer Lücke werden verbunden': 'Окна с меньшим промежутком объединяются',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            'Заголовок публикуется как объект и может содержать имена',
+        Vorschau: 'Предпросмотр',
+        'jetzt aktiv': 'активны сейчас',
+        'Nächster Wechsel': 'Следующее изменение',
     },
     uk: {
-        Zeitleiste: 'Шкала часу',
+        'Zeitleiste aller Regeln': 'Хронологія всіх правил',
         Beginn: 'Початок',
         Zeitraum: 'Період',
         Tage: 'днів',
@@ -1151,9 +1263,23 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': 'Проживання з часом заїзду/виїзду',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Увесь день, не скасовано; випередження 360 хв, якорі 14:00 / 10:00',
+        Allgemein: 'Загальні',
+        Aktivzeitraum: 'Період активності',
+        'Regel löschen?': 'Видалити правило?',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            "Технічна назва об'єктів (rules.<ID>); зміна перейменовує об'єкти",
+        'Das Fenster beginnt früher': 'Вікно починається раніше',
+        'Das Fenster endet später': 'Вікно закінчується пізніше',
+        'Uhrzeit für ganztägige Termine': 'Час доби для подій на весь день',
+        'Fenster mit kleinerer Lücke werden verbunden': "Вікна з меншим проміжком об'єднуються",
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
+            "Заголовок публікується як об'єкт і може містити імена",
+        Vorschau: 'Попередній перегляд',
+        'jetzt aktiv': 'активні зараз',
+        'Nächster Wechsel': 'Наступна зміна',
     },
     'zh-cn': {
-        Zeitleiste: '时间线',
+        'Zeitleiste aller Regeln': '所有规则的时间线',
         Beginn: '开始',
         Zeitraum: '时间范围',
         Tage: '天',
@@ -1277,6 +1403,19 @@ const T: Record<string, Record<string, string>> = {
         'Belegung mit Anreise-/Abreisezeit': '入住（含到达/离开时间）',
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             '全天且未取消；提前 360 分钟，锚点 14:00 / 10:00',
+        Allgemein: '常规',
+        Aktivzeitraum: '活动时段',
+        'Regel löschen?': '删除规则？',
+        'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um':
+            '对象的技术名称 (rules.<ID>)；修改会重命名对象',
+        'Das Fenster beginnt früher': '窗口提前开始',
+        'Das Fenster endet später': '窗口延后结束',
+        'Uhrzeit für ganztägige Termine': '全天日程的时刻',
+        'Fenster mit kleinerer Lücke werden verbunden': '间隔更小的窗口会被合并',
+        'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten': '标题将作为对象发布，可能包含姓名',
+        Vorschau: '预览',
+        'jetzt aktiv': '当前生效',
+        'Nächster Wechsel': '下次变化',
     },
 };
 
