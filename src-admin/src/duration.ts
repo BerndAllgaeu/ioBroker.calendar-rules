@@ -34,11 +34,19 @@ const PART = /^(\d+(?:[.,]\d+)?)\s*([a-zäöü]*)\s*/i;
  * Liest eine Zeitspanne und liefert ganze Minuten, bei ungültiger Eingabe `null`.
  * Eine Zahl ohne Einheit sind Minuten; mehrere Teile werden addiert ("1d 2h 30m").
  * Leere Eingabe ist 0. Ein Tag sind 24 Stunden, Bruchteile von Minuten werden gerundet.
+ * Ein führendes "-" macht die ganze Spanne negativ (z. B. "-30m"); nur mit `allowNegative`, sonst ungültig.
  */
-export function parseDuration(input: string): number | null {
+export function parseDuration(input: string, allowNegative = false): number | null {
     let rest = input.trim();
+    const negative = rest.startsWith('-');
+    if (negative) {
+        if (!allowNegative) {
+            return null;
+        }
+        rest = rest.slice(1).trimStart();
+    }
     if (!rest) {
-        return 0;
+        return negative ? null : 0;
     }
     let total = 0;
     while (rest) {
@@ -53,13 +61,14 @@ export function parseDuration(input: string): number | null {
         total += Number(match[1].replace(',', '.')) * factor;
         rest = rest.slice(match[0].length);
     }
-    const minutes = Math.round(total);
+    const minutes = Math.round(negative ? -total : total) || 0;
     return Number.isSafeInteger(minutes) ? minutes : null;
 }
 
-/** Stellt Minuten in der besten Einheit dar: 90 -> "1h 30m", 1440 -> "1d", 0 -> "0m" */
+/** Stellt Minuten in der besten Einheit dar: 90 -> "1h 30m", 1440 -> "1d", 0 -> "0m", -30 -> "-30m" */
 export function formatDuration(minutes: number): string {
-    const total = Math.max(0, Math.round(Number(minutes) || 0));
+    const value = Math.round(Number(minutes) || 0);
+    const total = Math.abs(value);
     const parts = [
         [Math.floor(total / MINUTES_PER_DAY), 'd'],
         [Math.floor((total % MINUTES_PER_DAY) / MINUTES_PER_HOUR), 'h'],
@@ -69,5 +78,5 @@ export function formatDuration(minutes: number): string {
         .filter(([value]) => value > 0)
         .map(([value, unit]) => `${value}${unit}`)
         .join(' ');
-    return text || '0m';
+    return value < 0 ? `-${text}` : text || '0m';
 }

@@ -11,19 +11,22 @@ export default function DurationField({
     label,
     helperText,
     value,
+    allowNegative,
     onChange,
     t,
 }: {
     label: string;
     helperText?: string;
     value: number;
+    /** negative Werte erlaubt (Vorlauf/Nachlauf verkürzen dann das Fenster) */
+    allowNegative?: boolean;
     onChange: (minutes: number) => void;
     t: (s: string) => string;
 }): React.JSX.Element {
     // Eingabeentwurf nur solange das Feld bearbeitet wird; sonst gilt die normalisierte Anzeige des Modells
     const [draft, setDraft] = React.useState<string | null>(null);
     const current = Number(value) || 0;
-    const parsed = draft === null ? null : parseDuration(draft);
+    const parsed = draft === null ? null : parseDuration(draft, allowNegative);
     const invalid = draft !== null && parsed === null;
     // ändert sich der Wert von außen (z. B. Vorlage), gilt wieder die Anzeige des Modells
     const shown = draft !== null && (invalid || parsed === current) ? draft : formatDuration(current);
@@ -38,7 +41,7 @@ export default function DurationField({
             onChange={ev => {
                 const text = ev.target.value;
                 setDraft(text);
-                const minutes = parseDuration(text);
+                const minutes = parseDuration(text, allowNegative);
                 if (minutes !== null && minutes !== current) {
                     onChange(minutes);
                 }

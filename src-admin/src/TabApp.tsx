@@ -889,6 +889,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     label={t('Vorlauf')}
                                     helperText={t('Das Fenster beginnt früher')}
                                     value={e.row.leadMin}
+                                    allowNegative
                                     onChange={minutes => setRow({ leadMin: minutes })}
                                     t={t}
                                 />
@@ -896,6 +897,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     label={t('Nachlauf')}
                                     helperText={t('Das Fenster endet später')}
                                     value={e.row.trailMin}
+                                    allowNegative
                                     onChange={minutes => setRow({ trailMin: minutes })}
                                     t={t}
                                 />
