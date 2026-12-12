@@ -228,6 +228,21 @@ export default function Timeline({ rules, lang, t, send, onReply }: Props): Reac
             </Typography>
         </Stack>
     );
+    // Kurztext für den eingeklappten Kopf: Regeln, jetzt aktive, nächster Wechsel (Ende des laufenden oder Beginn des nächsten Fensters)
+    const now = Date.now();
+    const changes = (reply?.rules ?? [])
+        .filter(rule => !rule.disabled)
+        .map(rule => (rule.active ? rule.current?.end : rule.next?.start))
+        .filter((time): time is number => typeof time === 'number' && time > now);
+    const summary = reply
+        ? [
+              `${reply.rules.length} ${t('Regeln')}`,
+              `${reply.rules.filter(rule => rule.active && !rule.disabled).length} ${t('jetzt aktiv')}`,
+              changes.length ? `${t('Nächster Wechsel')}: ${display(Math.min(...changes))}` : '',
+          ]
+              .filter(Boolean)
+              .join(' · ')
+        : undefined;
     const status = (rule: TimelineRule): string =>
         rule.disabled
             ? t('Deaktiviert')
@@ -252,6 +267,7 @@ export default function Timeline({ rules, lang, t, send, onReply }: Props): Reac
             id="timeline"
             title={t('Zeitleiste aller Regeln')}
             defaultOpen
+            summary={summary}
         >
             <Stack
                 direction="row"

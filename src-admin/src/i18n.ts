@@ -139,6 +139,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'The title is published as an object and may contain names',
         Vorschau: 'Preview',
+        'jetzt aktiv': 'active now',
+        'Nächster Wechsel': 'Next change',
     },
     es: {
         'Zeitleiste aller Regeln': 'Cronología de todas las reglas',
@@ -279,6 +281,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'El título se publica como objeto y puede contener nombres',
         Vorschau: 'Vista previa',
+        'jetzt aktiv': 'activas ahora',
+        'Nächster Wechsel': 'Próximo cambio',
     },
     fr: {
         'Zeitleiste aller Regeln': 'Chronologie de toutes les règles',
@@ -419,6 +423,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Le titre est publié comme objet et peut contenir des noms',
         Vorschau: 'Aperçu',
+        'jetzt aktiv': 'actives maintenant',
+        'Nächster Wechsel': 'Prochain changement',
     },
     it: {
         'Zeitleiste aller Regeln': 'Cronologia di tutte le regole',
@@ -560,6 +566,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Il titolo viene pubblicato come oggetto e può contenere nomi',
         Vorschau: 'Anteprima',
+        'jetzt aktiv': 'attive ora',
+        'Nächster Wechsel': 'Prossimo cambio',
     },
     nl: {
         'Zeitleiste aller Regeln': 'Tijdlijn van alle regels',
@@ -700,6 +708,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'De titel wordt als object gepubliceerd en kan namen bevatten',
         Vorschau: 'Voorbeeld',
+        'jetzt aktiv': 'nu actief',
+        'Nächster Wechsel': 'Volgende wijziging',
     },
     pl: {
         'Zeitleiste aller Regeln': 'Oś czasu wszystkich reguł',
@@ -840,6 +850,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Tytuł jest publikowany jako obiekt i może zawierać nazwiska',
         Vorschau: 'Podgląd',
+        'jetzt aktiv': 'aktywne teraz',
+        'Nächster Wechsel': 'Następna zmiana',
     },
     pt: {
         'Zeitleiste aller Regeln': 'Linha do tempo de todas as regras',
@@ -980,6 +992,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'O título é publicado como objeto e pode conter nomes',
         Vorschau: 'Pré-visualização',
+        'jetzt aktiv': 'ativas agora',
+        'Nächster Wechsel': 'Próxima alteração',
     },
     ru: {
         'Zeitleiste aller Regeln': 'Хронология всех правил',
@@ -1120,6 +1134,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             'Заголовок публикуется как объект и может содержать имена',
         Vorschau: 'Предпросмотр',
+        'jetzt aktiv': 'активны сейчас',
+        'Nächster Wechsel': 'Следующее изменение',
     },
     uk: {
         'Zeitleiste aller Regeln': 'Хронологія всіх правил',
@@ -1259,6 +1275,8 @@ const T: Record<string, Record<string, string>> = {
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten':
             "Заголовок публікується як об'єкт і може містити імена",
         Vorschau: 'Попередній перегляд',
+        'jetzt aktiv': 'активні зараз',
+        'Nächster Wechsel': 'Наступна зміна',
     },
     'zh-cn': {
         'Zeitleiste aller Regeln': '所有规则的时间线',
@@ -1396,6 +1414,8 @@ const T: Record<string, Record<string, string>> = {
         'Fenster mit kleinerer Lücke werden verbunden': '间隔更小的窗口会被合并',
         'Der Titel wird als Objekt veröffentlicht und kann Namen enthalten': '标题将作为对象发布，可能包含姓名',
         Vorschau: '预览',
+        'jetzt aktiv': '当前生效',
+        'Nächster Wechsel': '下次变化',
     },
 };
 
