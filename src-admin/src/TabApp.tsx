@@ -20,6 +20,7 @@ import {
     TableRow,
     Tabs,
     TextField,
+    Tooltip,
     ThemeProvider,
     Typography,
 } from '@mui/material';
@@ -729,6 +730,23 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         onChange={ev => setRow({ id: ev.target.value })}
                         sx={{ mt: 2, width: { xs: '100%', sm: 360 } }}
                     />
+                    {!gap && (
+                        <Tooltip
+                            describeChild
+                            title={t('Der Titel wird als Objekt veröffentlicht und kann Namen enthalten')}
+                        >
+                            <FormControlLabel
+                                sx={{ display: 'flex', mt: 1 }}
+                                control={
+                                    <Checkbox
+                                        checked={!!e.row.outputTitle}
+                                        onChange={ev => setRow({ outputTitle: ev.target.checked })}
+                                    />
+                                }
+                                label={t('Titel ausgeben')}
+                            />
+                        </Tooltip>
+                    )}
                 </Section>
                 {gap ? (
                     <Collapsible
@@ -898,30 +916,10 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         </Collapsible>
                         <Collapsible
                             id="output"
-                            title={t('Ausgabe und Vorschau')}
+                            title={t('Vorschau')}
                             defaultOpen
-                            summary={`${t('Titel ausgeben')}: ${e.row.outputTitle ? t('ja') : t('nein')}${count}`}
+                            summary={count.replace(/^ · /, '')}
                         >
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        checked={!!e.row.outputTitle}
-                                        onChange={ev => setRow({ outputTitle: ev.target.checked })}
-                                    />
-                                }
-                                label={
-                                    <>
-                                        {t('Titel ausgeben')}
-                                        <Typography
-                                            variant="caption"
-                                            color="text.secondary"
-                                            component="div"
-                                        >
-                                            {t('Der Titel wird als Objekt veröffentlicht und kann Namen enthalten')}
-                                        </Typography>
-                                    </>
-                                }
-                            />
                             {this.renderPreview()}
                         </Collapsible>
                     </>
@@ -929,7 +927,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                 {gap && (
                     <Collapsible
                         id="output"
-                        title={t('Ausgabe und Vorschau')}
+                        title={t('Vorschau')}
                         defaultOpen
                         summary={count.replace(/^ · /, '')}
                     >
@@ -1023,7 +1021,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         {p.errors.filter(x => !shown.includes(x)).join(' · ')}
                     </Alert>
                 )}
-                <Typography variant="h6">
+                <Typography variant="subtitle2">
                     {t('Vorschau (nächste 365 Tage)')}: {p.count ?? 0} {t('Treffer')}
                 </Typography>
                 {(p.hits?.length ?? 0) === 0 && !p.errors?.length && (
