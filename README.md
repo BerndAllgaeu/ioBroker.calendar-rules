@@ -130,6 +130,7 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 -->
 ### **WORK IN PROGRESS**
 - Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)
+- Admin tab: invalid input shows an error and keeps the stored value; summary line, hit list and gap display use the same compact format (#17)
 
 ### 0.6.1 (2026-12-12)
 - Admin tab: clearer layout with a rule list next to the editor, showing the state of each rule (active now, disabled, invalid)
