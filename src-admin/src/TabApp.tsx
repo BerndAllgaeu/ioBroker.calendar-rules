@@ -719,22 +719,14 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             <MenuItem value="gap">{t('Freie Zeiten (Lücken)')}</MenuItem>
                         </TextField>
                     </Box>
-                    <Collapsible
-                        id="advanced"
-                        title={t('Erweitert')}
-                        defaultOpen={false}
-                    >
-                        <TextField
-                            size="small"
-                            label={t('ID')}
-                            value={e.row.id}
-                            helperText={t(
-                                'Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um',
-                            )}
-                            onChange={ev => setRow({ id: ev.target.value })}
-                            sx={{ width: { xs: '100%', sm: 360 } }}
-                        />
-                    </Collapsible>
+                    <TextField
+                        size="small"
+                        label={t('ID')}
+                        value={e.row.id}
+                        helperText={t('Technischer Name der Objekte (rules.<ID>); Änderungen benennen die Objekte um')}
+                        onChange={ev => setRow({ id: ev.target.value })}
+                        sx={{ mt: 2, width: { xs: '100%', sm: 360 } }}
+                    />
                 </Section>
                 {gap ? (
                     <Collapsible

@@ -128,7 +128,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'All-day, not cancelled; lead 360 min, anchors 14:00 / 10:00',
         Allgemein: 'General',
-        Erweitert: 'Advanced',
         Zeitfenster: 'Time window',
         Ausgabe: 'Output',
         'Regel löschen?': 'Delete rule?',
@@ -269,7 +268,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Todo el día, no cancelado; antelación 360 min, anclas 14:00 / 10:00',
         Allgemein: 'General',
-        Erweitert: 'Avanzado',
         Zeitfenster: 'Ventana de tiempo',
         Ausgabe: 'Salida',
         'Regel löschen?': '¿Eliminar la regla?',
@@ -410,7 +408,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Journée entière, non annulé ; avance 360 min, ancres 14:00 / 10:00',
         Allgemein: 'Général',
-        Erweitert: 'Avancé',
         Zeitfenster: 'Fenêtre horaire',
         Ausgabe: 'Sortie',
         'Regel löschen?': 'Supprimer la règle ?',
@@ -552,7 +549,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Tutto il giorno, non annullato; anticipo 360 min, ancore 14:00 / 10:00',
         Allgemein: 'Generale',
-        Erweitert: 'Avanzate',
         Zeitfenster: 'Finestra temporale',
         Ausgabe: 'Uscita',
         'Regel löschen?': 'Eliminare la regola?',
@@ -693,7 +689,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Hele dag, niet geannuleerd; voorloop 360 min, ankers 14:00 / 10:00',
         Allgemein: 'Algemeen',
-        Erweitert: 'Geavanceerd',
         Zeitfenster: 'Tijdvenster',
         Ausgabe: 'Uitvoer',
         'Regel löschen?': 'Regel verwijderen?',
@@ -834,7 +829,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Całodniowe, nieodwołane; wyprzedzenie 360 min, kotwice 14:00 / 10:00',
         Allgemein: 'Ogólne',
-        Erweitert: 'Zaawansowane',
         Zeitfenster: 'Okno czasowe',
         Ausgabe: 'Wyjście',
         'Regel löschen?': 'Usunąć regułę?',
@@ -975,7 +969,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Dia inteiro, não cancelado; antecedência 360 min, âncoras 14:00 / 10:00',
         Allgemein: 'Geral',
-        Erweitert: 'Avançado',
         Zeitfenster: 'Janela de tempo',
         Ausgabe: 'Saída',
         'Regel löschen?': 'Excluir a regra?',
@@ -1116,7 +1109,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Весь день, не отменено; упреждение 360 мин, якоря 14:00 / 10:00',
         Allgemein: 'Общие',
-        Erweitert: 'Дополнительно',
         Zeitfenster: 'Временное окно',
         Ausgabe: 'Вывод',
         'Regel löschen?': 'Удалить правило?',
@@ -1256,7 +1248,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             'Увесь день, не скасовано; випередження 360 хв, якорі 14:00 / 10:00',
         Allgemein: 'Загальні',
-        Erweitert: 'Додатково',
         Zeitfenster: 'Часове вікно',
         Ausgabe: 'Виведення',
         'Regel löschen?': 'Видалити правило?',
@@ -1395,7 +1386,6 @@ const T: Record<string, Record<string, string>> = {
         'Ganztägig, nicht storniert; Vorlauf 360 min, Anker 14:00 / 10:00':
             '全天且未取消；提前 360 分钟，锚点 14:00 / 10:00',
         Allgemein: '常规',
-        Erweitert: '高级',
         Zeitfenster: '时间窗口',
         Ausgabe: '输出',
         'Regel löschen?': '删除规则？',
