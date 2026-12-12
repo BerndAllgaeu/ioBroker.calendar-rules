@@ -96,7 +96,7 @@ duration > 2 h and start-weekday in (sat, sun)
 | `duration` (minutes, also `2 h`, `1 d`), `start-weekday` (`mon`…`sun`), `start-time` (`HH:MM`), `start-month` (1–12) | `>`, `<`, `between … and …`, `in (…)`, `is`; ranges with start > end wrap around (month 10 to 4) |
 | `start-date` | `>`, `<`, `between YYYY-MM-DD and YYYY-MM-DD` |
 
-Lead/trail time is in minutes (negative shortens). **Anchors** (`HH:MM`) place all-day events on a time of day, e.g. arrival 14:00, departure 10:00. **Merge gap** joins windows with a gap ≤ value; 0 joins overlapping and adjacent windows.
+Lead/trail time, merge gap and minimum length are entered like in Jira: `90`, `1h 30m`, `1,5h`, `2d` (no unit = minutes, 1 d = 24 h) and shown in the best unit; negative lead/trail shortens. **Anchors** (`HH:MM`) place all-day events on a time of day, e.g. arrival 14:00, departure 10:00. **Merge gap** joins windows with a gap ≤ value; 0 joins overlapping and adjacent windows.
 
 ### Gap rules (free periods)
 
@@ -128,6 +128,9 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h` or `2d` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)
+
 ### 0.6.1 (2026-12-12)
 - Admin tab: clearer layout with a rule list next to the editor, showing the state of each rule (active now, disabled, invalid)
 - Admin tab: editor in collapsible sections (general, condition, active period, preview) with a short summary and a one-line overview of the rule's windows; the open/closed state is remembered for the browser session

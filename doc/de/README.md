@@ -56,7 +56,7 @@ dauer > 2 h und beginn-wochentag in (sa, so)
 | `dauer` (min, auch `2 h`, `1 d`), `beginn-wochentag` (`mo`…`so`), `beginn-uhrzeit` (`HH:MM`), `beginn-monat` (1–12) | `>`, `<`, `zwischen … und …`, `in (…)`, `ist`; Bereiche mit Anfang > Ende laufen über den Umbruch (Monat 10 bis 4) |
 | `beginn-datum` | `>`, `<`, `zwischen JJJJ-MM-TT und JJJJ-MM-TT` |
 
-Vorlauf/Nachlauf in Minuten (negativ verkürzt). **Anker** (`HH:MM`) legen ganztägige Termine auf eine Uhrzeit, z. B. Anreise 14:00, Abreise 10:00. **Zusammenfassen** verbindet Fenster mit Lücke ≤ Wert; Standard 0 verbindet überlappende und nahtlose Fenster.
+Vorlauf, Nachlauf, Zusammenfassen und Mindestlänge werden wie in Jira eingegeben: `90`, `1h 30m`, `1,5h`, `2d` (ohne Einheit = Minuten, 1 d = 24 h) und in der besten Einheit angezeigt; negativer Vorlauf/Nachlauf verkürzt. **Anker** (`HH:MM`) legen ganztägige Termine auf eine Uhrzeit, z. B. Anreise 14:00, Abreise 10:00. **Zusammenfassen** verbindet Fenster mit Lücke ≤ Wert; Standard 0 verbindet überlappende und nahtlose Fenster.
 
 ### Lücken-Regeln (freie Zeiten)
 
