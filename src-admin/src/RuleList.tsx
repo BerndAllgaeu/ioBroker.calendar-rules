@@ -8,10 +8,12 @@ interface Props {
     t: (key: string) => string;
     onSelect: (index: number) => void;
     onAdd: () => void;
+    /** Zustand der Regel i: fehlerhaft bzw. gerade aktiv (aus der Zeitleiste) */
+    status: (index: number) => { error: boolean; active: boolean };
 }
 
 /** Regelliste (Master): Name, Regelart und Zustand je Regel, ohne die Regel öffnen zu müssen. */
-export default function RuleList({ rules, sel, t, onSelect, onAdd }: Props): React.JSX.Element {
+export default function RuleList({ rules, sel, t, onSelect, onAdd, status }: Props): React.JSX.Element {
     return (
         <Paper
             variant="outlined"
@@ -36,6 +38,7 @@ export default function RuleList({ rules, sel, t, onSelect, onAdd }: Props): Rea
             >
                 {rules.map((rule, i) => {
                     const disabled = rule.enabled === false;
+                    const { error, active } = status(i);
                     return (
                         <ListItemButton
                             key={i}
@@ -54,24 +57,38 @@ export default function RuleList({ rules, sel, t, onSelect, onAdd }: Props): Rea
                                 },
                             }}
                         >
-                            {/* Zustand nie nur über Farbe: gefüllter Punkt = aktiv, leerer Ring = deaktiviert, dazu Text */}
+                            {/* Zustand nie nur über Farbe: Form (Punkt, Ring, Strich, "!") und zusätzlich Text */}
                             <Box
                                 aria-hidden
                                 sx={{
                                     flexShrink: 0,
-                                    width: 10,
-                                    height: 10,
+                                    width: 12,
+                                    height: 12,
                                     borderRadius: '50%',
                                     border: 2,
-                                    borderColor: disabled ? 'text.disabled' : 'success.main',
-                                    bgcolor: disabled ? 'transparent' : 'success.main',
+                                    borderStyle: disabled ? 'dashed' : 'solid',
+                                    borderColor: error ? 'error.main' : disabled ? 'text.disabled' : 'success.main',
+                                    bgcolor: error
+                                        ? 'error.main'
+                                        : active && !disabled
+                                          ? 'success.main'
+                                          : 'transparent',
+                                    color: 'error.contrastText',
+                                    fontSize: 9,
+                                    lineHeight: '8px',
+                                    textAlign: 'center',
+                                    fontWeight: 'bold',
                                 }}
-                            />
+                            >
+                                {error ? '!' : ''}
+                            </Box>
                             <ListItemText
                                 primary={rule.name || rule.id || `${t('Neue Regel')} ${i + 1}`}
                                 secondary={[
                                     rule.type === 'gap' ? t('Freie Zeiten (Lücken)') : t('Termine'),
+                                    error ? t('Fehler') : '',
                                     disabled ? t('Deaktiviert') : '',
+                                    active && !disabled ? t('Aktiv') : '',
                                 ]
                                     .filter(Boolean)
                                     .join(' · ')}

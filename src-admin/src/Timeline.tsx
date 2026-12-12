@@ -58,6 +58,8 @@ interface Props {
     lang: string;
     t: (key: string) => string;
     send: (message: unknown) => Promise<TimelineReply>;
+    /** meldet jede Antwort nach oben (Fehler und Zustand je Regel für die Regelliste) */
+    onReply?: (reply: TimelineReply | null) => void;
 }
 
 const DAY = 86400000;
@@ -112,7 +114,7 @@ function makeFormat(lang: string): {
     };
 }
 
-export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Element {
+export default function Timeline({ rules, lang, t, send, onReply }: Props): React.JSX.Element {
     const [start, setStart] = React.useState(() => Date.now() - DAY);
     const [days, setDays] = React.useState(14);
     const [at, setAt] = React.useState(() => Date.now());
@@ -129,6 +131,7 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
                 .then(result => {
                     if (!cancelled) {
                         setReply(result);
+                        onReply?.(result);
                         setFailure(false);
                     }
                 })
@@ -142,7 +145,7 @@ export default function Timeline({ rules, lang, t, send }: Props): React.JSX.Ele
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [rulesKey, start, end, at, lang, send]);
+    }, [rulesKey, start, end, at, lang, send, onReply]);
 
     const position = (time: number): number => Math.max(0, Math.min(100, ((time - start) / (end - start)) * 100));
     const bar = (

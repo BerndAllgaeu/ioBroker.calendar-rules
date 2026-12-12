@@ -94,6 +94,8 @@ interface State extends GenericAppState {
     alive: boolean;
     message: string;
     preview: Preview | null;
+    /** letzte Antwort der Zeitleiste: Fehler und "jetzt aktiv" je Regel für die Liste */
+    timeline: TimelineReply | null;
 }
 
 /** leer = offene Lücke (kein bekannter Beginn bzw. kein Ende) */
@@ -117,7 +119,16 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         super(props, extended);
         const q = new URLSearchParams(window.location.search);
         this.inst = q.get('instance') ?? [...q.keys()].find(k => /^\d+$/.test(k)) ?? '0';
-        this.state = { ...this.state, rules: [], sel: 0, dirty: false, alive: false, message: '', preview: null };
+        this.state = {
+            ...this.state,
+            rules: [],
+            sel: 0,
+            dirty: false,
+            alive: false,
+            message: '',
+            preview: null,
+            timeline: null,
+        };
     }
 
     private get id(): string {
@@ -130,7 +141,34 @@ class TabApp extends GenericApp<GenericAppProps, State> {
 
     private sendTimeline = (message: unknown): Promise<TimelineReply> => this.send<TimelineReply>('timeline', message);
 
+    private onTimeline = (timeline: TimelineReply | null): void => this.setState({ timeline });
+
+    /** Strg+S speichert; beim Verlassen mit ungespeicherten Änderungen fragt der Browser nach */
+    private readonly onKey = (ev: KeyboardEvent): void => {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
+            ev.preventDefault();
+            if (this.state.dirty) {
+                void this.save();
+            }
+        }
+    };
+
+    private readonly onUnload = (ev: BeforeUnloadEvent): void => {
+        if (this.state.dirty) {
+            ev.preventDefault();
+        }
+    };
+
+    componentWillUnmount(): void {
+        window.removeEventListener('keydown', this.onKey);
+        window.removeEventListener('beforeunload', this.onUnload);
+        clearTimeout(this.timer);
+        super.componentWillUnmount();
+    }
+
     onConnectionReady(): void {
+        window.addEventListener('keydown', this.onKey);
+        window.addEventListener('beforeunload', this.onUnload);
         this.load().catch((err: unknown) =>
             this.setState({ message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}` }),
         );
@@ -340,6 +378,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         const { t } = this;
         const e = this.cur();
         const sources = this.state.rules.filter(r => r !== e && r.row.type !== 'gap' && r.row.id);
+        // Fehler der Zeitleiste ("Rule "<id>": …") den Regeln zuordnen
+        const ruleErrors = (this.state.timeline?.errors ?? []).map(text => {
+            const id = /^Rule "([^"]*)"/.exec(text)?.[1] ?? '';
+            return { text, id, index: this.state.rules.findIndex(r => r.row.id === id) };
+        });
         const setRow = (patch: Partial<RuleRow>): void => this.update(x => ({ ...x, row: { ...x.row, ...patch } }));
         return (
             <StyledEngineProvider injectFirst>
@@ -350,16 +393,45 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         sx={{ p: { xs: 1, sm: 2 }, height: '100%', overflow: 'auto', overflowWrap: 'anywhere' }}
                         className="App"
                     >
+                        {/* feste Kopfleiste: Speichern bleibt beim Bearbeiten langer Regeln erreichbar */}
                         <Stack
                             direction="row"
                             spacing={2}
                             useFlexGap
-                            sx={{ mb: 2, alignItems: 'center', flexWrap: 'wrap' }}
+                            sx={{
+                                position: 'sticky',
+                                top: { xs: -8, sm: -16 },
+                                zIndex: 10,
+                                mx: { xs: -1, sm: -2 },
+                                mt: { xs: -1, sm: -2 },
+                                mb: 2,
+                                px: { xs: 1, sm: 2 },
+                                py: 1,
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                bgcolor: 'background.default',
+                                borderBottom: 1,
+                                borderColor: 'divider',
+                            }}
                         >
-                            <Typography variant="h5">{t('Kalender-Regeln')}</Typography>
+                            <Typography
+                                variant="h5"
+                                component="h1"
+                            >
+                                {t('Kalender-Regeln')}
+                            </Typography>
                             <Typography variant="body2">
                                 {t('Instanz')} {this.inst}
                             </Typography>
+                            <Box sx={{ flexGrow: 1 }} />
+                            {this.state.dirty && (
+                                <Typography
+                                    color="warning.main"
+                                    role="status"
+                                >
+                                    ● {t('Ungespeicherte Änderungen')}
+                                </Typography>
+                            )}
                             <Button
                                 variant="contained"
                                 disabled={!this.state.dirty}
@@ -367,10 +439,30 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             >
                                 {t('Speichern')}
                             </Button>
-                            {this.state.dirty && (
-                                <Typography color="warning.main">{t('Ungespeicherte Änderungen')}</Typography>
-                            )}
                         </Stack>
+                        {ruleErrors.length > 0 && (
+                            <Alert
+                                severity="error"
+                                sx={{ mb: 1 }}
+                            >
+                                {ruleErrors.map((err, i) => (
+                                    <Box key={i}>
+                                        {err.text}{' '}
+                                        {err.index >= 0 && (
+                                            <Button
+                                                size="small"
+                                                color="inherit"
+                                                onClick={() =>
+                                                    this.setState({ sel: err.index }, () => this.schedulePreview())
+                                                }
+                                            >
+                                                → {this.state.rules[err.index].row.name || err.id}
+                                            </Button>
+                                        )}
+                                    </Box>
+                                ))}
+                            </Alert>
+                        )}
                         {!this.state.alive && (
                             <Alert
                                 severity="warning"
@@ -401,6 +493,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         >
                             <RuleList
                                 rules={this.state.rules.map(r => r.row)}
+                                status={i => ({
+                                    error: ruleErrors.some(x => x.index === i),
+                                    active: !!this.state.timeline?.rules.find(x => x.id === this.state.rules[i].row.id)
+                                        ?.active,
+                                })}
                                 sel={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))}
                                 t={t}
                                 onSelect={i => this.setState({ sel: i }, () => this.schedulePreview())}
@@ -414,6 +511,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                         lang={this.lang}
                                         t={t}
                                         send={this.sendTimeline}
+                                        onReply={this.onTimeline}
                                     />
                                 </Box>
                             </Box>
@@ -489,6 +587,17 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         );
         return (
             <Paper sx={{ p: { xs: 1, sm: 2 } }}>
+                {(this.state.timeline?.errors ?? [])
+                    .filter(text => /^Rule "([^"]*)"/.exec(text)?.[1] === e.row.id)
+                    .map((text, i) => (
+                        <Alert
+                            key={i}
+                            severity="error"
+                            sx={{ mb: 2 }}
+                        >
+                            {text}
+                        </Alert>
+                    ))}
                 <Stack
                     direction="row"
                     spacing={2}
