@@ -397,6 +397,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             const id = /^Rule "([^"]*)"/.exec(text)?.[1] ?? '';
             return { text, id, index: this.state.rules.findIndex(r => r.row.id === id) };
         });
+        const otherErrors = ruleErrors.filter(x => x.index !== this.state.sel);
         const setRow = (patch: Partial<RuleRow>): void => this.update(x => ({ ...x, row: { ...x.row, ...patch } }));
         return (
             <StyledEngineProvider injectFirst>
@@ -454,12 +455,12 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 {t('Speichern')}
                             </Button>
                         </Stack>
-                        {ruleErrors.length > 0 && (
+                        {otherErrors.length > 0 && (
                             <Alert
                                 severity="error"
                                 sx={{ mb: 1 }}
                             >
-                                {ruleErrors.map((err, i) => (
+                                {otherErrors.map((err, i) => (
                                     <Box key={i}>
                                         {err.text}{' '}
                                         {err.index >= 0 && (
@@ -613,8 +614,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         );
         return (
             <Paper sx={{ p: { xs: 1, sm: 2 } }}>
+                {/* in der Textansicht zeigt das Feld den Fehler schon an der Eingabe */}
                 {(this.state.timeline?.errors ?? [])
-                    .filter(text => /^Rule "([^"]*)"/.exec(text)?.[1] === e.row.id)
+                    .filter(
+                        text => !(e.mode === 'text' && e.textError) && /^Rule "([^"]*)"/.exec(text)?.[1] === e.row.id,
+                    )
                     .map((text, i) => (
                         <Alert
                             key={i}
@@ -665,7 +669,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                     </Stack>
                 </Stack>
                 <Section title={t('Allgemein')}>
-                    <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: columns }}>
+                    <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' } }}>
                         <TextField
                             size="small"
                             label={t('Name')}
@@ -941,6 +945,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     private renderPreview(): React.JSX.Element | null {
         const p = this.state.preview;
         const { t } = this;
+        const shown = this.state.timeline?.errors ?? [];
         if (!p) {
             return null;
         }
@@ -954,12 +959,12 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         {p.sentence}
                     </Alert>
                 )}
-                {p.errors && p.errors.length > 0 && (
+                {p.errors && p.errors.some(x => !shown.includes(x)) && (
                     <Alert
                         severity="error"
                         sx={{ mb: 2 }}
                     >
-                        {p.errors.join(' · ')}
+                        {p.errors.filter(x => !shown.includes(x)).join(' · ')}
                     </Alert>
                 )}
                 <Typography variant="h6">
