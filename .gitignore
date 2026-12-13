@@ -4,8 +4,7 @@ build/
 .DS_Store
 .dev-server/
 .commitinfo
-admin/tab_m.html
-admin/assets/
+admin/custom/
 src-admin/node_modules/
 src-admin/build/
 

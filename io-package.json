@@ -141,8 +141,7 @@
     "connectionType": "cloud",
     "dataSource": "poll",
     "adminUI": {
-      "config": "json",
-      "tab": "materialize"
+      "config": "json"
     },
     "supportedMessages": {
       "custom": true
@@ -165,23 +164,6 @@
     "licenseInformation": {
       "license": "MIT",
       "type": "free"
-    },
-    "adminTab": {
-      "singleton": false,
-      "name": {
-        "de": "Kalender-Regeln",
-        "en": "Calendar rules",
-        "es": "Reglas de calendario",
-        "fr": "Règles de calendrier",
-        "it": "Regole calendario",
-        "nl": "Agenda-regels",
-        "pl": "Reguły kalendarza",
-        "pt": "Regras de calendário",
-        "ru": "Правила календаря",
-        "uk": "Правила календаря",
-        "zh-cn": "日历规则"
-      },
-      "link": ""
     },
     "nogit": true
   },

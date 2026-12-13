@@ -117,14 +117,16 @@
       "type": "panel",
       "label": "Rules",
       "items": {
-        "hint": {
-          "type": "staticText",
-          "text": "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).",
-          "sm": 12,
+        "rules": {
+          "type": "custom",
+          "url": "custom/customComponents.js",
+          "name": "CalendarRulesComponentsSet/Components/RulesEditor",
+          "guiApi": 2,
           "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },

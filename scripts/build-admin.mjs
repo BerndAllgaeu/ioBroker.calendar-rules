@@ -1,15 +1,17 @@
-// Baut die React-Oberflaeche (src-admin, Vite) und legt sie nach admin/ (tab_m.html, assets/).
+// Baut den Regel-Editor (src-admin, Vite, Module Federation) und legt ihn nach admin/custom/ (customComponents.js, mf-manifest.json, assets/).
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, rmSync } from 'node:fs';
 
 const run = cmd => execSync(cmd, { cwd: 'src-admin', stdio: 'inherit' });
 if (!existsSync('src-admin/node_modules')) {
     run('npm ci');
 }
 run('npx vite build');
-rmSync('admin/assets', { recursive: true, force: true });
-cpSync('src-admin/build/assets', 'admin/assets', { recursive: true });
-// socket.io-Lader des Admins statt des Vite-Dev-Ladeskripts
-const loader = /<script>\s*(?:var|const|let)\s+script\s*=\s*document\.createElement\(["']script["']\)[\s\S]*?<\/script>/;
-const html = readFileSync('src-admin/build/tab_m.html', 'utf8').replace(loader, '<script type="text/javascript" src="./../../lib/js/socket.io.js"></script>');
-writeFileSync('admin/tab_m.html', html);
+// Nur der erzeugte Editor wird ersetzt; jsonConfig.json, Uebersetzungen und Icon sind Quelltext
+rmSync('admin/custom', { recursive: true, force: true });
+// Der Admin braucht den Einstieg, das Manifest (GUI-API-Generation) und die Chunks, die der Einstieg relativ nachlaedt.
+// Typen (@mf-types), index.html und mf-stats.json sind nur fuer die Entwicklung.
+for (const file of ['customComponents.js', 'mf-manifest.json']) {
+    cpSync(`src-admin/build/${file}`, `admin/custom/${file}`);
+}
+cpSync('src-admin/build/assets', 'admin/custom/assets', { recursive: true });

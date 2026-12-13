@@ -4,13 +4,12 @@ import {
     Box,
     Button,
     Checkbox,
-    CssBaseline,
     FormControlLabel,
+    LinearProgress,
     MenuItem,
     Paper,
     Select,
     Stack,
-    StyledEngineProvider,
     Tab,
     Table,
     TableBody,
@@ -21,17 +20,8 @@ import {
     Tabs,
     TextField,
     Tooltip,
-    ThemeProvider,
     Typography,
 } from '@mui/material';
-import {
-    GenericApp,
-    Loader,
-    ScrollbarStyles,
-    type GenericAppProps,
-    type GenericAppSettings,
-    type GenericAppState,
-} from '@iobroker/gui-components';
 import DurationField from './DurationField';
 import { formatDuration } from './duration';
 import ConditionEditor from './ConditionEditor';
@@ -50,6 +40,8 @@ interface Editable {
     text: string;
     textError: string;
     mode: 'builder' | 'text';
+    /** Text zum Baukasten-Modell `cond` (vom Adapter gedruckt); fehlt, solange der Adapter noch rechnet */
+    printed?: { cond: Cond; text: string };
 }
 
 interface Hit {
@@ -90,11 +82,31 @@ interface Reply {
     errors?: string[];
 }
 
-interface State extends GenericAppState {
+/** Verbindung des Admins (nur, was der Editor braucht) */
+interface Socket {
+    systemLang?: string;
+    sendTo<T>(instance: string, command: string, message: unknown): Promise<T>;
+}
+
+export interface RulesAppProps {
+    socket: Socket;
+    /** Instanznummer: Ziel der sendTo-Befehle */
+    instance: number;
+    /** gespeicherte Regeln (`native.rules`) beim Öffnen */
+    rules: RuleRow[];
+    /** geänderte Regeln an den Einstellungsdialog melden */
+    onRules: (rules: RuleRow[]) => void;
+    /** Fehler melden (sperrt "Speichern" im Dialog); ohne Text: Fehler zurücknehmen */
+    onError: (message?: string) => void;
+}
+
+interface State {
+    loaded: boolean;
     rules: Editable[];
     sel: number;
-    dirty: boolean;
     alive: boolean;
+    /** Fehler der Regelprüfung (validateRules) */
+    invalid: string[];
     message: string;
     preview: Preview | null;
     /** letzte Antwort der Zeitleiste: Fehler und "jetzt aktiv" je Regel für die Liste */
@@ -106,83 +118,53 @@ interface State extends GenericAppState {
 /** leer = offene Lücke (kein bekannter Beginn bzw. kein Ende) */
 const fmt = (iso: string): string => (iso ? new Date(iso).toLocaleString() : '…');
 
-class TabApp extends GenericApp<GenericAppProps, State> {
-    private inst = '0';
+export default class RulesApp extends React.Component<RulesAppProps, State> {
     private timer: ReturnType<typeof setTimeout> | undefined;
     private lang = 'en';
+    private unmounted = false;
+    /** Zaehler: nur die neueste Pruefung meldet ihr Ergebnis */
+    private checkSeq = 0;
 
-    constructor(props: GenericAppProps) {
-        const extended: GenericAppSettings = {
-            ...props,
-            bottomButtons: false,
-            encryptedFields: [],
-            translations: { en: {}, de: {} },
-        };
-        if (window.location.port === '3000') {
-            extended.socket = { port: 8081 };
-        }
-        super(props, extended);
-        const q = new URLSearchParams(window.location.search);
-        this.inst = q.get('instance') ?? [...q.keys()].find(k => /^\d+$/.test(k)) ?? '0';
+    constructor(props: RulesAppProps) {
+        super(props);
+        this.lang = props.socket.systemLang || 'en';
         this.state = {
-            ...this.state,
+            loaded: false,
             rules: [],
             sel: 0,
-            dirty: false,
             alive: false,
+            invalid: [],
             message: '',
             preview: null,
             timeline: null,
+            detail: false,
         };
     }
 
-    private get id(): string {
-        return `system.adapter.calendar-rules.${this.inst}`;
-    }
-
     private send<T = Reply>(command: string, message: unknown): Promise<T> {
-        return this.socket.sendTo<T>(`calendar-rules.${this.inst}`, command, message);
+        return this.props.socket.sendTo<T>(`calendar-rules.${this.props.instance}`, command, message);
     }
 
     private sendTimeline = (message: unknown): Promise<TimelineReply> => this.send<TimelineReply>('timeline', message);
 
     private onTimeline = (timeline: TimelineReply | null): void => this.setState({ timeline });
 
-    /** Strg+S speichert; beim Verlassen mit ungespeicherten Änderungen fragt der Browser nach */
-    private readonly onKey = (ev: KeyboardEvent): void => {
-        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
-            ev.preventDefault();
-            if (this.state.dirty) {
-                void this.save();
-            }
-        }
-    };
-
-    private readonly onUnload = (ev: BeforeUnloadEvent): void => {
-        if (this.state.dirty) {
-            ev.preventDefault();
-        }
-    };
-
-    componentWillUnmount(): void {
-        window.removeEventListener('keydown', this.onKey);
-        window.removeEventListener('beforeunload', this.onUnload);
-        clearTimeout(this.timer);
-        super.componentWillUnmount();
-    }
-
-    onConnectionReady(): void {
-        window.addEventListener('keydown', this.onKey);
-        window.addEventListener('beforeunload', this.onUnload);
+    componentDidMount(): void {
         this.load().catch((err: unknown) =>
-            this.setState({ message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}` }),
+            this.setState({
+                loaded: true,
+                message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}`,
+            }),
         );
     }
 
+    componentWillUnmount(): void {
+        this.unmounted = true;
+        clearTimeout(this.timer);
+    }
+
     private async load(): Promise<void> {
-        this.lang = this.socket.systemLang || 'en';
-        const obj = await this.socket.getObject(this.id);
-        const stored = obj?.native?.rules as unknown;
+        const stored = this.props.rules as unknown;
         const rows = Array.isArray(stored) ? (stored as RuleRow[]) : [];
         const rules: Editable[] = [];
         let alive = true;
@@ -208,6 +190,10 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         e.textError = `${r.error} (${(r.pos ?? 0) + 1})`;
                     } else {
                         e.cond = r.condition ?? undefined;
+                        // gespeicherter Text bleibt unveraendert, solange die Bedingung nicht bearbeitet wird
+                        if (e.cond) {
+                            e.printed = { cond: e.cond, text: src };
+                        }
                     }
                 }
             } catch {
@@ -216,7 +202,10 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             }
             rules.push(e);
         }
-        this.setState({ rules, alive, sel: 0 }, () => this.schedulePreview());
+        if (this.unmounted) {
+            return;
+        }
+        this.setState({ loaded: true, rules, alive, sel: 0 }, () => this.schedulePreview());
     }
 
     private cur(): Editable | undefined {
@@ -226,8 +215,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     private update(patch: (e: Editable) => Editable): void {
         // funktionales setState: mehrere Aenderungen im selben Takt duerfen einander nicht ueberschreiben
         this.setState(
-            prev => ({ rules: prev.rules.map((e, i) => (i === prev.sel ? patch(e) : e)), dirty: true }),
-            () => this.schedulePreview(),
+            prev => ({ rules: prev.rules.map((e, i) => (i === prev.sel ? patch(e) : e)) }),
+            () => {
+                this.schedulePreview();
+                this.changed();
+            },
         );
     }
 
@@ -297,39 +289,75 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }));
     }
 
-    private async save(): Promise<void> {
-        const out: RuleRow[] = [];
-        for (const e of this.state.rules) {
-            let condition = '';
-            if (e.row.type === 'gap') {
-                condition = '';
-            } else if (e.mode === 'text') {
-                condition = e.text;
-            } else if (e.cond) {
-                condition = (await this.send('printRule', { condition: e.cond })).text ?? '';
+    /** Bedingung einer Regel im gespeicherten Format: Text; JSON nur, solange der Adapter den Text noch druckt */
+    private conditionOf(e: Editable): string {
+        if (e.row.type === 'gap') {
+            return '';
+        }
+        if (e.mode === 'text') {
+            return e.text;
+        }
+        if (!e.cond) {
+            return '';
+        }
+        return e.printed && e.printed.cond === e.cond ? e.printed.text : JSON.stringify(e.cond);
+    }
+
+    private rowsOf(rules: Editable[]): RuleRow[] {
+        return rules.map(e => ({
+            ...e.row,
+            outputTitle: e.row.type !== 'gap' && e.row.outputTitle,
+            minLengthMin: Number(e.row.minLengthMin) || 0,
+            leadMin: Number(e.row.leadMin) || 0,
+            trailMin: Number(e.row.trailMin) || 0,
+            mergeGapMin: Number(e.row.mergeGapMin) || 0,
+            condition: this.conditionOf(e),
+        }));
+    }
+
+    /** Aenderung an den Einstellungsdialog melden (der speichert zentral) und im Hintergrund pruefen */
+    private changed(): void {
+        this.props.onRules(this.rowsOf(this.state.rules));
+        void this.check();
+    }
+
+    /** Text zu Baukasten-Bedingungen drucken, die ihn noch nicht haben, und die Regeln pruefen lassen */
+    private async check(): Promise<void> {
+        const seq = ++this.checkSeq;
+        try {
+            const todo = this.state.rules.filter(
+                e => e.row.type !== 'gap' && e.mode === 'builder' && e.cond && e.printed?.cond !== e.cond,
+            );
+            const printed = new Map<Cond, string>();
+            for (const e of todo) {
+                const cond = e.cond as Cond;
+                printed.set(cond, (await this.send('printRule', { condition: cond })).text ?? '');
             }
-            out.push({
-                ...e.row,
-                outputTitle: e.row.type !== 'gap' && e.row.outputTitle,
-                minLengthMin: Number(e.row.minLengthMin) || 0,
-                leadMin: Number(e.row.leadMin) || 0,
-                trailMin: Number(e.row.trailMin) || 0,
-                mergeGapMin: Number(e.row.mergeGapMin) || 0,
-                condition,
-            });
+            if (seq !== this.checkSeq || this.unmounted) {
+                return;
+            }
+            if (printed.size) {
+                this.setState(
+                    prev => ({
+                        rules: prev.rules.map(e =>
+                            e.cond && printed.has(e.cond)
+                                ? { ...e, printed: { cond: e.cond, text: printed.get(e.cond) ?? '' } }
+                                : e,
+                        ),
+                    }),
+                    () => this.props.onRules(this.rowsOf(this.state.rules)),
+                );
+            }
+            const check = await this.send('validateRules', { rules: this.rowsOf(this.state.rules) });
+            if (seq !== this.checkSeq || this.unmounted) {
+                return;
+            }
+            const invalid = check?.errors ?? [];
+            this.setState({ invalid });
+            this.props.onError(invalid.length ? invalid.join(' · ') : undefined);
+        } catch {
+            // Instanz laeuft nicht: Der Dialog speichert die Regeln trotzdem, geprueft wird beim Start der Instanz
         }
-        const check = await this.send('validateRules', { rules: out });
-        if (check?.errors?.length) {
-            this.setState({ message: `${this.t('Fehler')}: ${check.errors.join(' · ')}` });
-            return;
-        }
-        const obj = await this.socket.getObject(this.id);
-        if (!obj) {
-            return;
-        }
-        obj.native.rules = out;
-        await this.socket.setObject(this.id, obj);
-        this.setState({ dirty: false, message: this.t('Gespeichert. Der Adapter startet neu.') });
     }
 
     private t = (s: string): string => makeT(this.lang)(s);
@@ -353,9 +381,10 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             textError: '',
             mode: 'builder',
         };
-        this.setState({ rules: [...this.state.rules, e], sel: n, dirty: true, detail: true }, () =>
-            this.schedulePreview(),
-        );
+        this.setState({ rules: [...this.state.rules, e], sel: n, detail: true }, () => {
+            this.schedulePreview();
+            this.changed();
+        });
     }
 
     private applyTemplate(id: string): void {
@@ -391,13 +420,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
 
     render(): React.JSX.Element {
         if (!this.state.loaded) {
-            return (
-                <StyledEngineProvider injectFirst>
-                    <ThemeProvider theme={this.state.theme}>
-                        <Loader themeType={this.state.themeType} />
-                    </ThemeProvider>
-                </StyledEngineProvider>
-            );
+            return <LinearProgress aria-label={this.t('Laden …')} />;
         }
         const { t } = this;
         const e = this.cur();
@@ -410,152 +433,101 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         const otherErrors = ruleErrors.filter(x => x.index !== this.state.sel);
         const setRow = (patch: Partial<RuleRow>): void => this.update(x => ({ ...x, row: { ...x.row, ...patch } }));
         return (
-            <StyledEngineProvider injectFirst>
-                <ThemeProvider theme={this.state.theme}>
-                    <ScrollbarStyles theme={this.state.theme} />
-                    <CssBaseline />
-                    <Box
-                        sx={{ p: { xs: 1, sm: 2 }, height: '100%', overflow: 'auto', overflowWrap: 'anywhere' }}
-                        className="App"
+            <Box sx={{ overflowWrap: 'anywhere', width: '100%' }}>
+                {otherErrors.length > 0 && (
+                    <Alert
+                        severity="error"
+                        sx={{ mb: 1 }}
                     >
-                        {/* feste Kopfleiste: Speichern bleibt beim Bearbeiten langer Regeln erreichbar */}
-                        <Stack
-                            direction="row"
-                            spacing={2}
-                            useFlexGap
-                            sx={{
-                                position: 'sticky',
-                                top: { xs: -8, sm: -16 },
-                                zIndex: 10,
-                                mx: { xs: -1, sm: -2 },
-                                mt: { xs: -1, sm: -2 },
-                                mb: 2,
-                                px: { xs: 1, sm: 2 },
-                                py: 1,
-                                alignItems: 'center',
-                                flexWrap: 'wrap',
-                                bgcolor: 'background.default',
-                                borderBottom: 1,
-                                borderColor: 'divider',
-                            }}
-                        >
-                            <Typography
-                                variant="h5"
-                                component="h1"
-                            >
-                                {t('Kalender-Regeln')}
-                            </Typography>
-                            <Typography variant="body2">
-                                {t('Instanz')} {this.inst}
-                            </Typography>
-                            <Box sx={{ flexGrow: 1 }} />
-                            {this.state.dirty && (
-                                <Typography
-                                    color="warning.main"
-                                    role="status"
-                                >
-                                    ● {t('Ungespeicherte Änderungen')}
-                                </Typography>
-                            )}
-                            <Button
-                                variant="contained"
-                                disabled={!this.state.dirty}
-                                onClick={() => void this.save()}
-                            >
-                                {t('Speichern')}
-                            </Button>
-                        </Stack>
-                        {otherErrors.length > 0 && (
-                            <Alert
-                                severity="error"
-                                sx={{ mb: 1 }}
-                            >
-                                {otherErrors.map((err, i) => (
-                                    <Box key={i}>
-                                        {err.text}{' '}
-                                        {err.index >= 0 && (
-                                            <Button
-                                                size="small"
-                                                color="inherit"
-                                                onClick={() =>
-                                                    this.setState({ sel: err.index }, () => this.schedulePreview())
-                                                }
-                                            >
-                                                → {this.state.rules[err.index].row.name || err.id}
-                                            </Button>
-                                        )}
-                                    </Box>
-                                ))}
-                            </Alert>
-                        )}
-                        {!this.state.alive && (
-                            <Alert
-                                severity="warning"
-                                sx={{ mb: 1 }}
-                            >
-                                calendar-rules.{this.inst}:{' '}
-                                {t('Instanz läuft nicht: Vorschau und Textumwandlung nicht verfügbar.')}
-                            </Alert>
-                        )}
-                        {this.state.message && (
-                            <Alert
-                                severity={this.state.message.startsWith(t('Fehler')) ? 'error' : 'success'}
-                                sx={{ mb: 1 }}
-                                onClose={() => this.setState({ message: '' })}
-                            >
-                                {this.state.message}
-                            </Alert>
-                        )}
-                        <Box
-                            sx={{
-                                display: 'grid',
-                                gap: 2,
-                                gridTemplateColumns: { xs: '1fr', md: '280px minmax(0, 1fr)' },
-                                alignItems: 'start',
-                                maxWidth: 1600,
-                                mx: 'auto',
-                            }}
-                        >
-                            <RuleList
-                                rules={this.state.rules.map(r => r.row)}
-                                status={i => ({
-                                    error: ruleErrors.some(x => x.index === i),
-                                    active: !!this.state.timeline?.rules.find(x => x.id === this.state.rules[i].row.id)
-                                        ?.active,
-                                })}
-                                sel={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))}
-                                t={t}
-                                onSelect={i => this.select(i)}
-                                onAdd={() => this.addRule()}
-                                hidden={this.state.detail}
-                            />
-                            <Box sx={{ minWidth: 0 }}>
-                                {/* schmal: Zurück zur Liste (auf breiten Bildschirmen steht die Liste immer daneben) */}
-                                {e && this.state.detail && (
+                        {otherErrors.map((err, i) => (
+                            <Box key={i}>
+                                {err.text}{' '}
+                                {err.index >= 0 && (
                                     <Button
-                                        sx={{ display: { md: 'none' }, mb: 1 }}
-                                        onClick={() => this.setState({ detail: false })}
+                                        size="small"
+                                        color="inherit"
+                                        onClick={() => this.setState({ sel: err.index }, () => this.schedulePreview())}
                                     >
-                                        ← {t('Regeln')}
+                                        → {this.state.rules[err.index].row.name || err.id}
                                     </Button>
                                 )}
-                                <Box sx={{ display: { xs: this.state.detail ? 'block' : 'none', md: 'block' } }}>
-                                    {e && this.renderEditor(e, sources, setRow)}
-                                </Box>
-                                <Box sx={{ mt: 2 }}>
-                                    <Timeline
-                                        rules={this.state.rules.map(rule => this.ruleForAdapter(rule))}
-                                        lang={this.lang}
-                                        t={t}
-                                        send={this.sendTimeline}
-                                        onReply={this.onTimeline}
-                                    />
-                                </Box>
                             </Box>
+                        ))}
+                    </Alert>
+                )}
+                {this.state.invalid.length > 0 && (
+                    <Alert
+                        severity="error"
+                        sx={{ mb: 1 }}
+                    >
+                        {t('Speichern nicht möglich')}: {this.state.invalid.join(' · ')}
+                    </Alert>
+                )}
+                {!this.state.alive && (
+                    <Alert
+                        severity="warning"
+                        sx={{ mb: 1 }}
+                    >
+                        calendar-rules.{this.props.instance}:{' '}
+                        {t('Instanz läuft nicht: Vorschau und Textumwandlung nicht verfügbar.')}
+                    </Alert>
+                )}
+                {this.state.message && (
+                    <Alert
+                        severity={this.state.message.startsWith(t('Fehler')) ? 'error' : 'success'}
+                        sx={{ mb: 1 }}
+                        onClose={() => this.setState({ message: '' })}
+                    >
+                        {this.state.message}
+                    </Alert>
+                )}
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gap: 2,
+                        gridTemplateColumns: { xs: '1fr', md: '280px minmax(0, 1fr)' },
+                        alignItems: 'start',
+                        maxWidth: 1600,
+                        mx: 'auto',
+                    }}
+                >
+                    <RuleList
+                        rules={this.state.rules.map(r => r.row)}
+                        status={i => ({
+                            error: ruleErrors.some(x => x.index === i),
+                            active: !!this.state.timeline?.rules.find(x => x.id === this.state.rules[i].row.id)?.active,
+                        })}
+                        sel={Math.min(this.state.sel, Math.max(0, this.state.rules.length - 1))}
+                        t={t}
+                        onSelect={i => this.select(i)}
+                        onAdd={() => this.addRule()}
+                        hidden={this.state.detail}
+                    />
+                    <Box sx={{ minWidth: 0 }}>
+                        {/* schmal: Zurück zur Liste (auf breiten Bildschirmen steht die Liste immer daneben) */}
+                        {e && this.state.detail && (
+                            <Button
+                                sx={{ display: { md: 'none' }, mb: 1 }}
+                                onClick={() => this.setState({ detail: false })}
+                            >
+                                ← {t('Regeln')}
+                            </Button>
+                        )}
+                        <Box sx={{ display: { xs: this.state.detail ? 'block' : 'none', md: 'block' } }}>
+                            {e && this.renderEditor(e, sources, setRow)}
+                        </Box>
+                        <Box sx={{ mt: 2 }}>
+                            <Timeline
+                                rules={this.state.rules.map(rule => this.ruleForAdapter(rule))}
+                                lang={this.lang}
+                                t={t}
+                                send={this.sendTimeline}
+                                onReply={this.onTimeline}
+                            />
                         </Box>
                     </Box>
-                </ThemeProvider>
-            </StyledEngineProvider>
+                </Box>
+            </Box>
         );
     }
 
@@ -565,8 +537,11 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             return;
         }
         this.setState(
-            prev => ({ rules: prev.rules.filter((_, i) => i !== prev.sel), sel: 0, dirty: true, detail: false }),
-            () => this.schedulePreview(),
+            prev => ({ rules: prev.rules.filter((_, i) => i !== prev.sel), sel: 0, detail: false }),
+            () => {
+                this.schedulePreview();
+                this.changed();
+            },
         );
     }
 
@@ -1112,5 +1087,3 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         );
     }
 }
-
-export default TabApp;
