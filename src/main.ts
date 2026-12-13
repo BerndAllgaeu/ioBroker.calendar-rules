@@ -83,11 +83,11 @@ class CalendarRules extends utils.Adapter {
         }
         const withoutTab = dropAdminTab(await this.getForeignObjectAsync(`system.adapter.${this.namespace}`));
         if (withoutTab) {
+            // Die Aenderung des Instanzobjekts loest einen Neustart durch den Controller aus; bis dahin laeuft der Start normal weiter
             this.log.info(
                 'Removing the obsolete admin tab entry (the rule editor is part of the settings now); the instance restarts',
             );
             await this.setForeignObjectAsync(`system.adapter.${this.namespace}`, withoutTab);
-            return; // der Controller startet die Instanz wegen des geaenderten Objekts neu
         }
         this.settings = {
             calendar: {
