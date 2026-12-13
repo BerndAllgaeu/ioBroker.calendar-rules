@@ -18,6 +18,20 @@ export function migrateUrl(
 }
 
 /**
+ * Bis 0.6.2 hatte der Adapter einen eigenen Admin-Tab (`common.adminTab`); der Regel-Editor sitzt jetzt im
+ * Einstellungsdialog. Ein Upgrade ueberschreibt `common` nur, es entfernt den alten Eintrag nicht: Die Seitenleiste
+ * des Admins zeigte sonst einen Tab ohne Seite. Liefert das bereinigte Instanzobjekt oder null.
+ */
+export function dropAdminTab<T extends object>(obj: T | null | undefined): T | null {
+    const common = (obj as { common?: Record<string, unknown> } | null | undefined)?.common;
+    if (!obj || !common || !('adminTab' in common)) {
+        return null;
+    }
+    const { adminTab: _removed, ...rest } = common;
+    return { ...obj, common: rest };
+}
+
+/**
  * Antwort auf `showUrl`: Der Admin zeigt gespeicherte Passwortfelder nie an, die Adresse soll aber nachsehbar sein.
  * Nur der Admin bekommt sie; Skripte und andere Adapter erhalten einen leeren Text.
  */

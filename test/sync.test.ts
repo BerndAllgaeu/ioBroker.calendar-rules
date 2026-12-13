@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { migrateUrl, storedUrlReply } from '../src/lib/config.ts';
+import { dropAdminTab, migrateUrl, storedUrlReply } from '../src/lib/config.ts';
 import assert from 'node:assert/strict';
 import { fetchIcs, normalizeUrl } from '../src/lib/fetcher.ts';
 import { newHealth, recordFailure, recordSuccess, statusOf, isStale, worst } from '../src/lib/health.ts';
@@ -28,6 +28,17 @@ test('Klartext-Adresse wird verschluesselt uebernommen', () => {
     assert.deepEqual(migrateUrl({ url: 'https://x.example/alt', icsUrl: 'neu' }, enc), { url: '' });
     assert.equal(migrateUrl({ url: '', icsUrl: 'neu' }, enc), null);
     assert.equal(migrateUrl({}, enc), null);
+});
+
+test('veralteter Admin-Tab wird aus dem Instanzobjekt entfernt', () => {
+    const obj = {
+        _id: 'system.adapter.calendar-rules.0',
+        common: { name: 'calendar-rules', adminTab: { name: { en: 'x' } } },
+    };
+    assert.deepEqual(dropAdminTab(obj), { _id: 'system.adapter.calendar-rules.0', common: { name: 'calendar-rules' } });
+    assert.ok('adminTab' in obj.common, 'das Original bleibt unveraendert');
+    assert.equal(dropAdminTab({ common: { name: 'calendar-rules' } }), null);
+    assert.equal(dropAdminTab(null), null);
 });
 
 test('webcal wird https', () => assert.equal(normalizeUrl('webcal://a/b'), 'https://a/b'));

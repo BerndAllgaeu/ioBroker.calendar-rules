@@ -6,7 +6,7 @@ import { fetchIcs, sendsCredentialsInClear } from './lib/fetcher.ts';
 import { isStale, newHealth, recordFailure, recordSuccess, statusOf, worst, type Health } from './lib/health.ts';
 import { DAY, iso } from './lib/time.ts';
 import type { CacheData, CalEvent } from './lib/types.ts';
-import { lookbackDays, migrateUrl, prepareRules, retentionDays, storedUrlReply } from './lib/config.ts';
+import { dropAdminTab, lookbackDays, migrateUrl, prepareRules, retentionDays, storedUrlReply } from './lib/config.ts';
 import { handleCommand } from './lib/messages.ts';
 import { isOutdatedName, names } from './lib/names.ts';
 import { evaluateRule, type Rule, type RuleResult, type SourceEvent } from './lib/rules.ts';
@@ -80,6 +80,14 @@ class CalendarRules extends utils.Adapter {
             this.log.info('Moving the calendar address to the encrypted setting; the instance restarts');
             await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, { native: migrated });
             return; // der Controller startet die Instanz wegen der geänderten Konfiguration neu
+        }
+        const withoutTab = dropAdminTab(await this.getForeignObjectAsync(`system.adapter.${this.namespace}`));
+        if (withoutTab) {
+            this.log.info(
+                'Removing the obsolete admin tab entry (the rule editor is part of the settings now); the instance restarts',
+            );
+            await this.setForeignObjectAsync(`system.adapter.${this.namespace}`, withoutTab);
+            return; // der Controller startet die Instanz wegen des geaenderten Objekts neu
         }
         this.settings = {
             calendar: {
