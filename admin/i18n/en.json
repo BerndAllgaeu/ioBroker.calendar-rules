@@ -11,7 +11,6 @@
     "Bearer token": "Bearer token",
     "One calendar per instance. For more calendars create another instance.": "One calendar per instance. For more calendars create another instance.",
     "Rules": "Rules",
-    "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).": "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).",
     "General": "General",
     "Consecutive failures until status 'error'": "Consecutive failures until status 'error'",
     "Before that the status is 'degraded' (single fetch errors stay uncritical)": "Before that the status is 'degraded' (single fetch errors stay uncritical)",

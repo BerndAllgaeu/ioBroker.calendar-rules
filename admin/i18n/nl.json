@@ -11,7 +11,6 @@
     "Bearer token": "Bearer-token",
     "One calendar per instance. For more calendars create another instance.": "Eén agenda per instantie. Maak voor meer agenda's een nieuwe instantie aan.",
     "Rules": "Regels",
-    "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).": "Regels worden bewerkt in het tabblad ‘Calendar rules’ in de beheerzijbalk (bouwer, tekstweergave, voorbeeld).",
     "General": "Algemeen",
     "Consecutive failures until status 'error'": "Opeenvolgende fouten tot status ‘error’",
     "Before that the status is 'degraded' (single fetch errors stay uncritical)": "Daarvoor geldt ‘degraded’ (losse ophaalfouten zijn niet kritiek)",

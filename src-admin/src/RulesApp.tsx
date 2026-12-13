@@ -1,4 +1,5 @@
 import React from 'react';
+import { I18n } from '@iobroker/gui-components';
 import {
     Alert,
     Box,
@@ -127,7 +128,7 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
 
     constructor(props: RulesAppProps) {
         super(props);
-        this.lang = props.socket.systemLang || 'en';
+        this.lang = I18n.getLanguage() || props.socket.systemLang || 'en';
         this.state = {
             loaded: false,
             rules: [],

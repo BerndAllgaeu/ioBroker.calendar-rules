@@ -11,7 +11,6 @@
     "Bearer token": "Token Bearer",
     "One calendar per instance. For more calendars create another instance.": "Un calendario por instancia. Para más calendarios cree otra instancia.",
     "Rules": "Reglas",
-    "Rules are edited in the 'Calendar rules' tab of the admin sidebar (builder, text view, live preview).": "Las reglas se editan en la pestaña «Calendar rules» de la barra lateral de administración (constructor, vista de texto, vista previa).",
     "General": "General",
     "Consecutive failures until status 'error'": "Fallos consecutivos hasta el estado «error»",
     "Before that the status is 'degraded' (single fetch errors stay uncritical)": "Antes el estado es «degraded» (los fallos aislados no son críticos)",

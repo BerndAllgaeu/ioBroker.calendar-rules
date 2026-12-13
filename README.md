@@ -51,6 +51,8 @@ The adapter needs the process time zone to be the local time zone (all-day event
 
 ## Why a custom component
 
+The rule editor needs **Admin 8.0.0 or newer** (custom components are built against the React 19 generation of the admin GUI, `guiApi: 2`).
+
 Connection and general settings use the standard jsonConfig fields. The **Rules** tab of the instance settings contains a custom component (Module Federation, `admin/custom/customComponents.js`), because jsonConfig cannot express what is needed for rules:
 
 - a condition tree with nested `and` / `or` / `not` groups, switchable to a text view of the same rule,
@@ -130,6 +132,7 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 -->
 ### **WORK IN PROGRESS**
 - Rule editor moved from its own admin tab into the **Rules** tab of the instance settings (JSON-Config custom component); saving uses the dialog's Save button, invalid rules block saving (#19)
+- Requires Admin >= 8.0.0 (was >= 7.6.20)
 - The obsolete admin tab entry of older versions is removed when the instance starts (the instance restarts once)
 
 ### 0.6.2 (2026-12-12)
