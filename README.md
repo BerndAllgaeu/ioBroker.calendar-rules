@@ -21,7 +21,7 @@ One calendar per instance; use more instances for more calendars. The adapter is
 - Fault tolerant: single fetch errors give `degraded`, only after a threshold `error`; cache and rules keep working.
 - Events with `RRULE`, `EXDATE`, `RECURRENCE-ID`, time zones and all-day events.
 - Rules with a condition tree (`and` / `or` / `not`), lead/trail time, time anchors for all-day events, and merging of adjacent windows.
-- Admin tab **Calendar rules**: visual rule builder, text view of the same rule, templates, plain-language summary, live preview (table, merged windows highlighted, reason for every non-match).
+- Rule editor in the **Rules** tab of the instance settings: visual rule builder, text view of the same rule, templates, plain-language summary, live preview (table, merged windows highlighted, reason for every non-match).
 - A timeline compares all rules and explains their state at a selected time, including gap rules and unsaved edits.
 - No guest data in states unless "output title" is switched on per rule.
 
@@ -49,15 +49,15 @@ Security notes:
 
 The adapter needs the process time zone to be the local time zone (all-day events are placed on local midnight). In containers set `TZ`, e.g. `Europe/Berlin`; the adapter logs the detected time zone at start.
 
-## Why an admin tab
+## Why a custom component
 
-Connection and general settings use the standard jsonConfig dialog. Rules are edited in their own admin tab **Calendar rules**, because jsonConfig cannot express what is needed for them:
+Connection and general settings use the standard jsonConfig fields. The **Rules** tab of the instance settings contains a custom component (Module Federation, `admin/custom/customComponents.js`), because jsonConfig cannot express what is needed for rules:
 
 - a condition tree with nested `and` / `or` / `not` groups, switchable to a text view of the same rule,
 - a live preview of the matching time windows, computed by the running instance from unsaved rules,
 - a timeline of all rules with a point-in-time explanation.
 
-The tab works per instance and adapts to narrow screens: rule list and editor sit side by side, on narrow screens they become two pages.
+The component is part of the settings dialog: changes are saved with the dialog's **Save** button (the instance restarts), and invalid rules block saving. It adapts to narrow screens: rule list and editor sit side by side, on narrow screens they become two pages. There is no separate admin tab any more; an entry left over from an older version is removed when the instance starts.
 
 ## Objects
 
@@ -81,7 +81,7 @@ While `stale`, the last computed state is kept; consumers should check `status.s
 
 ## Rules (text syntax)
 
-Rules are edited in the admin tab; they are stored in `native.rules`. The condition is plain text (or a JSON model starting with `{`); empty means all events. Keywords can be written in English or German; the text view of the admin tab shows German keywords for a German system language and English keywords otherwise.
+Rules are edited in the **Rules** tab of the instance settings; they are stored in `native.rules`. The condition is plain text (or a JSON model starting with `{`); empty means all events. Keywords can be written in English or German; the text view of the editor shows German keywords for a German system language and English keywords otherwise.
 
 ```
 title contains "Eigen" and not all-day
@@ -128,6 +128,10 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Rule editor moved from its own admin tab into the **Rules** tab of the instance settings (JSON-Config custom component); saving uses the dialog's Save button, invalid rules block saving (#19)
+- The obsolete admin tab entry of older versions is removed when the instance starts (the instance restarts once)
+
 ### 0.6.2 (2026-12-12)
 - Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)
 - Admin tab: invalid input shows an error and keeps the stored value; summary line, hit list and gap display use the same compact format (#17)
