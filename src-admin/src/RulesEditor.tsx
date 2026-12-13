@@ -8,15 +8,20 @@ import type { RuleRow } from './model';
  * Der Dialog des Admins speichert zentral: Aenderungen gehen per `onChange` nach `native.rules`.
  */
 export default class RulesEditor extends ConfigGeneric<ConfigGenericProps, ConfigGenericState> {
-    /** Der Editor haelt den Stand der Regeln selbst; Aenderungen von aussen (z. B. "Zuruecksetzen") laden ihn neu */
-    private lastReported: unknown;
+    /**
+     * Der Editor haelt den Stand der Regeln selbst. Kommt vom Dialog ein Stand, den der Editor nicht selbst gemeldet
+     * hat (z. B. "Zuruecksetzen"), wird er neu geladen. Gemeldete Staende kommen verzoegert zurueck, auch mehrere
+     * kurz hintereinander: daher werden die letzten gemerkt, nicht nur der jeweils neueste.
+     */
+    private known: string[] = [];
     private reload = 0;
 
-    componentDidUpdate(prev: ConfigGenericProps): void {
-        const rules = this.props.data?.rules as unknown;
-        if (rules !== this.lastReported && rules !== (prev.data?.rules as unknown) && prev.data?.rules !== undefined) {
+    componentDidUpdate(): void {
+        // der Dialog kopiert die Daten: verglichen wird der Inhalt, nicht die Referenz
+        const now = JSON.stringify(this.props.data?.rules ?? []);
+        if (this.known.length && !this.known.includes(now)) {
+            this.known = [now];
             this.reload++;
-            this.lastReported = rules;
             this.forceUpdate();
         }
     }
@@ -24,8 +29,8 @@ export default class RulesEditor extends ConfigGeneric<ConfigGenericProps, Confi
     renderItem(): React.JSX.Element {
         const { socket, instance } = this.props.oContext;
         const rules = this.props.data?.rules as unknown;
-        if (this.lastReported === undefined) {
-            this.lastReported = rules;
+        if (!this.known.length) {
+            this.known = [JSON.stringify(rules ?? [])];
         }
         return (
             <RulesApp
@@ -34,8 +39,8 @@ export default class RulesEditor extends ConfigGeneric<ConfigGenericProps, Confi
                 instance={instance}
                 rules={Array.isArray(rules) ? (rules as RuleRow[]) : []}
                 onRules={out => {
-                    this.lastReported = out;
-                    this.props.onChange('rules', out);
+                    this.known = [...this.known.slice(-49), JSON.stringify(out)];
+                    void this.onChange('rules', out);
                 }}
                 onError={message => this.props.onError('rules', message)}
             />
