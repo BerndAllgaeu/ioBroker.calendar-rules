@@ -134,9 +134,10 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- Disabled or discarded rules no longer keep their last values: their states show "inactive"
+- Disabled, invalid or deleted rules no longer keep their last state values; they show "inactive"
 - The calendar cache is discarded when the calendar address or user changes; fetching continues even if publishing fails
-- Admin tab shows errors when saving or converting fails, new rules get a free ID, dates use the admin language; `templates` replies in English unless `lang: "de"`
+- Admin tab shows errors when saving fails, new rules get a free ID, dates use the admin language; `templates` replies in English unless `lang: "de"`
+
 ### 0.6.2 (2026-12-12)
 - Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)
 - Admin tab: invalid input shows an error and keeps the stored value; summary line, hit list and gap display use the same compact format (#17)
