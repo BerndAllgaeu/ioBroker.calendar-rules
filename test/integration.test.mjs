@@ -52,9 +52,12 @@ tests.integration(root, {
                             { enabled: true, id: 'belegung', name: 'Belegung', condition: 'ganztägig und nicht status ist "CANCELLED"', leadMin: 360, anchorStart: '14:00', anchorEnd: '10:00' },
                             { enabled: true, id: 'kaputt', name: 'Kaputt', condition: 'titel ist' },
                             { enabled: true, id: 'frei', name: 'Frei', type: 'gap', source: 'belegung', minLengthMin: 60 },
+                            { enabled: false, id: 'aus', name: 'Aus', condition: '' },
                         ],
                     },
                 });
+                // Zustand aus der Zeit, als die Regel noch aktiv war
+                await harness.states.setStateAsync('calendar-rules.0.rules.aus.active', { val: true, ack: true });
                 // Zwischenspeicher alter Versionen im Dateispeicher: muss beim Start umziehen
                 await harness.objects.setObjectAsync('calendar-rules.0', { type: 'meta', common: { name: 'cache', type: 'meta.user' }, native: {} });
                 await harness.objects.writeFileAsync('calendar-rules.0', 'cache/calendar.json', JSON.stringify({ raw: ics, fetchedAt: 1 }));
@@ -83,6 +86,12 @@ tests.integration(root, {
             it('liefert keinen Titel ohne outputTitle und verwirft fehlerhafte Regeln', async () => {
                 expect(await stateVal(harness, 'rules.belegung.title')).to.equal(undefined);
                 expect(await stateVal(harness, 'rules.kaputt.active')).to.equal(undefined);
+            });
+
+            it('setzt eine deaktivierte Regel auf inaktiv', async () => {
+                expect(await waitFor(harness, 'rules.aus.active', v => v === false)).to.equal(false);
+                expect(await stateVal(harness, 'rules.aus.phase')).to.equal('none');
+                expect(await stateVal(harness, 'rules.aus.count')).to.equal(0);
             });
 
             it('rechnet die Luecken-Regel aus den Fenstern der Quelle', async () => {

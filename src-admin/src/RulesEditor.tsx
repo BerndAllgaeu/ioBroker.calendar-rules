@@ -40,7 +40,7 @@ export default class RulesEditor extends ConfigGeneric<ConfigGenericProps, Confi
                 rules={Array.isArray(rules) ? (rules as RuleRow[]) : []}
                 onRules={out => {
                     this.known = [...this.known.slice(-49), JSON.stringify(out)];
-                    void this.onChange('rules', out);
+                    this.onChange('rules', out).catch((e: unknown) => this.props.onError('rules', String(e)));
                 }}
                 onError={message => this.props.onError('rules', message)}
             />

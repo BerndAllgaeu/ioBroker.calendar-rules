@@ -206,33 +206,34 @@ export function describeRule(rule: Rule, calendarName = '', lang: Lang = 'en', r
 }
 
 /** Vorlagen: fertig ausgefuellte Regeln (siehe Konzept 5.3), nichts Magisches. */
-export function templates(): {
+export function templates(lang: Lang = 'en'): {
     id: string;
     name: string;
     rule: Partial<Rule>;
 }[] {
+    const L = (de: string, en: string): string => (lang === 'de' ? de : en);
     return [
-        { id: 'all', name: 'Alle Termine', rule: { condition: undefined } },
+        { id: 'all', name: L('Alle Termine', 'All events'), rule: { condition: undefined } },
         {
             id: 'allday',
-            name: 'Nur ganztägige Termine',
+            name: L('Nur ganztägige Termine', 'All-day events only'),
             rule: { condition: { field: 'allDay', operator: 'is', value: true } },
         },
         {
             id: 'title',
-            name: 'Titel enthält …',
+            name: L('Titel enthält …', 'Title contains …'),
             rule: {
                 condition: { field: 'summary', operator: 'contains', value: '' },
             },
         },
         {
             id: 'vacancy',
-            name: 'Längerer Leerstand',
+            name: L('Längerer Leerstand', 'Longer vacancy'),
             rule: { type: 'gap', source: '', minLengthMin: 3120 },
         },
         {
             id: 'stay',
-            name: 'Belegung mit Anreise-/Abreisezeit',
+            name: L('Belegung mit Anreise-/Abreisezeit', 'Stay with arrival and departure time'),
             rule: {
                 condition: {
                     op: 'and',

@@ -91,6 +91,8 @@ title contains "Eigen" and not all-day
 duration > 2 h and start-weekday in (sat, sun)
 ```
 
+Inside quotes a backslash escapes the following character. In a regular expression write it twice: `title matches "\\d+"`.
+
 | Field | Operators |
 |---|---|
 | `title`, `description`, `location`, `categories`, `organizer`, `status`, `uid`, `transparency` | `is`, `contains`, `starts with`, `ends with`, `matches` (regex), `in (…)`, `is empty`, `is not empty`; add `exact` for case sensitive |
@@ -122,7 +124,10 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 | `timeline` | `{ start, end, at, rules?, lang? }` (Unix milliseconds; range up to 366 days; optional unsaved rules) | calendar events, rule windows and point-in-time diagnostics, or `{ error }` |
 | `describeRule` | `{ rule, rules? }` | plain-language sentence |
 | `validateRules` | `{ rules }` | `{ errors }` |
-| `templates` | – | ready-made rules |
+| `previewAll` | `{ lang? }` | `{ result }`: one line per running rule |
+| `templates` | `{ lang? }` | ready-made rules |
+
+`previewRule` is meant for editing rules: its hits and non-matches contain event titles even if "output title" is off.
 
 ## Changelog
 
@@ -134,6 +139,9 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 - Rule editor moved from its own admin tab into the **Rules** tab of the instance settings (JSON-Config custom component); saving uses the dialog's Save button, invalid rules block saving (#19)
 - Requires Admin >= 8.0.0 (was >= 7.6.20)
 - The obsolete admin tab entry of older versions is removed when the instance starts (the instance restarts once)
+- Disabled or discarded rules no longer keep their last values: their states show "inactive"
+- The calendar cache is discarded when the calendar address or user changes; fetching continues even if publishing fails
+- Rule editor shows errors when converting a condition fails, new rules get a free ID, dates use the admin language; `templates` replies in English unless `lang: "de"`
 
 ### 0.6.2 (2026-12-12)
 - Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)

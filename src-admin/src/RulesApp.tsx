@@ -117,7 +117,8 @@ interface State {
 }
 
 /** leer = offene Lücke (kein bekannter Beginn bzw. kein Ende) */
-const fmt = (iso: string): string => (iso ? new Date(iso).toLocaleString() : '…');
+const fmt = (iso: string, lang: string): string =>
+    iso ? new Date(iso).toLocaleString(lang === 'zh-cn' ? 'zh-CN' : lang) : '…';
 
 export default class RulesApp extends React.Component<RulesAppProps, State> {
     private timer: ReturnType<typeof setTimeout> | undefined;
@@ -151,13 +152,15 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
     private onTimeline = (timeline: TimelineReply | null): void => this.setState({ timeline });
 
     componentDidMount(): void {
-        this.load().catch((err: unknown) =>
-            this.setState({
-                loaded: true,
-                message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}`,
-            }),
-        );
+        this.load().catch((err: unknown) => {
+            this.setState({ loaded: true });
+            this.fail(err);
+        });
     }
+
+    /** Fehler asynchroner Aufrufe anzeigen, statt sie unbehandelt zu lassen */
+    private readonly fail = (err: unknown): void =>
+        this.setState({ message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}` });
 
     componentWillUnmount(): void {
         this.unmounted = true;
@@ -375,8 +378,14 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
 
     private addRule(): void {
         const n = this.state.rules.length;
+        // erste freie ID: nach dem Löschen einer Regel kann `rule<Anzahl+1>` schon vergeben sein
+        const used = new Set(this.state.rules.map(r => r.row.id));
+        let num = n + 1;
+        while (used.has(`rule${num}`)) {
+            num++;
+        }
         const e: Editable = {
-            row: { ...emptyRule(), id: `rule${n + 1}`, name: this.t('Neue Regel') },
+            row: { ...emptyRule(), id: `rule${num}`, name: this.t('Neue Regel') },
             cond: undefined,
             text: '',
             textError: '',
@@ -416,7 +425,9 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
             cond: undefined,
             mode: 'text',
         }));
-        void this.onText(String(tpl.rule.condition ?? '')).then(() => this.switchMode('builder'));
+        this.onText(String(tpl.rule.condition ?? ''))
+            .then(() => this.switchMode('builder'))
+            .catch(this.fail);
     }
 
     render(): React.JSX.Element {
@@ -780,7 +791,7 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
                         >
                             <Tabs
                                 value={e.mode}
-                                onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
+                                onChange={(_, v: 'builder' | 'text') => void this.switchMode(v).catch(this.fail)}
                                 sx={{ mb: 1 }}
                             >
                                 <Tab
@@ -842,7 +853,7 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
                                     multiline
                                     minRows={3}
                                     value={e.text}
-                                    onChange={ev => void this.onText(ev.target.value)}
+                                    onChange={ev => void this.onText(ev.target.value).catch(this.fail)}
                                     error={!!e.textError}
                                     helperText={
                                         e.textError ||
@@ -944,7 +955,7 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
                                     sx={{ fontWeight: 'bold' }}
                                 >
                                     ⛓ {t('Zusammengefasst')}: {h.groupSize} {t('Termine')} → {t('Fenster')}{' '}
-                                    {fmt(h.groupStart)} – {fmt(h.groupEnd)}
+                                    {fmt(h.groupStart, this.lang)} – {fmt(h.groupEnd, this.lang)}
                                 </Typography>
                             )}
                             <Paper
@@ -952,10 +963,10 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
                                 sx={{ p: 1, ...(merged && { borderLeft: 4, borderLeftColor: color }) }}
                             >
                                 {[
-                                    [t('Fenster von'), fmt(h.start)],
-                                    [t('Fenster bis'), fmt(h.end)],
-                                    [t('Termin von'), fmt(h.eventStart)],
-                                    [t('Termin bis'), fmt(h.eventEnd)],
+                                    [t('Fenster von'), fmt(h.start, this.lang)],
+                                    [t('Fenster bis'), fmt(h.end, this.lang)],
+                                    [t('Termin von'), fmt(h.eventStart, this.lang)],
+                                    [t('Termin bis'), fmt(h.eventEnd, this.lang)],
                                     [t('Vorlauf'), formatDuration(h.leadMin)],
                                     [t('Nachlauf'), formatDuration(h.trailMin)],
                                 ].map(([label, value]) => (
@@ -1045,15 +1056,16 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
                                                         sx={{ ...cell, bgcolor: 'action.hover', fontWeight: 'bold' }}
                                                     >
                                                         ⛓ {t('Zusammengefasst')}: {h.groupSize} {t('Termine')} →{' '}
-                                                        {t('Fenster')} {fmt(h.groupStart)} – {fmt(h.groupEnd)}
+                                                        {t('Fenster')} {fmt(h.groupStart, this.lang)} –{' '}
+                                                        {fmt(h.groupEnd, this.lang)}
                                                     </TableCell>
                                                 </TableRow>
                                             )}
                                             <TableRow hover>
-                                                <TableCell sx={cell}>{fmt(h.start)}</TableCell>
-                                                <TableCell>{fmt(h.end)}</TableCell>
-                                                <TableCell>{fmt(h.eventStart)}</TableCell>
-                                                <TableCell>{fmt(h.eventEnd)}</TableCell>
+                                                <TableCell sx={cell}>{fmt(h.start, this.lang)}</TableCell>
+                                                <TableCell>{fmt(h.end, this.lang)}</TableCell>
+                                                <TableCell>{fmt(h.eventStart, this.lang)}</TableCell>
+                                                <TableCell>{fmt(h.eventEnd, this.lang)}</TableCell>
                                                 <TableCell align="right">{formatDuration(h.leadMin)}</TableCell>
                                                 <TableCell align="right">{formatDuration(h.trailMin)}</TableCell>
                                             </TableRow>
@@ -1079,7 +1091,7 @@ export default class RulesApp extends React.Component<RulesAppProps, State> {
                                 variant="body2"
                                 color="text.secondary"
                             >
-                                {fmt(m.start)} · „{m.title}“: {m.reasons.join('; ')}
+                                {fmt(m.start, this.lang)} · „{m.title}“: {m.reasons.join('; ')}
                             </Typography>
                         ))}
                     </>

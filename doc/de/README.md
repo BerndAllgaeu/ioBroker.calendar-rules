@@ -4,7 +4,7 @@ iCal-Kalender lesen, Termine mit Regeln filtern, daraus abgeleitete Ereignisse m
 
 [English version](../../README.md)
 
-**Stand 0.5.4.** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung und wurde bisher nur in einer lokalen Testinstanz eingesetzt.
+Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. Der Adapter ist noch jung: bisher mit Nextcloud und Google Kalender getestet, Rückmeldungen zu anderen Kalenderdiensten sind willkommen.
 
 ## Funktionen
 
@@ -13,6 +13,17 @@ iCal-Kalender lesen, Termine mit Regeln filtern, daraus abgeleitete Ereignisse m
 - Fehlertoleranz: einzelne Abruffehler → `degraded`, erst ab Schwelle → `error`; Zwischenspeicher und Regeln bleiben erhalten.
 - Termine mit `RRULE`, `EXDATE`, `RECURRENCE-ID`, Zeitzonen und ganztägigen Terminen.
 - Regeln mit Bedingungsbaum (`und`/`oder`/`nicht`), Vor-/Nachlauf, Zeitanker für ganztägige Termine und Zusammenfassen von Fenstern.
+
+## Konfiguration
+
+| Feld | Bedeutung |
+|---|---|
+| ICS-Adresse | `https://…`- oder `webcal://…`-Adresse der ICS-Datei. Nachsehen über „Gespeicherte Adresse anzeigen“ (die Instanz muss laufen). Nextcloud: `…/remote.php/dav/calendars/<Benutzer>/<Kalender>/?export` |
+| Benutzer / Passwort | Basic-Auth (verschlüsselt gespeichert). Nextcloud: App-Passwort anlegen |
+| Token | Bearer-Token statt Benutzer/Passwort |
+| Intervall | Abrufintervall in Minuten (Standard 15; nicht öfter als nötig) |
+
+Der Adapter braucht die lokale Zeitzone als Prozess-Zeitzone (ganztägige Termine liegen auf lokaler Mitternacht). In Containern `TZ` setzen, z. B. `Europe/Berlin`; die erkannte Zone steht beim Start im Log.
 
 ## Sicherheitshinweise
 
@@ -41,13 +52,15 @@ Bei `stale` bleibt der zuletzt berechnete Zustand; Verbraucher werten `status.su
 
 ## Regeln (Textsyntax)
 
-Regeln bearbeitet man im Admin-Tab **Kalender-Regeln** (Seitenleiste): links die Regelliste mit Zustand je Regel (jetzt aktiv, deaktiviert, fehlerhaft), rechts der Editor in Abschnitten (Allgemein, Bedingung, Aktivzeitraum, Vorschau); auf schmalen Bildschirmen sind Liste und Editor zwei Seiten. Strg+S speichert. Baukasten (Bedingungszeilen mit Auswahllisten, UND/ODER-Gruppen, NICHT), Textansicht derselben Regel, Vorlagen, Klartext-Satz und Live-Vorschau mit Begründung je Nichttreffer. Gespeichert wird in `native.rules`; die Bedingung steht dort als Text (alternativ JSON-Modell, beginnt mit `{`). Leer = alle Termine. Die Schlüsselwörter gehen deutsch oder englisch (`title contains "x" and not all-day`, siehe [englische README](../../README.md)); die Textansicht zeigt bei deutscher Systemsprache die deutschen.
+Regeln bearbeitet man in den Instanzeinstellungen im Reiter **Regeln** (ab Admin 8.0.0): links die Regelliste mit Zustand je Regel (jetzt aktiv, deaktiviert, fehlerhaft), rechts der Editor in Abschnitten (Allgemein, Bedingung, Aktivzeitraum, Vorschau); auf schmalen Bildschirmen sind Liste und Editor zwei Seiten. Gespeichert wird mit dem Speichern-Knopf des Dialogs; ungültige Regeln verhindern das Speichern. Baukasten (Bedingungszeilen mit Auswahllisten, UND/ODER-Gruppen, NICHT), Textansicht derselben Regel, Vorlagen, Klartext-Satz und Live-Vorschau mit Begründung je Nichttreffer. Gespeichert wird in `native.rules`; die Bedingung steht dort als Text (alternativ JSON-Modell, beginnt mit `{`). Leer = alle Termine. Die Schlüsselwörter gehen deutsch oder englisch (`title contains "x" and not all-day`, siehe [englische README](../../README.md)); die Textansicht zeigt bei deutscher Systemsprache die deutschen.
 
 ```
 titel enthält "Eigen" und nicht ganztägig
 (kategorien in ("Gast", "Familie") oder ort ist leer) und beginn-monat zwischen 10 und 4
 dauer > 2 h und beginn-wochentag in (sa, so)
 ```
+
+In Anführungszeichen maskiert ein Backslash das folgende Zeichen. In regulären Ausdrücken doppelt schreiben: `titel passt auf "\\d+"`.
 
 | Feld | Operatoren |
 |---|---|
@@ -70,7 +83,7 @@ Eine Lücken-Regel hat keine eigene Bedingung. Sie ist in den freien Zeiten zwis
 
 Läuft in derselben Maschine wie der Betrieb, schreibt aber keine States. Texte in den Antworten sind englisch; mit `lang: "de"` deutsch.
 
-Die Zeitleiste im Admin-Tab vergleicht alle Regeln einschließlich ungespeicherter Änderungen. Ein Klick oder die Eingabe eines Zeitpunkts zeigt Phasen, zugehörige Termine, benachbarte Fenster und Gründe für Nichttreffer. Bei Lücken erscheinen Quellfenster und Mindestlänge. Verwendet werden ausschließlich die von der Instanz bereits geladenen Kalenderdaten innerhalb des eingestellten Rückblicks und Horizonts; offene Lücken und fehlende Nachbarfenster bedeuten daher nur, dass keine Grenze bekannt ist. Bei veralteten Daten gilt der zuletzt geladene Stand. Die Timeline-Antwort enthält Titel nur bei eingeschalteter Titelausgabe; Nichttreffer sind auf die 30 nächstgelegenen geladenen Termine begrenzt.
+Die Zeitleiste im Regel-Editor vergleicht alle Regeln einschließlich ungespeicherter Änderungen. Ein Klick oder die Eingabe eines Zeitpunkts zeigt Phasen, zugehörige Termine, benachbarte Fenster und Gründe für Nichttreffer. Bei Lücken erscheinen Quellfenster und Mindestlänge. Verwendet werden ausschließlich die von der Instanz bereits geladenen Kalenderdaten innerhalb des eingestellten Rückblicks und Horizonts; offene Lücken und fehlende Nachbarfenster bedeuten daher nur, dass keine Grenze bekannt ist. Bei veralteten Daten gilt der zuletzt geladene Stand. Die Timeline-Antwort enthält Titel nur bei eingeschalteter Titelausgabe; Nichttreffer sind auf die 30 nächstgelegenen geladenen Termine begrenzt.
 
 | Befehl | Nachricht | Antwort |
 |---|---|---|
@@ -80,9 +93,12 @@ Die Zeitleiste im Admin-Tab vergleicht alle Regeln einschließlich ungespeichert
 | `timeline` | `{ start, end, at, rules?, lang? }` (Unix-Millisekunden; höchstens 366 Tage; optional ungespeicherte Regeln) | Termine, Regelfenster und Diagnose zum Zeitpunkt oder `{ error }` |
 | `describeRule` | `{ rule, rules? }` | Klartext-Satz |
 | `validateRules` | `{ rules }` | `{ errors }` |
-| `templates` | – | Vorlagen als fertige Regeln |
+| `previewAll` | `{ lang? }` | `{ result }`: eine Zeile je laufender Regel |
+| `templates` | `{ lang? }` | Vorlagen als fertige Regeln |
 
-Der Admin-Tab nutzt dieselben Befehle.
+`previewRule` dient dem Bearbeiten von Regeln: Treffer und Nichttreffer enthalten Termintitel auch ohne „Titel ausgeben“.
+
+Der Regel-Editor nutzt dieselben Befehle.
 
 Entwicklung: siehe [DEVELOPMENT.md](../../DEVELOPMENT.md). Änderungen: siehe Changelog in der [englischen README](../../README.md).
 
