@@ -10,6 +10,31 @@ Repo `BerndAllgaeu/ioBroker.calendar-rules`, Hauptzweig `main`. Sprache im Proje
 - Commits enden mit der Co-Authored-By-Zeile des aktuellen Modells (laut Sitzungshinweis, z. B. `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`), PR-Texte mit `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - GitHub-MCP schlägt fehl → `gh` CLI verwenden. Keine IPs/Gästedaten der Produktivsysteme in öffentliche Texte.
 
+## Regeln aus dem Adapter-Review (ioBroker Adapter Checklist V3.5, Skill 1.30.2, Stand 2026-12-15)
+Quelle: Review in `ioBroker/ioBroker.repositories` (#7386). Die Checkliste ist nicht öffentlich; maßgeblich ist immer die Version im neuesten Review-Bericht. Nennt ein Bericht eine neuere Version oder neue Punkte, diesen Abschnitt ergänzen. Bei jeder Änderung und vor jedem Release prüfen:
+
+**States und Objekte**
+- Kein State darf mit alten Werten stehen bleiben: deaktivierte, ungültige oder gelöschte Regeln (auch mit behaltenen Objekten wegen `common.custom`) auf den inaktiven Stand setzen.
+- Vor jedem Löschen `common.custom` des Objekts und aller Kinder prüfen.
+- Gültige Rollen (`stateroles.md`) mit passendem `type`/`read`/`write`; `indicator.connected` nur für die Instanz; Objektnamen mehrsprachig, IDs englisch und gefiltert; nichts außerhalb des eigenen Namensraums ändern.
+
+**Daten und Netz**
+- Zwischenspeicher und ETag/Last-Modified an die Quelle (Adresse, Benutzer) binden.
+- Jeder Abruf hat ein Timeout, Intervall mindestens 60 s, Konfigurationswerte im Code begrenzen; der nächste Lauf wird auch nach Fehlern geplant (`finally`).
+- Zugangsdaten in `encryptedNative` und `protectedNative`, nie ins Log; Gästedaten (Titel) nur mit `outputTitle` (Ausnahme, dokumentiert: `previewRule`).
+
+**Texte und Oberfläche**
+- Alle Ausgaben an Nutzer (auch `sendTo`-Antworten) englisch oder übersetzt, nie nur deutsch; Logs englisch.
+- Kein `void` auf asynchrone Aufrufe ohne `.catch()`; Fehler in der Oberfläche anzeigen.
+- Datum und Zahlen in der Admin-Sprache formatieren, nicht in der Browser-Sprache.
+- Neue IDs/Schlüssel kollisionsfrei erzeugen (erste freie Nummer, nicht Anzahl + 1).
+
+**Doku**
+- README englisch mit allen `sendTo`-Befehlen und Besonderheiten der Regelsyntax; `doc/de/README.md` im selben Zug nachziehen, ohne feste Versionsstände.
+- Eigener Admin-Tab nur mit begründetem Nutzen (Abschnitt „Why an admin tab“).
+
+**Für „READY FOR RE-REVIEW“**: Befunde und Repochecker-Meldungen behoben oder kommentiert, neuen Objektdump anhängen.
+
 ## Prüfungen vor jedem PR/Release
 ```bash
 npm run lint && npm run check && npm test && npm run build
