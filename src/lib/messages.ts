@@ -39,7 +39,7 @@ export function handleCommand(command: string, message: unknown, ctx: CommandCon
         case 'printRule':
             return { text: printCondition(m.condition as Condition | undefined, lang) };
         case 'templates':
-            return templates();
+            return templates(lang);
         case 'validateRules': {
             const errs: string[] = [];
             const rules = (Array.isArray(m.rules) ? (m.rules as Rule[]) : []).map(r => normalizeRule(r, errs));
