@@ -20,6 +20,8 @@ export interface CacheData {
     etag?: string;
     lastModified?: string;
     fetchedAt: number;
+    /** Kennung von Adresse und Benutzer, siehe lib/cache.ts */
+    source?: string;
 }
 
 export type CalendarStatus = 'ok' | 'degraded' | 'error' | 'disabled';
