@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.6.2",
+    "version": "0.6.3",
     "news": {
+      "0.6.3": {
+        "en": "Disabled, invalid or deleted rules no longer keep their last state values; they show \"inactive\"\nThe calendar cache is discarded when the calendar address or user changes; fetching continues even if publishing fails\nAdmin tab shows errors when saving fails, new rules get an unused ID, dates use the admin language; `templates` replies in English unless `lang: \"de\"`",
+        "de": "Deaktivierte, ungültige oder gelöschte Regeln behalten ihre letzten Werte nicht mehr, sie zeigen „inaktiv“\nDer Kalender-Zwischenspeicher wird verworfen, wenn sich Adresse oder Benutzer ändern; der Abruf läuft auch weiter, wenn das Veröffentlichen scheitert\nAdmin-Tab zeigt Fehler beim Speichern, neue Regeln erhalten eine unbenutzte ID, Datumsangaben in der Admin-Sprache; `templates` antwortet englisch, mit `lang: \"de\"` deutsch",
+        "ru": "Отключённые, недействительные или удалённые правила больше не сохраняют последние значения состояний, они показывают «неактивно»\nКэш календаря сбрасывается при изменении адреса календаря или пользователя; загрузка продолжается, даже если публикация не удалась\nВкладка администратора показывает ошибки сохранения, новые правила получают неиспользуемый ID, даты на языке администратора; `templates` отвечает по-английски, если не указано `lang: \"de\"`",
+        "pt": "Regras desativadas, inválidas ou excluídas não mantêm mais os últimos valores de estado; mostram \"inativo\"\nO cache do calendário é descartado quando o endereço ou o usuário do calendário muda; a busca continua mesmo se a publicação falhar\nA aba de administração mostra erros ao salvar, novas regras recebem um ID não utilizado, as datas usam o idioma do admin; `templates` responde em inglês, exceto com `lang: \"de\"`",
+        "nl": "Uitgeschakelde, ongeldige of verwijderde regels behouden hun laatste statuswaarden niet meer; ze tonen \"inactief\"\nDe agendacache wordt verwijderd als het agenda-adres of de gebruiker verandert; het ophalen gaat door, ook als het publiceren mislukt\nHet admin-tabblad toont fouten bij het opslaan, nieuwe regels krijgen een ongebruikte ID, datums gebruiken de admin-taal; `templates` antwoordt in het Engels, tenzij `lang: \"de\"`",
+        "fr": "Les règles désactivées, invalides ou supprimées ne conservent plus leurs dernières valeurs d'état ; elles indiquent « inactif »\nLe cache du calendrier est supprimé lorsque l'adresse ou l'utilisateur du calendrier change ; la récupération continue même si la publication échoue\nL'onglet d'administration affiche les erreurs d'enregistrement, les nouvelles règles reçoivent un ID inutilisé, les dates utilisent la langue de l'admin ; `templates` répond en anglais sauf avec `lang: \"de\"`",
+        "it": "Le regole disattivate, non valide o eliminate non mantengono più gli ultimi valori di stato; mostrano \"inattivo\"\nLa cache del calendario viene scartata quando cambiano l'indirizzo o l'utente del calendario; il recupero continua anche se la pubblicazione fallisce\nLa scheda admin mostra gli errori di salvataggio, le nuove regole ricevono un ID non utilizzato, le date usano la lingua dell'admin; `templates` risponde in inglese, salvo `lang: \"de\"`",
+        "es": "Las reglas desactivadas, no válidas o eliminadas ya no conservan sus últimos valores de estado; muestran \"inactivo\"\nLa caché del calendario se descarta cuando cambia la dirección o el usuario del calendario; la descarga continúa aunque falle la publicación\nLa pestaña de administración muestra errores al guardar, las reglas nuevas reciben un ID no usado, las fechas usan el idioma del admin; `templates` responde en inglés salvo con `lang: \"de\"`",
+        "pl": "Wyłączone, nieprawidłowe lub usunięte reguły nie zachowują już ostatnich wartości stanów; pokazują \"nieaktywna\"\nPamięć podręczna kalendarza jest odrzucana po zmianie adresu kalendarza lub użytkownika; pobieranie trwa dalej, nawet gdy publikowanie się nie powiedzie\nKarta administracyjna pokazuje błędy zapisu, nowe reguły dostają nieużywany identyfikator, daty w języku panelu admin; `templates` odpowiada po angielsku, chyba że podano `lang: \"de\"`",
+        "uk": "Вимкнені, недійсні або видалені правила більше не зберігають останні значення станів, вони показують «неактивне»\nКеш календаря скидається, якщо змінюється адреса календаря або користувач; завантаження триває, навіть якщо публікація не вдалася\nВкладка адміністратора показує помилки збереження, нові правила отримують невикористаний ID, дати мовою адміністратора; `templates` відповідає англійською, якщо не вказано `lang: \"de\"`",
+        "zh-cn": "已停用、无效或已删除的规则不再保留最后的状态值，而是显示“未激活”\n日历地址或用户更改时会丢弃日历缓存；即使发布失败，也会继续获取\n管理选项卡会显示保存错误，新规则获得未使用的 ID，日期使用管理界面语言；`templates` 默认以英文回复，`lang: \"de\"` 时为德文"
+      },
       "0.6.2": {
         "en": "Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)\nAdmin tab: invalid input shows an error and keeps the stored value; summary line, hit list and gap display use the same compact format (#17)",
         "de": "Admin-Tab: Vorlauf, Nachlauf, Zusammenfassen bis Lücke und Mindestlänge nehmen Einheiten an (z. B. `90`, `1h 30m`, `1,5h`, `2d`, `1w`; ohne Einheit = Minuten) und zeigen die beste Einheit an; gespeichert wird weiter in Minuten (#17)\nAdmin-Tab: Ungültige Eingaben zeigen einen Fehler und lassen den gespeicherten Wert unverändert; Kurzzeile, Trefferliste und Lücken-Anzeige nutzen dasselbe kompakte Format (#17)",
@@ -80,19 +93,6 @@
         "pl": "Adres kalendarza jest zapisywany w postaci zaszyfrowanej i pokazywany tylko na żądanie; istniejące adresy są przenoszone automatycznie",
         "uk": "Адреса календаря зберігається зашифрованою та показується лише на запит; наявні адреси переносяться автоматично",
         "zh-cn": "日历地址以加密方式保存，仅在需要时显示；现有地址会自动迁移"
-      },
-      "0.5.7": {
-        "en": "Maintenance: translation files in short format, updated development tooling",
-        "de": "Wartung: Übersetzungsdateien im Kurzformat, aktualisierte Entwicklungswerkzeuge",
-        "ru": "Обслуживание: файлы переводов в коротком формате, обновлены инструменты разработки",
-        "pt": "Manutenção: ficheiros de tradução em formato curto, ferramentas de desenvolvimento atualizadas",
-        "nl": "Onderhoud: vertaalbestanden in kort formaat, bijgewerkte ontwikkelhulpmiddelen",
-        "fr": "Maintenance : fichiers de traduction au format court, outils de développement mis à jour",
-        "it": "Manutenzione: file di traduzione in formato breve, strumenti di sviluppo aggiornati",
-        "es": "Mantenimiento: archivos de traducción en formato corto, herramientas de desarrollo actualizadas",
-        "pl": "Konserwacja: pliki tłumaczeń w krótkim formacie, zaktualizowane narzędzia programistyczne",
-        "uk": "Обслуговування: файли перекладів у короткому форматі, оновлені інструменти розробки",
-        "zh-cn": "维护：翻译文件采用简短格式，更新开发工具"
       }
     },
     "titleLang": {
