@@ -104,7 +104,8 @@ interface State extends GenericAppState {
 }
 
 /** leer = offene Lücke (kein bekannter Beginn bzw. kein Ende) */
-const fmt = (iso: string): string => (iso ? new Date(iso).toLocaleString() : '…');
+const fmt = (iso: string, lang: string): string =>
+    iso ? new Date(iso).toLocaleString(lang === 'zh-cn' ? 'zh-CN' : lang) : '…';
 
 class TabApp extends GenericApp<GenericAppProps, State> {
     private inst = '0';
@@ -153,7 +154,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
             ev.preventDefault();
             if (this.state.dirty) {
-                void this.save();
+                this.save().catch(this.fail);
             }
         }
     };
@@ -174,10 +175,12 @@ class TabApp extends GenericApp<GenericAppProps, State> {
     onConnectionReady(): void {
         window.addEventListener('keydown', this.onKey);
         window.addEventListener('beforeunload', this.onUnload);
-        this.load().catch((err: unknown) =>
-            this.setState({ message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}` }),
-        );
+        this.load().catch(this.fail);
     }
+
+    /** Fehler asynchroner Aufrufe anzeigen, damit z. B. ein gescheitertes Speichern nicht unbemerkt bleibt */
+    private readonly fail = (err: unknown): void =>
+        this.setState({ message: `${this.t('Fehler')}: ${String((err as Error)?.message ?? err)}` });
 
     private async load(): Promise<void> {
         this.lang = this.socket.systemLang || 'en';
@@ -325,7 +328,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
         }
         const obj = await this.socket.getObject(this.id);
         if (!obj) {
-            return;
+            throw new Error(this.id);
         }
         obj.native.rules = out;
         await this.socket.setObject(this.id, obj);
@@ -346,8 +349,14 @@ class TabApp extends GenericApp<GenericAppProps, State> {
 
     private addRule(): void {
         const n = this.state.rules.length;
+        // erste freie ID: nach dem Löschen einer Regel kann `rule<Anzahl+1>` schon vergeben sein
+        const used = new Set(this.state.rules.map(r => r.row.id));
+        let num = n + 1;
+        while (used.has(`rule${num}`)) {
+            num++;
+        }
         const e: Editable = {
-            row: { ...emptyRule(), id: `rule${n + 1}`, name: this.t('Neue Regel') },
+            row: { ...emptyRule(), id: `rule${num}`, name: this.t('Neue Regel') },
             cond: undefined,
             text: '',
             textError: '',
@@ -386,7 +395,9 @@ class TabApp extends GenericApp<GenericAppProps, State> {
             cond: undefined,
             mode: 'text',
         }));
-        void this.onText(String(tpl.rule.condition ?? '')).then(() => this.switchMode('builder'));
+        this.onText(String(tpl.rule.condition ?? ''))
+            .then(() => this.switchMode('builder'))
+            .catch(this.fail);
     }
 
     render(): React.JSX.Element {
@@ -460,7 +471,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                             <Button
                                 variant="contained"
                                 disabled={!this.state.dirty}
-                                onClick={() => void this.save()}
+                                onClick={() => void this.save().catch(this.fail)}
                             >
                                 {t('Speichern')}
                             </Button>
@@ -804,7 +815,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                         >
                             <Tabs
                                 value={e.mode}
-                                onChange={(_, v: 'builder' | 'text') => void this.switchMode(v)}
+                                onChange={(_, v: 'builder' | 'text') => void this.switchMode(v).catch(this.fail)}
                                 sx={{ mb: 1 }}
                             >
                                 <Tab
@@ -866,7 +877,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     multiline
                                     minRows={3}
                                     value={e.text}
-                                    onChange={ev => void this.onText(ev.target.value)}
+                                    onChange={ev => void this.onText(ev.target.value).catch(this.fail)}
                                     error={!!e.textError}
                                     helperText={
                                         e.textError ||
@@ -968,7 +979,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                     sx={{ fontWeight: 'bold' }}
                                 >
                                     ⛓ {t('Zusammengefasst')}: {h.groupSize} {t('Termine')} → {t('Fenster')}{' '}
-                                    {fmt(h.groupStart)} – {fmt(h.groupEnd)}
+                                    {fmt(h.groupStart, this.lang)} – {fmt(h.groupEnd, this.lang)}
                                 </Typography>
                             )}
                             <Paper
@@ -976,10 +987,10 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 sx={{ p: 1, ...(merged && { borderLeft: 4, borderLeftColor: color }) }}
                             >
                                 {[
-                                    [t('Fenster von'), fmt(h.start)],
-                                    [t('Fenster bis'), fmt(h.end)],
-                                    [t('Termin von'), fmt(h.eventStart)],
-                                    [t('Termin bis'), fmt(h.eventEnd)],
+                                    [t('Fenster von'), fmt(h.start, this.lang)],
+                                    [t('Fenster bis'), fmt(h.end, this.lang)],
+                                    [t('Termin von'), fmt(h.eventStart, this.lang)],
+                                    [t('Termin bis'), fmt(h.eventEnd, this.lang)],
                                     [t('Vorlauf'), formatDuration(h.leadMin)],
                                     [t('Nachlauf'), formatDuration(h.trailMin)],
                                 ].map(([label, value]) => (
@@ -1069,15 +1080,16 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                                         sx={{ ...cell, bgcolor: 'action.hover', fontWeight: 'bold' }}
                                                     >
                                                         ⛓ {t('Zusammengefasst')}: {h.groupSize} {t('Termine')} →{' '}
-                                                        {t('Fenster')} {fmt(h.groupStart)} – {fmt(h.groupEnd)}
+                                                        {t('Fenster')} {fmt(h.groupStart, this.lang)} –{' '}
+                                                        {fmt(h.groupEnd, this.lang)}
                                                     </TableCell>
                                                 </TableRow>
                                             )}
                                             <TableRow hover>
-                                                <TableCell sx={cell}>{fmt(h.start)}</TableCell>
-                                                <TableCell>{fmt(h.end)}</TableCell>
-                                                <TableCell>{fmt(h.eventStart)}</TableCell>
-                                                <TableCell>{fmt(h.eventEnd)}</TableCell>
+                                                <TableCell sx={cell}>{fmt(h.start, this.lang)}</TableCell>
+                                                <TableCell>{fmt(h.end, this.lang)}</TableCell>
+                                                <TableCell>{fmt(h.eventStart, this.lang)}</TableCell>
+                                                <TableCell>{fmt(h.eventEnd, this.lang)}</TableCell>
                                                 <TableCell align="right">{formatDuration(h.leadMin)}</TableCell>
                                                 <TableCell align="right">{formatDuration(h.trailMin)}</TableCell>
                                             </TableRow>
@@ -1103,7 +1115,7 @@ class TabApp extends GenericApp<GenericAppProps, State> {
                                 variant="body2"
                                 color="text.secondary"
                             >
-                                {fmt(m.start)} · „{m.title}“: {m.reasons.join('; ')}
+                                {fmt(m.start, this.lang)} · „{m.title}“: {m.reasons.join('; ')}
                             </Typography>
                         ))}
                     </>
