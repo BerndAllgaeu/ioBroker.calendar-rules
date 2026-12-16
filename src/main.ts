@@ -6,6 +6,7 @@ import { fetchIcs, sendsCredentialsInClear } from './lib/fetcher.ts';
 import { isStale, newHealth, recordFailure, recordSuccess, statusOf, worst, type Health } from './lib/health.ts';
 import { DAY, iso } from './lib/time.ts';
 import type { CacheData, CalEvent } from './lib/types.ts';
+import { sourceKey, usableCache } from './lib/cache.ts';
 import { lookbackDays, migrateUrl, prepareRules, retentionDays, storedUrlReply } from './lib/config.ts';
 import { handleCommand } from './lib/messages.ts';
 import { isOutdatedName, names } from './lib/names.ts';
@@ -205,9 +206,10 @@ class CalendarRules extends utils.Adapter {
         await this.moveOldCache();
         try {
             const cache = JSON.parse(await readFile(this.cacheFile(), 'utf8')) as CacheData;
-            if (typeof cache.raw === 'string') {
-                rt.cache = cache;
-                rt.health = newHealth(cache.fetchedAt);
+            const usable = usableCache(cache, sourceKey(rt.cfg.url, rt.cfg.user));
+            if (usable) {
+                rt.cache = usable;
+                rt.health = newHealth(usable.fetchedAt);
                 this.expand(rt);
             }
         } catch {
@@ -253,6 +255,7 @@ class CalendarRules extends utils.Adapter {
                     etag: res.etag,
                     lastModified: res.lastModified,
                     fetchedAt: now,
+                    source: sourceKey(cfg.url, cfg.user),
                 };
                 const previous = rt.cache;
                 rt.cache = cache;
@@ -275,14 +278,18 @@ class CalendarRules extends utils.Adapter {
             this.log[level](`Fetch failed (${rt.health.consecutiveFailures}x): ${rt.health.lastError}`);
         }
         rt.nextSync = Date.now() + cfg.intervalMin * 60000;
-        await this.publishCalendar(rt, now);
-        await this.publishSummary();
-        await this.evaluate();
-        if (!this.stopping) {
-            rt.timer = this.setTimeout(
-                () => void this.sync(rt).catch(e => this.logError('Sync failed', e)),
-                cfg.intervalMin * 60000,
-            );
+        try {
+            await this.publishCalendar(rt, now);
+            await this.publishSummary();
+            await this.evaluate();
+        } finally {
+            // auch wenn das Veroeffentlichen scheitert, muss weiter abgerufen werden
+            if (!this.stopping) {
+                rt.timer = this.setTimeout(
+                    () => void this.sync(rt).catch(e => this.logError('Sync failed', e)),
+                    cfg.intervalMin * 60000,
+                );
+            }
         }
     }
 
@@ -350,6 +357,10 @@ class CalendarRules extends utils.Adapter {
                 await this.mk(`${p}.title`, names('Event title'), 'string', 'text', '');
             } else {
                 await this.removeUnused(`${p}.title`);
+                // bleibt das Objekt (History usw.), darf kein alter Titel stehen bleiben
+                if (await this.getObjectAsync(`${p}.title`)) {
+                    await this.setStateChangedAsync(`${p}.title`, '', true);
+                }
             }
         }
         const rows = await this.getObjectViewAsync('system', 'channel', {
@@ -360,14 +371,22 @@ class CalendarRules extends utils.Adapter {
             const parts = row.id.slice(this.namespace.length + 1).split('.');
             if (parts.length === 2 && !keep.has(parts[1])) {
                 await this.removeUnused(parts.join('.'));
+                await this.resetRule(parts[1]);
             }
         }
-        // eine verworfene Luecken-Regel, deren Objekte bleiben (History usw.), darf nicht aktiv stehen bleiben
-        for (const r of this.settings.rules) {
-            if (r?.type === 'gap' && r.id && !keep.has(r.id) && (await this.getObjectAsync(`rules.${r.id}.active`))) {
-                await this.setStateChangedAsync(`rules.${r.id}.active`, false, true);
-            }
+    }
+
+    /**
+     * Verworfene oder gelöschte Regeln, deren Objekte bleiben (History usw.), werden nicht mehr ausgewertet:
+     * sie dürfen nicht mit den letzten Werten stehen bleiben.
+     */
+    private async resetRule(id: string): Promise<void> {
+        const p = `rules.${id}`;
+        if (!(await this.getObjectAsync(`${p}.active`))) {
+            return;
         }
+        const rule: Rule = { id, name: id, outputTitle: !!(await this.getObjectAsync(`${p}.title`)) };
+        await this.publishRule(rule, evaluateRule(rule, [], Date.now()));
     }
 
     /** Nicht mehr benötigte Objekte löschen, aber nie solche mit Einstellungen anderer Adapter (History usw.). */
@@ -412,13 +431,13 @@ class CalendarRules extends utils.Adapter {
         try {
             const events = this.allEvents();
             for (const rule of this.rules) {
-                // deaktivierte Luecken-Regeln werden ausgewertet, damit `active` sicher false wird
-                if (rule.enabled === false && rule.type !== 'gap') {
-                    continue;
-                }
                 // je Regel abfangen: ein Fehler darf die anderen Regeln nicht anhalten
                 try {
-                    const res = evaluateRule(rule, events, now, { rules: this.rules, hasData: this.hasData() });
+                    // deaktiviert: ohne Termine auswerten, damit alle States den inaktiven Stand zeigen
+                    const res = evaluateRule(rule, rule.enabled === false ? [] : events, now, {
+                        rules: this.rules,
+                        hasData: this.hasData(),
+                    });
                     await this.publishRule(rule, res);
                     if (res.nextBoundary !== null && (next === null || res.nextBoundary < next)) {
                         next = res.nextBoundary;
