@@ -1,4 +1,14 @@
 # Older changes
+## 0.5.10 (2026-12-10)
+- The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons
+
+## 0.5.9 (2026-12-08)
+- The calendar cache moved to the instance data directory: before, the web adapter could deliver the whole calendar, without a login if authentication is off
+- Invalid rules are rejected reliably; an error in one rule no longer stops the others
+- Calendar downloads are limited to 20 MB; only `http`, `https` and `webcal` addresses; warning if credentials are sent over `http`
+- An event that cannot be expanded (e.g. repeating every minute) is skipped instead of blocking the calendar
+- "Keep past events" accepts 0
+
 ## 0.5.8 (2026-12-08)
 - The calendar address is stored encrypted and shown only on request ("Show stored address"); existing addresses are moved on the first start
 

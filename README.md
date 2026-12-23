@@ -139,9 +139,14 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 - Rule editor moved from its own admin tab into the **Rules** tab of the instance settings (JSON-Config custom component); saving uses the dialog's Save button, invalid rules block saving (#19)
 - Requires Admin >= 8.0.0 (was >= 7.6.20)
 - The obsolete admin tab entry of older versions is removed when the instance starts (the instance restarts once)
-- Disabled or discarded rules no longer keep their last values: their states show "inactive"
+
+### 0.6.4 (2026-12-23)
+- Channel names of the calendar and of rules renamed by the user are kept; the adapter changes them only when the name in the configuration changes
+
+### 0.6.3 (2026-12-16)
+- Disabled, invalid or deleted rules no longer keep their last state values; they show "inactive"
 - The calendar cache is discarded when the calendar address or user changes; fetching continues even if publishing fails
-- Rule editor shows errors when converting a condition fails, new rules get a free ID, dates use the admin language; `templates` replies in English unless `lang: "de"`
+- Admin tab shows errors when saving fails, new rules get an unused ID, dates use the admin language; `templates` replies in English unless `lang: "de"`
 
 ### 0.6.2 (2026-12-12)
 - Admin tab: lead time, trail time, merge gap and minimum length accept units like `90`, `1h 30m`, `1,5h`, `2d` or `1w` (no unit = minutes) and are shown in the best unit; stored values stay in minutes (#17)
@@ -156,16 +161,6 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 - Add a timeline and point-in-time explanation across all rules, including unsaved edits and gaps
 - New rule type "gap": active in longer free periods between the windows of another rule
 - The timeline shows the whole period on narrow screens
-
-### 0.5.10 (2026-12-10)
-- The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons
-
-### 0.5.9 (2026-12-08)
-- The calendar cache moved to the instance data directory: before, the web adapter could deliver the whole calendar, without a login if authentication is off
-- Invalid rules are rejected reliably; an error in one rule no longer stops the others
-- Calendar downloads are limited to 20 MB; only `http`, `https` and `webcal` addresses; warning if credentials are sent over `http`
-- An event that cannot be expanded (e.g. repeating every minute) is skipped instead of blocking the calendar
-- "Keep past events" accepts 0
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
