@@ -133,6 +133,9 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Channel names of the calendar and of rules renamed by the user are kept; the adapter changes them only when the name in the configuration changes
+
 ### 0.6.3 (2026-12-16)
 - Disabled, invalid or deleted rules no longer keep their last state values; they show "inactive"
 - The calendar cache is discarded when the calendar address or user changes; fetching continues even if publishing fails

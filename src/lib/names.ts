@@ -420,3 +420,24 @@ export function isOutdatedName(current: unknown, wanted: unknown): boolean {
     const w = wanted as Record<string, string>;
     return c.en === w.en && Object.keys(w).some(l => c[l] === undefined);
 }
+
+/**
+ * Name eines Kanals, dessen Name aus der Konfiguration kommt (Kalender, Regel).
+ * Der Adapter merkt sich den zuletzt gesetzten Namen in `native.cfgName` und
+ * ändert `common.name` nur, wenn sich die Konfiguration geändert hat; so bleibt
+ * eine Umbenennung durch den Nutzer erhalten. Liefert `null`, wenn nichts zu tun ist.
+ */
+export function configuredNameUpdate(
+    obj: { common?: { name?: unknown }; native?: Record<string, unknown> } | null | undefined,
+    wanted: ioBroker.StringOrTranslated,
+): { common?: { name: ioBroker.StringOrTranslated }; native: { cfgName: ioBroker.StringOrTranslated } } | null {
+    const stored = obj?.native?.cfgName;
+    if (stored !== undefined && JSON.stringify(stored) === JSON.stringify(wanted)) {
+        return null;
+    }
+    if (obj && stored === undefined) {
+        // Objekt einer älteren Version: Name stammt schon aus der Konfiguration, nur merken.
+        return { native: { cfgName: wanted } };
+    }
+    return { common: { name: wanted }, native: { cfgName: wanted } };
+}

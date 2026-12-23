@@ -9,7 +9,7 @@ import type { CacheData, CalEvent } from './lib/types.ts';
 import { sourceKey, usableCache } from './lib/cache.ts';
 import { lookbackDays, migrateUrl, prepareRules, retentionDays, storedUrlReply } from './lib/config.ts';
 import { handleCommand } from './lib/messages.ts';
-import { isOutdatedName, names } from './lib/names.ts';
+import { configuredNameUpdate, isOutdatedName, names } from './lib/names.ts';
 import { evaluateRule, type Rule, type RuleResult, type SourceEvent } from './lib/rules.ts';
 
 /** Ein Kalender je Instanz; weitere Kalender = weitere Instanzen. */
@@ -63,6 +63,17 @@ class CalendarRules extends utils.Adapter {
     private async mkParent(id: string, type: 'channel' | 'folder', name: ioBroker.StringOrTranslated): Promise<void> {
         await this.setObjectNotExistsAsync(id, { type, common: { name }, native: {} });
         await this.updateName(id, name);
+    }
+
+    /** Kanal, dessen Name aus der Konfiguration kommt; eine Umbenennung durch den Nutzer bleibt erhalten. */
+    private async mkConfigured(id: string, name: ioBroker.StringOrTranslated): Promise<void> {
+        const obj = await this.getObjectAsync(id);
+        const upd = configuredNameUpdate(obj, name);
+        if (!obj) {
+            await this.setObjectNotExistsAsync(id, { type: 'channel', common: { name }, native: upd?.native ?? {} });
+        } else if (upd) {
+            await this.extendObjectAsync(id, upd);
+        }
     }
 
     /** Ergänzt fehlende Sprachen bei Objekten, die eine ältere Version angelegt hat. */
@@ -158,11 +169,7 @@ class CalendarRules extends utils.Adapter {
 
     private async createCalendarObjects(rt: Runtime): Promise<void> {
         const p = 'calendar';
-        await this.extendObjectAsync(p, {
-            type: 'channel',
-            common: { name: rt.cfg.name || names('Calendar') },
-            native: {},
-        });
+        await this.mkConfigured(p, rt.cfg.name || names('Calendar'));
         await this.mk(`${p}.status`, names('Status (ok | degraded | error | disabled)'), 'string', 'text', 'disabled');
         await this.mk(`${p}.lastSync`, names('Last fetch attempt'), 'string', 'date', '');
         await this.mk(`${p}.lastSuccess`, names('Last successful fetch'), 'string', 'date', '');
@@ -339,7 +346,7 @@ class CalendarRules extends utils.Adapter {
             keep.add(r.id);
             this.rules.push(r);
             const p = `rules.${r.id}`;
-            await this.extendObjectAsync(p, { type: 'channel', common: { name: r.name }, native: {} });
+            await this.mkConfigured(p, r.name);
             await this.mkParent(`${p}.next`, 'channel', names('Following window'));
             await this.mkParent(`${p}.previous`, 'channel', names('Previous window'));
             await this.mk(`${p}.active`, names('Inside a window'), 'boolean', 'indicator', false);
