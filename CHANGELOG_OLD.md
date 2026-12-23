@@ -1,4 +1,7 @@
 # Older changes
+## 0.5.10 (2026-12-10)
+- The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons
+
 ## 0.5.9 (2026-12-08)
 - The calendar cache moved to the instance data directory: before, the web adapter could deliver the whole calendar, without a login if authentication is off
 - Invalid rules are rejected reliably; an error in one rule no longer stops the others

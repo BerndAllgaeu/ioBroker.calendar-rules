@@ -133,7 +133,7 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
     Placeholder for the next version (add it at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.4 (2026-12-23)
 - Channel names of the calendar and of rules renamed by the user are kept; the adapter changes them only when the name in the configuration changes
 
 ### 0.6.3 (2026-12-16)
@@ -154,9 +154,6 @@ The timeline uses the calendar data already loaded by the instance, bounded by i
 - Add a timeline and point-in-time explanation across all rules, including unsaved edits and gaps
 - New rule type "gap": active in longer free periods between the windows of another rule
 - The timeline shows the whole period on narrow screens
-
-### 0.5.10 (2026-12-10)
-- The 'Calendar rules' tab fits narrow screens: full-width fields, preview as cards, rule tabs with scroll buttons
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

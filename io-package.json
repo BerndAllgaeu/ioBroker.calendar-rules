@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "calendar-rules",
-    "version": "0.6.3",
+    "version": "0.6.4",
     "news": {
+      "0.6.4": {
+        "en": "Channel names of the calendar and of rules that the user renamed are kept; the adapter changes them only when the name in the configuration changes",
+        "de": "Vom Benutzer umbenannte Kanäle des Kalenders und der Regeln behalten ihren Namen; der Adapter ändert ihn nur, wenn sich der Name in der Konfiguration ändert",
+        "ru": "Имена каналов календаря и правил, переименованные пользователем, сохраняются; адаптер меняет их только при изменении имени в конфигурации",
+        "pt": "Os nomes de canais do calendário e das regras renomeados pelo usuário são mantidos; o adaptador só os altera quando o nome na configuração muda",
+        "nl": "Door de gebruiker hernoemde kanaalnamen van de kalender en de regels blijven behouden; de adapter wijzigt ze alleen als de naam in de configuratie verandert",
+        "fr": "Les noms de canaux du calendrier et des règles renommés par l'utilisateur sont conservés ; l'adaptateur ne les modifie que si le nom change dans la configuration",
+        "it": "I nomi dei canali del calendario e delle regole rinominati dall'utente vengono mantenuti; l'adattatore li modifica solo quando cambia il nome nella configurazione",
+        "es": "Se conservan los nombres de canal del calendario y de las reglas que el usuario ha renombrado; el adaptador solo los cambia cuando cambia el nombre en la configuración",
+        "pl": "Nazwy kanałów kalendarza i reguł zmienione przez użytkownika są zachowywane; adapter zmienia je tylko wtedy, gdy zmieni się nazwa w konfiguracji",
+        "uk": "Назви каналів календаря та правил, змінені користувачем, зберігаються; адаптер змінює їх лише тоді, коли змінюється назва в конфігурації",
+        "zh-cn": "用户重命名的日历和规则通道名称会被保留；只有当配置中的名称更改时，适配器才会更改它们"
+      },
       "0.6.3": {
         "en": "Disabled, invalid or deleted rules no longer keep their last state values; they show \"inactive\"\nThe calendar cache is discarded when the calendar address or user changes; fetching continues even if publishing fails\nAdmin tab shows errors when saving fails, new rules get an unused ID, dates use the admin language; `templates` replies in English unless `lang: \"de\"`",
         "de": "Deaktivierte, ungültige oder gelöschte Regeln behalten ihre letzten Werte nicht mehr, sie zeigen „inaktiv“\nDer Kalender-Zwischenspeicher wird verworfen, wenn sich Adresse oder Benutzer ändern; der Abruf läuft auch weiter, wenn das Veröffentlichen scheitert\nAdmin-Tab zeigt Fehler beim Speichern, neue Regeln erhalten eine unbenutzte ID, Datumsangaben in der Admin-Sprache; `templates` antwortet englisch, mit `lang: \"de\"` deutsch",
@@ -80,19 +93,6 @@
         "pl": "Bezpieczeństwo: pamięć podręczna kalendarza nie jest już dostępna przez adapter web; solidniejsze reguły i pobieranie",
         "uk": "Безпека: кеш календаря більше не доступний через адаптер web; правила та завантаження календаря надійніші",
         "zh-cn": "安全：无法再通过 web 适配器访问日历缓存；规则和日历获取更加稳健"
-      },
-      "0.5.8": {
-        "en": "The calendar address is stored encrypted and shown only on request; existing addresses are moved automatically",
-        "de": "Die Kalender-Adresse wird verschlüsselt gespeichert und nur auf Wunsch angezeigt; vorhandene Adressen werden automatisch übernommen",
-        "ru": "Адрес календаря хранится в зашифрованном виде и показывается только по запросу; существующие адреса переносятся автоматически",
-        "pt": "O endereço do calendário é guardado cifrado e mostrado apenas a pedido; os endereços existentes são migrados automaticamente",
-        "nl": "Het agenda-adres wordt versleuteld opgeslagen en alleen op verzoek getoond; bestaande adressen worden automatisch overgezet",
-        "fr": "L'adresse du calendrier est enregistrée chiffrée et affichée uniquement sur demande ; les adresses existantes sont reprises automatiquement",
-        "it": "L'indirizzo del calendario è salvato cifrato e mostrato solo su richiesta; gli indirizzi esistenti vengono trasferiti automaticamente",
-        "es": "La dirección del calendario se guarda cifrada y solo se muestra a petición; las direcciones existentes se migran automáticamente",
-        "pl": "Adres kalendarza jest zapisywany w postaci zaszyfrowanej i pokazywany tylko na żądanie; istniejące adresy są przenoszone automatycznie",
-        "uk": "Адреса календаря зберігається зашифрованою та показується лише на запит; наявні адреси переносяться автоматично",
-        "zh-cn": "日历地址以加密方式保存，仅在需要时显示；现有地址会自动迁移"
       }
     },
     "titleLang": {
