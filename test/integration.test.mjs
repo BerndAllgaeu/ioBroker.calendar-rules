@@ -58,12 +58,23 @@ tests.integration(root, {
                 });
                 // Zustand aus der Zeit, als die Regel noch aktiv war
                 await harness.states.setStateAsync('calendar-rules.0.rules.aus.active', { val: true, ack: true });
+                // Vom Nutzer umbenannter Kanal: der Name muss den Start überstehen
+                await harness.objects.setObjectAsync('calendar-rules.0.rules.frei', { type: 'channel', common: { name: 'Meine Lücken' }, native: { cfgName: 'Frei' } });
                 // Zwischenspeicher alter Versionen im Dateispeicher: muss beim Start umziehen
                 await harness.objects.setObjectAsync('calendar-rules.0', { type: 'meta', common: { name: 'cache', type: 'meta.user' }, native: {} });
                 await harness.objects.writeFileAsync('calendar-rules.0', 'cache/calendar.json', JSON.stringify({ raw: ics, fetchedAt: 1 }));
                 await harness.startAdapterAndWait();
             });
             after(() => server.close());
+
+            it('behält vom Nutzer geänderte Kanalnamen', async function () {
+                await waitFor(harness, 'rules.frei.count', v => v !== undefined);
+                const frei = await harness.objects.getObjectAsync('calendar-rules.0.rules.frei');
+                expect(frei.common.name).to.equal('Meine Lücken');
+                const belegung = await harness.objects.getObjectAsync('calendar-rules.0.rules.belegung');
+                expect(belegung.common.name).to.equal('Belegung');
+                expect(belegung.native.cfgName).to.equal('Belegung');
+            });
 
             it('liest den Kalender, legt Objekte an und rechnet die Regel', async function () {
                 this.timeout(40000);
